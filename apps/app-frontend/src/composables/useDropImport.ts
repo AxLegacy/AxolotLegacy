@@ -19,6 +19,7 @@ import type {
 } from '@modrinth/ui'
 import { useDebugLogger, useGlobalDrop, useInstanceContext, useVIntl } from '@modrinth/ui'
 import { join } from '@tauri-apps/api/path'
+import { type as getOsType } from '@tauri-apps/plugin-os'
 import { computed, type ComputedRef, nextTick, ref } from 'vue'
 import type { Router } from 'vue-router'
 
@@ -99,6 +100,19 @@ export interface BatchTargetInstanceInfo {
     iconUrl?: string | null
     gameVersion?: string | null
     loader?: string | null
+}
+
+function shouldCheckFileLock(message: string): boolean {
+    if (
+        message.includes('File locked by:') ||
+        !/\bI\/O(?: \(std\))? error:|, path:/i.test(message)
+    ) {
+        return false
+    }
+    const os = getOsType()
+    if (os === 'windows') return /\(os error (5|32|33)\)/.test(message)
+    if (os === 'linux') return /\(os error (13|26)\)/.test(message)
+    return os === 'macos' && message.includes('(os error 13)')
 }
 
 export interface DropImportOptions {
@@ -211,6 +225,31 @@ export function useDropImport(options: DropImportOptions) {
     const dataPackWorldModal = ref<{
         show: (instanceId?: string) => void
     } | null>(null)
+    const unknownModModal = ref<{ show: () => void; hide: () => void } | null>(null)
+    const unknownModFileName = ref('')
+    let resolveUnknownMod: ((approved: boolean) => void) | null = null
+
+    function settleUnknownMod(approved: boolean) {
+        const resolve = resolveUnknownMod
+        resolveUnknownMod = null
+        resolve?.(approved)
+    }
+
+    function confirmUnknownMod() {
+        settleUnknownMod(true)
+        unknownModModal.value?.hide()
+    }
+
+    function askAboutUnknownMod(path: string) {
+        const modal = unknownModModal.value
+        if (!modal || resolveUnknownMod) return Promise.resolve(false)
+        unknownModFileName.value = path.split(/[\\/]/).pop() || path
+        return new Promise<boolean>((resolve) => {
+            resolveUnknownMod = resolve
+            modal.show()
+        })
+    }
+
     const compatibleModeConfirmModal = ref<{ show: () => void } | null>(null)
     const incompatibilityWarningModal = ref<{ show: () => void } | null>(null)
 
@@ -377,6 +416,11 @@ export function useDropImport(options: DropImportOptions) {
         dropContentInstalledText: {
             id: 'app.drop.content-installed-text',
             defaultMessage: 'File has been installed to the instance.',
+        },
+        modInUse: {
+            id: 'app.files.error.in-use',
+            defaultMessage:
+                'This file is in use. Close the game or any other program using it, then try again.',
         },
         dropInstallFailedTitle: {
             id: 'app.drop.install-failed-title',
@@ -1107,14 +1151,24 @@ export function useDropImport(options: DropImportOptions) {
                 } | null = null
                 let modrinthLookup: ModrinthLookupResult | null = null
 
-                const metaStr = await extractModMetadata(filePath)
+                const metaStr = await extractModMetadata(filePath).catch((error) => {
+                    // The native command rejects when it finds no supported descriptor.
+                    if (error === 'No mod metadata found in file') return null
+                    throw error
+                })
                 throwIfBatchCancelled()
                 dropDebug('installContentDirectly: mod metadata extraction', {
                     filePath,
                     hasMeta: !!metaStr,
                 })
 
-                if (metaStr) {
+                if (metaStr === null) {
+                    const locks = await detectFileLock(filePath)
+                    throwIfBatchCancelled()
+                    if (locks.length) throw new Error(formatMessage(messages.modInUse))
+                    if (!(await askAboutUnknownMod(filePath))) return 'skipped' as const
+                    throwIfBatchCancelled()
+                } else {
                     try {
                         meta = JSON.parse(metaStr)
                         dropDebug('installContentDirectly: parsed mod metadata', { meta })
@@ -1215,18 +1269,20 @@ export function useDropImport(options: DropImportOptions) {
             })
         } catch (e) {
             if (throwOnError && batchInstallCancelled) throw e
-            let errMsg =
-                e instanceof Error ? e.message : typeof e === 'string' ? e : JSON.stringify(e)
+            let errMsg = errorText(e, formatMessage(messages.dropInstallFailedTitle))
+            console.error('[DropFlow] Content installation failed', { type, instId }, e)
             try {
-                const lockInfo = await detectFileLock(filePath)
-                if (lockInfo.length > 0) {
-                    const lockLines = lockInfo
-                        .map((p) => `  PID ${p.pid}: ${p.name} (${p.path})`)
-                        .join('\n')
-                    errMsg += `\n\nFile locked by:\n${lockLines}`
+                if (shouldCheckFileLock(errMsg)) {
+                    const lockInfo = await detectFileLock(filePath)
+                    if (lockInfo.length > 0) {
+                        const lockLines = lockInfo
+                            .map((p) => `  PID ${p.pid}: ${p.name} (${p.path})`)
+                            .join('\n')
+                        errMsg += `\n\nFile locked by:\n${lockLines}`
+                    }
                 }
             } catch {
-                // Lock detection is best-effort
+                // Optional diagnostics must never replace the installation error.
             }
             addNotification({
                 title: formatMessage(messages.dropInstallFailedTitle),
@@ -2210,6 +2266,10 @@ export function useDropImport(options: DropImportOptions) {
         batchTargetPickMode = false
         batchWorldMode = false
         batchGroupMode = false
+        if (resolveUnknownMod) {
+            settleUnknownMod(false)
+            unknownModModal.value?.hide()
+        }
         const compatResolve = batchCompatResolve
         batchCompatResolve = null
         pendingDropIncompatibility.value = null
@@ -2332,8 +2392,13 @@ export function useDropImport(options: DropImportOptions) {
             item.installState = 'processing'
             console.log(`[BatchDrop] install start type=${item.itemType} name=${item.name}`)
             try {
-                await installBatchItem(item)
+                const outcome = await installBatchItem(item)
                 if (batchInstallCancelled) break
+                if (outcome === 'skipped') {
+                    item.installState = 'skipped'
+                    skipped++
+                    continue
+                }
                 if (pendingDropIncompatibility.value) {
                     const result = await new Promise<'installed' | 'skipped' | 'failed'>(
                         (resolve) => {
@@ -2444,14 +2509,13 @@ export function useDropImport(options: DropImportOptions) {
             case 'world_save':
             case 'litematic':
             case 'schematic':
-                await installContentDirectly(
+                return installContentDirectly(
                     item.itemType,
                     item.sourcePath,
                     batchTargetInstanceId.value,
                     item.innerBase,
                     true,
                 )
-                return
             default:
                 throw new Error(`Unsupported batch item type: ${item.itemType}`)
         }
@@ -2712,6 +2776,10 @@ export function useDropImport(options: DropImportOptions) {
         launcherImportModal,
         symlinkCardsModal,
         dataPackWorldModal,
+        unknownModModal,
+        unknownModFileName,
+        confirmUnknownMod,
+        cancelUnknownMod: () => settleUnknownMod(false),
         compatibleModeConfirmModal,
         incompatibilityWarningModal,
 
