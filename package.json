@@ -108,8 +108,11 @@
     "onlyBuiltDependencies": [
       "@parcel/watcher",
       "@sentry/cli",
+      "canvas",
       "core-js",
+      "edgedriver",
       "esbuild",
+      "geckodriver",
       "protobufjs",
       "sharp",
       "unrs-resolver",
