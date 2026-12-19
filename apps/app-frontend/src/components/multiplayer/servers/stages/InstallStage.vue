@@ -95,6 +95,21 @@ const isBusy = computed(
             {{ formatMessage(messages.backgroundHint) }}
         </p>
 
+        <div
+            v-if="ctx.showLiveInstallLog && isBusy && ctx.installLog.value.length"
+            class="flex flex-col gap-2"
+        >
+            <p class="m-0 break-all font-mono text-xs">{{ ctx.installLog.value.at(-1) }}</p>
+            <details>
+                <summary class="cursor-pointer text-xs text-[var(--color-text-tertiary)]">
+                    {{ formatMessage(messages.installLog) }}
+                </summary>
+                <pre
+                    class="max-h-44 overflow-y-auto whitespace-pre-wrap rounded-xl border border-solid border-surface-4 bg-surface-3 p-3 font-mono text-xs"
+                    >{{ ctx.installLog.value.slice(-40).join('\n') }}</pre>
+            </details>
+        </div>
+
         <Admonition
             v-if="ctx.installPhase.value === 'error'"
             type="critical"

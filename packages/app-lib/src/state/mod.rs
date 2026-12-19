@@ -1537,6 +1537,14 @@ impl State {
             legacy_converter::migrate_legacy_data(&data, &pool).await?
         };
 
+        if !recovery_mode
+            && let Err(error) =
+                crate::api::vps::secrets::recover_pending_credentials(&data)
+                    .await
+        {
+            tracing::warn!(%error, "Unable to check pending VPS credentials during startup");
+        }
+
         tracing::info!("Fetching app settings");
         let mut settings = Settings::get(&data).await?;
         if !recovery_mode {

@@ -243,6 +243,7 @@ async fn install_modpack(
         Some(release_id),
         Some(current.manifest.name),
         None,
+        None,
     )
     .await
     .map_err(error)?;

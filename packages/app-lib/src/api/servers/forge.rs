@@ -72,42 +72,80 @@ pub async fn install_neoforge(
     install_loader(server_id, "neoforge", mc_version, build, java_path).await
 }
 
-pub(super) fn installer_download(
+pub async fn resolve_server_installer(
     loader: &str,
     mc_version: &str,
     build: &str,
 ) -> Result<(String, String)> {
-    for value in [mc_version, build] {
-        if value.is_empty()
-            || !value.bytes().all(|byte| {
-                byte.is_ascii_alphanumeric()
-                    || matches!(byte, b'.' | b'-' | b'_')
-            })
-        {
-            return Err(ErrorKind::InputError(
-                "Invalid loader or game version".to_string(),
-            )
-            .as_error());
+    let base = match loader {
+        "forge" => FORGE_MAVEN,
+        "neoforge" if mc_version == "1.20.1" => {
+            "https://maven.neoforged.net/releases/net/neoforged/forge"
         }
-    }
-    let (base, artifact, version) = match loader {
-        "forge" => (FORGE_MAVEN, "forge", format!("{mc_version}-{build}")),
-        "neoforge" if mc_version == "1.20.1" => (
-            "https://maven.neoforged.net/releases/net/neoforged/forge",
-            "forge",
-            format!("{mc_version}-{build}"),
-        ),
-        "neoforge" => (
-            "https://maven.neoforged.net/releases/net/neoforged/neoforge",
-            "neoforge",
-            build.to_string(),
-        ),
+        "neoforge" => {
+            "https://maven.neoforged.net/releases/net/neoforged/neoforge"
+        }
         _ => {
-            return Err(ErrorKind::InputError(
-                "Unsupported installer".to_string(),
-            )
+            return Err(ErrorKind::InputError("Unsupported installer".into())
+                .as_error());
+        }
+    };
+    let versions =
+        crate::api::loader_metadata::server_maven_versions(base).await?;
+    installer_download(base, mc_version, build, &versions)
+}
+
+fn installer_download(
+    base: &str,
+    mc_version: &str,
+    build: &str,
+    versions: &[String],
+) -> Result<(String, String)> {
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.bytes().all(|b| {
+                b.is_ascii_alphanumeric()
+                    || matches!(b, b'.' | b'-' | b'_' | b'+')
+            })
+    };
+    let missing = || {
+        ErrorKind::InputError(format!(
+            "No matching installer for Minecraft {mc_version}, loader {build} at {base}"
+        )).as_error()
+    };
+    if !valid(mc_version) || !valid(build) {
+        return Err(missing());
+    }
+    let prefix = format!("{mc_version}-");
+    let short = build.strip_prefix(&prefix).unwrap_or(build);
+    let (artifact, requested) = if base.ends_with("/neoforge") {
+        if crate::api::loader_metadata::neoforge_game_version(build).as_deref()
+            != Some(mc_version)
+        {
+            return Err(missing());
+        }
+        ("neoforge", build.to_string())
+    } else {
+        ("forge", format!("{prefix}{short}"))
+    };
+    // Only infer an omitted Forge branch when the catalog is unambiguous.
+    let version = if versions.contains(&requested) {
+        &requested
+    } else if base == FORGE_MAVEN && !short.contains('-') && !short.is_empty() {
+        let prefix = format!("{requested}-");
+        let mut matches = versions
+            .iter()
+            .filter(|v| v.starts_with(&prefix) && valid(v));
+        let version = matches.next().ok_or_else(missing)?;
+        if matches.next().is_some() {
+            return Err(ErrorKind::InputError(format!(
+                "Ambiguous Forge branch for {requested}"
+            ))
             .as_error());
         }
+        version
+    } else {
+        return Err(missing());
     };
     let filename = format!("{artifact}-{version}-installer.jar");
     Ok((format!("{base}/{version}/{filename}"), filename))
@@ -128,7 +166,8 @@ async fn install_loader(
         )
         .as_error());
     }
-    let (url, filename) = installer_download(loader, mc_version, build)?;
+    let (url, filename) =
+        resolve_server_installer(loader, mc_version, build).await?;
     manifest.install_state = Some(InstallState::Incomplete);
     manifest.install_error = None;
     manifest.loader_version = Some(build.to_string());
@@ -437,37 +476,76 @@ mod tests {
     use super::*;
 
     #[test]
-    fn neoforge_installer_uses_official_modern_and_legacy_coordinates() {
-        let (url, filename) =
-            installer_download("neoforge", "1.21.1", "21.1.172").unwrap();
-        assert_eq!(filename, "neoforge-21.1.172-installer.jar");
-        assert_eq!(
-            url,
-            "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.172/neoforge-21.1.172-installer.jar"
-        );
-        let (url, filename) =
-            installer_download("neoforge", "1.20.1", "47.1.106").unwrap();
-        assert_eq!(filename, "forge-1.20.1-47.1.106-installer.jar");
-        assert_eq!(
-            url,
-            "https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar"
-        );
+    fn forge_matches_only_published_coordinates() {
+        for (game, build, suffix) in [
+            ("1.7.10", "10.13.4.1614", "-1.7.10"),
+            ("1.7.10", "10.13.3.1401", "-1710ls"),
+            ("1.8.9", "11.15.1.2318", "-1.8.9"),
+            ("1.20.1", "47.4.22", ""),
+        ] {
+            let full = format!("{game}-{build}{suffix}");
+            for input in
+                [build.to_owned(), format!("{build}{suffix}"), full.clone()]
+            {
+                let (url, file) = installer_download(
+                    FORGE_MAVEN,
+                    game,
+                    &input,
+                    std::slice::from_ref(&full),
+                )
+                .unwrap();
+                assert_eq!(file, format!("forge-{full}-installer.jar"));
+                assert_eq!(url, format!("{FORGE_MAVEN}/{full}/{file}"));
+            }
+        }
+        let versions = ["1.8-123-a".into(), "1.8-123-b".into()];
+        for build in ["123", "12", "123-c", "", "../../server"] {
+            assert!(
+                installer_download(FORGE_MAVEN, "1.8", build, &versions)
+                    .is_err()
+            );
+        }
         assert!(
-            installer_download("forge", "1.20.1", "47.4.22")
-                .unwrap()
-                .0
-                .starts_with(FORGE_MAVEN)
+            installer_download(FORGE_MAVEN, "1.8", "123-a", &versions).is_ok()
         );
     }
 
     #[test]
-    fn installer_rejects_invalid_version_paths() {
-        for build in ["", "../../server", "21.1.1/other", "21.1.1?other"] {
-            assert!(installer_download("neoforge", "1.21.1", build).is_err());
+    fn neoforge_installer_uses_official_modern_and_legacy_coordinates() {
+        let base =
+            "https://maven.neoforged.net/releases/net/neoforged/neoforge";
+        for (game, build) in
+            [("1.21.1", "21.1.172"), ("26.1", "26.1.0.19-beta")]
+        {
+            let versions = [build.to_string()];
+            let (url, filename) =
+                installer_download(base, game, build, &versions).unwrap();
+            assert_eq!(filename, format!("neoforge-{build}-installer.jar"));
+            assert_eq!(url, format!("{base}/{build}/{filename}"));
+            assert!(
+                installer_download(base, "1.21.2", build, &versions).is_err()
+            );
+            assert!(installer_download(base, game, build, &[]).is_err());
         }
-        assert!(
-            installer_download("neoforge", "26.1", "26.1.0.19-beta").is_ok()
-        );
+        for (game, build) in [
+            ("26.1-snapshot-6", "26.1.0.0-alpha.10+snapshot-6"),
+            ("26.1-pre-3", "26.1.0.0-alpha.15+pre-3"),
+        ] {
+            let versions = [build.to_string()];
+            assert!(installer_download(base, game, build, &versions).is_ok());
+            assert!(
+                installer_download(base, "26.1", build, &versions).is_err()
+            );
+        }
+        let legacy = "https://maven.neoforged.net/releases/net/neoforged/forge";
+        let (_, file) = installer_download(
+            legacy,
+            "1.20.1",
+            "47.1.106",
+            &["1.20.1-47.1.106".into()],
+        )
+        .unwrap();
+        assert_eq!(file, "forge-1.20.1-47.1.106-installer.jar");
     }
 
     const UNIVERSAL_PATH: &str =

@@ -141,6 +141,7 @@ vi.mock('@/helpers/tags', () => ({
     get_game_versions: api.gameVersions,
 }))
 vi.mock('@/helpers/events.js', () => ({ instance_listener: async () => () => {} }))
+vi.mock('@/providers/download-manager', () => ({ injectDownloadManager: () => null }))
 vi.mock('@/helpers/content-refresh', () => ({
     resourceStartContentRefresh: api.startContentRefresh,
     listenContentRefresh: async (

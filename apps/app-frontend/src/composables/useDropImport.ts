@@ -51,6 +51,7 @@ import {
 import { getDisplayInstanceIcon } from '@/helpers/instance-icons'
 import { addMinecraftRoot } from '@/helpers/minecraft-roots'
 import { assessLocalModCompatibility } from '@/helpers/version-compatibility'
+import { classifyRemoteModpack, containsRemoteModpack } from '@/helpers/vps-modpack-drop'
 import type { AppNotificationManager } from '@/providers/app-notifications'
 import type { AppPopupNotificationManager } from '@/providers/app-popup-notifications'
 import type { ContentInstallContext } from '@/providers/content-install'
@@ -105,6 +106,7 @@ export interface DropImportOptions {
     notificationManager: AppNotificationManager
     /** Popup notification manager instance */
     popupNotificationManager: AppPopupNotificationManager
+    chooseModpackTarget?: (path: string, name: string) => Promise<'client' | 'server' | 'back'>
     /** Install modpack from path function */
     installModpackFromPath: (
         path: string,
@@ -121,6 +123,7 @@ export interface DropImportOptions {
     onSchematicWorkshopPage: ComputedRef<boolean>
     /** Whether currently on the settings page */
     onSettingsPage: ComputedRef<boolean>
+    onRemoteMultiplayerPage?: ComputedRef<boolean>
     /** Check if path is a schematic file */
     isSchematicFile: (path: string) => boolean
     /** Track analytics event */
@@ -161,6 +164,7 @@ export function useDropImport(options: DropImportOptions) {
         onSkinsPage,
         onSchematicWorkshopPage,
         onSettingsPage,
+        onRemoteMultiplayerPage,
         isSchematicFile,
         trackEvent,
         router,
@@ -601,6 +605,15 @@ export function useDropImport(options: DropImportOptions) {
         if (onSettingsPage.value && isSettingsImagePath(path)) {
             return { item_type: 'unknown' as const, file_path: path, reason: 'skipped' }
         }
+        if (onRemoteMultiplayerPage?.value) {
+            return (
+                (await classifyRemoteModpack(path)) ?? {
+                    item_type: 'unknown',
+                    file_path: path,
+                    reason: 'skipped',
+                }
+            )
+        }
         const folderName = path.split(/[\\/]/).filter(Boolean).at(-1)
         if (folderName?.toLowerCase() === '.minecraft') {
             dropDebug('classifyDropPath: routing .minecraft folder as GameDir', { path })
@@ -742,6 +755,20 @@ export function useDropImport(options: DropImportOptions) {
         const confirmation = pendingModpackConfirmation.value
         let accepted: boolean
         try {
+            if (options.chooseModpackTarget) {
+                const target = await options.chooseModpackTarget(filePath, fileName)
+                if (
+                    dropFilePath.value !== sourcePath ||
+                    dropClassification.value !== classification
+                )
+                    return
+                if (target === 'back') return
+                if (target === 'server') {
+                    dropClassification.value = null
+                    await confirmDropModal.value?.hide()
+                    return
+                }
+            }
             accepted = await installModpackFromPath(filePath, fileName, {
                 persistUntilDone: true,
             })
@@ -2514,6 +2541,7 @@ export function useDropImport(options: DropImportOptions) {
                 if (onSkinsPage.value) return
                 if (onSchematicWorkshopPage.value && isSchematicFile(fileName)) return
                 if (onSettingsPage.value && isSettingsImagePath(fileName)) return
+                if (onRemoteMultiplayerPage?.value) return
                 dropProcessingNotificationId.value = addNotification({
                     title: formatMessage(messages.dropProcessing, { name: fileName }),
                     type: 'info',
@@ -2579,7 +2607,11 @@ export function useDropImport(options: DropImportOptions) {
             },
             onImportEnd: () => {},
             onBatchStart: (paths) => {
-                void startBatchImport(paths)
+                if (onRemoteMultiplayerPage?.value) {
+                    void checkRemoteBatch(paths)
+                } else {
+                    void startBatchImport(paths)
+                }
             },
             onError: (reason) => {
                 clearDropProcessingNotification()
@@ -2613,6 +2645,26 @@ export function useDropImport(options: DropImportOptions) {
         },
         fileDrop,
     )
+
+    async function checkRemoteBatch(paths: string[]) {
+        try {
+            if ((await containsRemoteModpack(paths)) && onRemoteMultiplayerPage?.value) {
+                addNotification({
+                    title: formatMessage(messages.dropMultipleFilesTitle),
+                    text: formatMessage(messages.dropMultipleFilesText),
+                    type: 'warning',
+                })
+            }
+        } catch (error) {
+            addNotification({
+                title: formatMessage(messages.dropErrorTitle),
+                text: error instanceof Error ? error.message : String(error),
+                type: 'error',
+            })
+        } finally {
+            finishBatch()
+        }
+    }
 
     // ── Return public API ────────────────────────────────────────────────
 

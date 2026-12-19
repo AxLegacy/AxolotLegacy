@@ -23,6 +23,8 @@ import {
 import { type DropImportOptions, useDropImport } from './useDropImport'
 
 const dropCallbacks = vi.hoisted(() => ({
+    classifyFile: undefined as ((path: string) => Promise<ClassificationResult>) | undefined,
+    finishBatch: vi.fn(),
     onBatchStart: undefined as ((paths: string[]) => void) | undefined,
     onImportStart: undefined as
         ((type: string, classification: ClassificationResult) => void) | undefined,
@@ -31,12 +33,18 @@ const dropCallbacks = vi.hoisted(() => ({
 vi.mock('@modrinth/ui', () => ({
     useDebugLogger: () => vi.fn(),
     useGlobalDrop: (options: {
+        classifyFile: (path: string) => Promise<ClassificationResult>
         onBatchStart: (paths: string[]) => void
         onImportStart: (type: string, classification: ClassificationResult) => void
     }) => {
+        dropCallbacks.classifyFile = options.classifyFile
         dropCallbacks.onBatchStart = options.onBatchStart
         dropCallbacks.onImportStart = options.onImportStart
-        return { isDragging: ref(false), isProcessing: ref(false), finishBatch: vi.fn() }
+        return {
+            isDragging: ref(false),
+            isProcessing: ref(false),
+            finishBatch: dropCallbacks.finishBatch,
+        }
     },
     useInstanceContext: () => ({ isInInstance: ref(false), instanceId: ref(null) }),
     useVIntl: () => ({
@@ -76,7 +84,7 @@ beforeEach(() => {
     localStorage.removeItem('axolotl-minecraft-directories')
 })
 
-function setup() {
+function setup(chooseModpackTarget?: DropImportOptions['chooseModpackTarget'], remotePage = false) {
     const addNotification = vi.fn(() => ({ id: 'notification' }))
     const installModpackFromPath = vi.fn<DropImportOptions['installModpackFromPath']>()
     const push = vi.fn()
@@ -86,6 +94,7 @@ function setup() {
         onSkinsPage: computed(() => false),
         onSchematicWorkshopPage: computed(() => false),
         onSettingsPage: computed(() => false),
+        onRemoteMultiplayerPage: computed(() => remotePage),
         isSchematicFile: () => false,
         fileDrop: vi.fn(),
         trackEvent: vi.fn(),
@@ -99,6 +108,7 @@ function setup() {
             incompatibilityWarningMessage: ref(''),
             incompatibilityWarningInstalling: ref(false),
         },
+        chooseModpackTarget,
         installModpackFromPath,
     } as unknown as DropImportOptions)
     const showImportMethods = vi.fn()
@@ -334,6 +344,85 @@ it('imports a chosen instance candidate without falling through to content insta
 
     expect(scanLauncherInstances).toHaveBeenCalledWith('Generic', path)
     expect(showImportMethods).toHaveBeenCalledOnce()
+})
+
+it('checks VPS archives and reserves confirmed modpacks for the import modal', async () => {
+    setup(undefined, true)
+    const pack = 'D:/Packs/Example.ZIP'
+    const datapack = 'D:/Packs/Data.zip'
+    const classify = vi.mocked(classifyDroppedItem)
+    classify
+        .mockResolvedValueOnce({
+            item_type: 'multiple',
+            file_path: pack,
+            choices: [{ itemType: 'modpack' }, { itemType: 'world_save' }],
+        })
+        .mockResolvedValueOnce({ item_type: 'datapack', file_path: datapack })
+    await expect(dropCallbacks.classifyFile!(pack)).resolves.toMatchObject({
+        item_type: 'multiple',
+        choices: [{ itemType: 'modpack' }],
+    })
+    await expect(dropCallbacks.classifyFile!(datapack)).resolves.toMatchObject({
+        reason: 'skipped',
+    })
+    await expect(dropCallbacks.classifyFile!('D:/mods/mod.jar')).resolves.toMatchObject({
+        reason: 'skipped',
+    })
+    expect(classify).toHaveBeenCalledTimes(2)
+})
+
+it('keeps VPS batches out of local import and asks for one modpack at a time', async () => {
+    const { addNotification } = setup(undefined, true)
+    const pack = 'D:/Packs/Example.mrpack'
+    const classify = vi.mocked(classifyDroppedItem)
+    classify.mockResolvedValue({ item_type: 'modpack', file_path: pack })
+    dropCallbacks.onBatchStart!([pack, 'D:/config.txt'])
+    await vi.waitFor(() => expect(dropCallbacks.finishBatch).toHaveBeenCalledOnce())
+    expect(addNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+            title: 'Cannot import multiple files',
+            type: 'warning',
+        }),
+    )
+    expect(classify).toHaveBeenCalledExactlyOnceWith(pack)
+})
+
+it('keeps the detected choices on back and passes the selected archive to server setup', async () => {
+    const choose = vi
+        .fn<NonNullable<DropImportOptions['chooseModpackTarget']>>()
+        .mockResolvedValueOnce('back')
+        .mockResolvedValueOnce('server')
+    const { flow, installModpackFromPath, push } = setup(choose)
+    const archive = 'D:/Packs/Example.mrpack'
+    const classification: ClassificationResult = {
+        item_type: 'multiple',
+        file_path: 'D:/Packs',
+        choices: [{ itemType: 'modpack', filePath: archive }],
+    }
+    dropCallbacks.onImportStart!('content', classification)
+    await flow.handleConfirmDropConfirm('modpack', undefined, archive)
+    expect(flow.dropClassification.value).toEqual(classification)
+    expect(flow.confirmDropModal.value?.hide).not.toHaveBeenCalled()
+    await flow.handleConfirmDropConfirm('modpack', undefined, archive)
+    expect(choose).toHaveBeenCalledWith(archive, 'Example.mrpack')
+    expect(flow.confirmDropModal.value?.hide).toHaveBeenCalledOnce()
+    expect(installModpackFromPath).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+})
+
+it('keeps the original archive after switching to manual type selection', async () => {
+    const choose = vi
+        .fn<NonNullable<DropImportOptions['chooseModpackTarget']>>()
+        .mockResolvedValue('client')
+    const { flow, installModpackFromPath, push } = setup(choose)
+    const path = 'D:/Packs/Pack.zip'
+    dropCallbacks.onImportStart!('content', { item_type: 'modpack', file_path: path })
+    flow.handleConfirmDropCancel()
+    installModpackFromPath.mockResolvedValue(true)
+    await flow.handleConfirmDropConfirm('modpack')
+    expect(choose).toHaveBeenCalledWith(path, 'Pack.zip')
+    expect(installModpackFromPath).toHaveBeenCalledOnce()
+    expect(push).toHaveBeenCalledWith('/library')
 })
 
 it('previews the chosen modpack instead of its parent folder and keeps the choices on failure', async () => {

@@ -1,16 +1,5 @@
 {
-  "classOrder": [
-    "S2",
-    "S4",
-    "S5",
-    "S7",
-    "S3",
-    "S1",
-    "S6",
-    "S8",
-    "S9",
-    "S10"
-  ],
+  "classOrder": ["S2", "S4", "S5", "S7", "S3", "S1", "S6", "S8", "S9", "S10"],
   "classOrderBasis": [
     "install/runner.rs queue_resource_plan: admission (S2) -> install_db_semaphore (S5) -> instance content lock (S3)",
     "api/instance/backup.rs *_inner: instance maintenance lock (S2) -> instance content lock (S3) -> REPOSITORY_LOCK (S1)",
@@ -22,7 +11,7 @@
     "Database lock diagnostics add an S8 ACTIVE registry: guards only update or clone in-memory operation metadata, never await, log or acquire another managed resource; snapshot sorting and warning output run after the guard is released.",
     "Standalone instance/favorite group FILE_ACCESS locks serialize bounded JSON writes and snapshot reads. Runtime writers acquire STORE before FILE_ACCESS; snapshots acquire FILE_ACCESS alone and never initialize or acquire STORE. Startup import uses atomic document publication before runtime writers exist. No FILE_ACCESS guard crosses an await or acquires a core/database lock."
   ],
-  "rankFingerprint": "24e4990925d4a865040d819be24706920e1a341ff05140a3c3bfffc4bf59e9e1",
+  "rankFingerprint": "8cdeb05005827c8d3f59532cbd463d2b13bbf25042f0a53fad8f43d146064a96",
   "classes": {
     "theseus::api::instance::backup::ACTIVE_INSTANCE_OPERATIONS": "S6",
     "theseus::api::instance::backup::BACKUP_CANCELLATIONS": "S6",
@@ -53,9 +42,7 @@
     "theseus::util::single_flight::FLIGHTS": "S6",
     "theseus_gui::api::theme_pack::THEME_STORAGE_LOCK": "S8"
   },
-  "longLivedRoots": [
-    "InitialPayload"
-  ],
+  "longLivedRoots": ["InitialPayload"],
   "exclusions": [
     {
       "ident": "theseus::state::accounts::session::Session.device",
@@ -162,9 +149,7 @@
     {
       "held": "theseus::api::loader_metadata::MetadataCache.value",
       "acquired": "theseus::api::loader_metadata::MetadataCache.failure",
-      "sites": [
-        "packages/app-lib/src/api/loader_metadata.rs::get_or_fetch_with_refresh"
-      ],
+      "sites": ["packages/app-lib/src/api/loader_metadata.rs::get_or_fetch_with_refresh"],
       "reason": "failure is read and written only while value is held, which keeps one fetch per cache; no path takes value while holding failure"
     },
     {
@@ -298,9 +283,7 @@
       "file": "packages/app-lib/src/state/instances/config_sync.rs",
       "business": "instance config sync loop",
       "level": "L3",
-      "locks": [
-        "theseus::state::InstanceLockManager.locks"
-      ],
+      "locks": ["theseus::state::InstanceLockManager.locks"],
       "backfilled": true,
       "basis": "holds the per-instance content lock across metadata reads and config writes to serialize with instance deletion"
     },
@@ -318,9 +301,7 @@
       "file": "packages/app-lib/src/telemetry.rs",
       "business": "telemetry flush loop",
       "level": "L3",
-      "locks": [
-        "theseus::state::State.install_db_semaphore"
-      ],
+      "locks": ["theseus::state::State.install_db_semaphore"],
       "backfilled": true,
       "basis": "holds the single-writer permit install_db_semaphore, so the predicate gives L3",
       "limitation": "partial fix + declared limitation: telemetry never enters a critical section, so its multi-step DB write stays cancellable; compensated by startup reconciliation of telemetry_outbox (spec §5.6, §11.2 item 13)"
@@ -363,9 +344,7 @@
       "file": "packages/app-lib/src/api/servers/lifecycle.rs",
       "business": "server PTY output stream",
       "level": "L0",
-      "locks": [
-        "theseus::api::servers::lifecycle::ServerProcess.child"
-      ],
+      "locks": ["theseus::api::servers::lifecycle::ServerProcess.child"],
       "backfilled": true,
       "basis": "L0 member (servers monitoring); its ServerProcess lock is a pending access for T3.2"
     },
@@ -383,9 +362,7 @@
       "file": "packages/app-lib/src/api/servers/lifecycle.rs",
       "business": "server process monitor",
       "level": "L0",
-      "locks": [
-        "theseus::api::servers::lifecycle::ServerProcess.child"
-      ],
+      "locks": ["theseus::api::servers::lifecycle::ServerProcess.child"],
       "backfilled": true,
       "basis": "L0 member (servers monitoring); its ServerProcess lock is a pending access for T3.2"
     },
@@ -502,9 +479,7 @@
       "file": "packages/app-lib/src/launcher/mod.rs",
       "business": "install command stdout/stderr pump",
       "level": "L3",
-      "locks": [
-        "theseus::state::InstanceLockManager.locks"
-      ],
+      "locks": ["theseus::state::InstanceLockManager.locks"],
       "backfilled": true,
       "basis": "runs while the exclusive instance content lock is held"
     },
@@ -629,9 +604,7 @@
     {
       "file": "packages/app-lib/src/state/process.rs",
       "fn": "detect_process_exit",
-      "allowedAwaits": [
-        "tokio::time::sleep\\("
-      ]
+      "allowedAwaits": ["tokio::time::sleep\\("]
     }
   ],
   "l0ForbiddenPatterns": [

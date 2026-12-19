@@ -89,6 +89,16 @@ function show(project: Labrinth.Projects.v2.Project, version: Labrinth.Versions.
     modal.value?.show()
 }
 
+function showLocal(pack: Parameters<typeof ctx.setLocalPack>[0]) {
+    wizardShown.value = true
+    wasHiddenDuringInstall.value = false
+    creationReported.value = false
+    ctx.reset()
+    ctx.setLocalPack(pack)
+    modal.value?.setStage(0)
+    modal.value?.show()
+}
+
 function handleHide() {
     wizardShown.value = false
     if (
@@ -104,7 +114,7 @@ function handleHide() {
     }
 }
 
-defineExpose({ show, hide: () => modal.value?.hide() })
+defineExpose({ show, showLocal, hide: () => modal.value?.hide() })
 </script>
 
 <template>

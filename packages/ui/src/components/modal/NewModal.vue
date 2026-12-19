@@ -57,7 +57,8 @@
                         </div>
                         <Button
                             v-if="closable"
-                            v-tooltip="closeLabel"
+                            v-tooltip="{ content: closeLabel, triggers: ['hover'] }"
+                            data-modal-close
                             circular
                             icon-only
                             :aria-label="closeLabel"
@@ -69,7 +70,8 @@
 
                     <Button
                         v-if="props.mergeHeader && closable"
-                        v-tooltip="closeLabel"
+                        v-tooltip="{ content: closeLabel, triggers: ['hover'] }"
+                        data-modal-close
                         circular
                         icon-only
                         class="!absolute top-4 right-4 z-10"

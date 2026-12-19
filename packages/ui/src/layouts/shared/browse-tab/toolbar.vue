@@ -14,10 +14,11 @@ withDefaults(
         variant?: 'app' | 'web'
         tabs: InstanceType<typeof NavTabs>['$props']['links']
         showTabs?: boolean
+        showSearch?: boolean
         placeholder: string
         disabled?: boolean
     }>(),
-    { variant: 'app', showTabs: true, disabled: false },
+    { variant: 'app', showTabs: true, showSearch: true, disabled: false },
 )
 const query = defineModel<string>('query', { required: true })
 const emit = defineEmits<{ clear: [] }>()
@@ -46,7 +47,7 @@ const { isStuck: isChromeStuck } = useStickyObserver(stickyChromeRef, 'BrowseToo
                 <NavTabs v-if="showTabs" :links="tabs" route-sync class="min-w-0 max-w-full" />
                 <div class="ml-auto shrink-0"><slot name="nav-tabs-actions" /></div>
             </div>
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <div v-if="showSearch" class="flex min-w-0 flex-wrap items-center gap-2">
                 <StyledInput
                     v-model="query"
                     :disabled="disabled"

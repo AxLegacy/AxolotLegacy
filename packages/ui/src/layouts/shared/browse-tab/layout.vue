@@ -27,7 +27,10 @@ import { injectBrowseManager } from './providers/browse-manager'
 import BrowseToolbar from './toolbar.vue'
 import type { BrowseDisplayMode } from './types'
 
-defineProps<{ reserveScrollToTopSpace?: boolean }>()
+defineProps<{
+    reserveScrollToTopSpace?: boolean
+    unavailable?: boolean
+}>()
 
 const ctx = injectBrowseManager()
 // The provider context narrows this to list/grid, but the composable can also
@@ -153,6 +156,7 @@ const skeletonCount = computed(() => {
         :variant="ctx.variant"
         :tabs="ctx.selectableProjectTypes.value"
         :show-tabs="ctx.showProjectTypeTabs.value"
+        :show-search="!unavailable"
         :placeholder="
             formatMessage(messages.searchPlaceholder, {
                 projectType: formatProjectTypeSentence(formatMessage, ctx.projectType.value, 2),
@@ -163,7 +167,7 @@ const skeletonCount = computed(() => {
         <template v-if="showInstallHeader" #install-header><BrowseInstallHeader /></template>
         <template #nav-tabs-actions><slot name="nav-tabs-actions" /></template>
         <template #search-bar-actions><slot name="search-bar-actions" /></template>
-        <template #controls>
+        <template v-if="!unavailable" #controls>
             <BrowseResultControls
                 v-model:sort="currentSortTypeName"
                 v-model:page-size="ctx.maxResults.value"
@@ -193,7 +197,7 @@ const skeletonCount = computed(() => {
                 </template>
             </BrowseResultControls>
         </template>
-        <template #filters>
+        <template v-if="!unavailable" #filters>
             <SearchFilterControl
                 v-if="ctx.filtersReady?.value !== false && ctx.isServerType.value"
                 v-model:selected-filters="ctx.serverCurrentFilters.value"
@@ -220,251 +224,274 @@ const skeletonCount = computed(() => {
         </template>
     </BrowseToolbar>
 
-    <SelectedProjectsFloatingBar v-if="ctx.installContext?.value && ctx.variant !== 'web'" />
+    <section v-if="unavailable" class="py-8">
+        <slot name="unavailable" />
+    </section>
 
-    <slot name="above-results" />
+    <template v-else>
+        <SelectedProjectsFloatingBar v-if="ctx.installContext?.value && ctx.variant !== 'web'" />
 
-    <div
-        v-if="ctx.searchError?.value"
-        role="alert"
-        class="mb-3 flex items-center gap-3 rounded-lg border border-solid border-surface-4 bg-surface-2 p-3"
-    >
-        <span>{{ ctx.searchError.value }}</span>
-        <Button @click="ctx.refreshSearch()">{{ formatMessage(messages.retryLabel) }}</Button>
-    </div>
-    <div class="search relative" :aria-busy="ctx.loading.value">
-        <section v-if="ctx.loading.value" class="py-1" aria-busy="true" aria-live="polite">
-            <ProjectCardList :layout="ctx.effectiveLayout.value">
-                <ProjectCardSkeleton
-                    v-for="index in skeletonCount"
-                    :key="`skeleton-${index}`"
-                    :layout="ctx.effectiveLayout.value"
-                />
-            </ProjectCardList>
-        </section>
-        <section v-else-if="ctx.offline?.value && ctx.totalHits.value === 0" class="py-8">
-            <EmptyState type="offline" compact :heading="formatMessage(messages.offlineHeading)">
-                <template #description>{{ formatMessage(messages.offline) }}</template>
-                <template #actions>
-                    <Button @click="ctx.refreshSearch()"
-                        >{{ formatMessage(messages.retryLabel) }}
-                    </Button>
-                </template>
-            </EmptyState>
-        </section>
-        <section
-            v-else-if="
-                !ctx.searchError?.value &&
-                (resultIsServer
-                    ? ctx.serverHits.value.length === 0
-                    : ctx.projectHits.value.length === 0)
-            "
-            class="py-8"
-        >
-            <EmptyState
-                type="no-results"
-                compact
-                :heading="formatMessage(messages.noResultsHeading)"
-                :description="formatMessage(messages.noResults)"
-            >
-                <template v-if="ctx.query.value" #actions>
-                    <Button @click="ctx.clearSearch()"
-                        >{{ formatMessage(messages.clearSearchLabel) }}
-                    </Button>
-                </template>
-            </EmptyState>
-        </section>
-
-        <ProjectCardList v-else :layout="ctx.effectiveLayout.value">
-            <template v-if="resultIsServer">
-                <ContentCardReveal
-                    v-for="result in ctx.serverHits.value"
-                    :key="`server-card-${result.project_id}`"
-                >
-                    <ProjectCard
-                        :title="result.name"
-                        :icon-url="result.icon_url || undefined"
-                        :summary="result.summary"
-                        :tags="result.categories"
-                        :link="ctx.getServerProjectLink(result)"
-                        :server-online-players="
-                            result.minecraft_java_server?.ping?.data?.players_online ?? 0
-                        "
-                        :server-region="result.minecraft_server?.region"
-                        :server-recent-plays="result.minecraft_java_server?.verified_plays_2w ?? 0"
-                        :server-modpack-content="ctx.getServerModpackContent?.(result)"
-                        :server-ping="ctx.serverPings?.value?.[result.project_id]"
-                        :server-status-online="!!result.minecraft_java_server?.ping?.data"
-                        :hide-online-players-label="ctx.variant === 'app'"
-                        :hide-recent-plays-label="ctx.variant === 'app'"
-                        :layout="ctx.effectiveLayout.value"
-                        :max-tags="2"
-                        is-server-project
-                        exclude-loaders
-                        :color="result.color ?? undefined"
-                        :banner="result.featured_gallery ?? undefined"
-                        @contextmenu.prevent.stop="
-                            (event: MouseEvent) => ctx.onContextMenu?.(event, result)
-                        "
-                        @mouseenter="ctx.onServerProjectHover?.(result)"
-                        @mouseleave="ctx.onProjectHoverEnd?.()"
-                    >
-                        <template
-                            v-if="ctx.getCardActions?.(result, resultProjectType)?.length"
-                            #actions
-                        >
-                            <div class="flex gap-2">
-                                <Button
-                                    v-for="action in ctx.getCardActions(result, resultProjectType)"
-                                    :key="action.key"
-                                    v-tooltip="action.tooltip"
-                                    :color="action.color"
-                                    :type="
-                                        action.type === 'transparent'
-                                            ? 'quiet'
-                                            : action.type === 'outlined'
-                                              ? 'outlined'
-                                              : action.color
-                                                ? 'colored'
-                                                : 'base'
-                                    "
-                                    :size="effectiveLayout === 'compact' ? '2xs' : 'md'"
-                                    :circular="action.circular"
-                                    :icon-only="action.circular"
-                                    :label="action.circular ? action.label : undefined"
-                                    :disabled="action.disabled || ctx.loading.value"
-                                    @click.stop="action.onClick"
-                                >
-                                    <component :is="action.icon" :class="action.iconClass" />
-                                    <template v-if="!action.circular">{{
-                                        effectiveLayout === 'compact'
-                                            ? (action.compactLabel ?? action.label)
-                                            : action.label
-                                    }}</template>
-                                </Button>
-                            </div>
-                        </template>
-                    </ProjectCard>
-                </ContentCardReveal>
-            </template>
-            <template v-else>
-                <ContentCardReveal
-                    v-for="result in ctx.projectHits.value"
-                    :key="`${result.provider}:${result.project_id}`"
-                >
-                    <ProjectCard
-                        :link="ctx.getProjectLink(result)"
-                        :title="result.title"
-                        :icon-url="result.icon_url"
-                        :author="{
-                            name: result.organization == null ? result.author : result.organization,
-                            link:
-                                result.provider === 'curseforge'
-                                    ? result.author_url
-                                    : result.provider === 'modrinth'
-                                      ? result.organization_id == null
-                                          ? ctx.variant === 'web'
-                                              ? `/user/${result.author_id ?? result.author}`
-                                              : `https://modrinth.com/user/${result.author_id ?? result.author}`
-                                          : ctx.variant === 'web'
-                                            ? `/organization/${result.organization_id}`
-                                            : `https://modrinth.com/organization/${result.organization_id}`
-                                      : undefined,
-                        }"
-                        v-bind="
-                            projectCardDates(
-                                result,
-                                resultContext?.sortType.name ??
-                                    ctx.effectiveCurrentSortType.value.name,
-                            )
-                        "
-                        :downloads="result.downloads"
-                        :summary="result.description"
-                        :tags="result.display_categories"
-                        :all-tags="result.categories"
-                        :deprioritized-tags="
-                            resultContext?.deprioritizedTags ?? ctx.deprioritizedTags.value
-                        "
-                        :exclude-loaders="resultContext?.excludeLoaders ?? ctx.excludeLoaders.value"
-                        :banner="result.featured_gallery ?? undefined"
-                        :color="result.color ?? undefined"
-                        :provider="result.provider"
-                        :providers="result.providers"
-                        :environment="
-                            ['mod', 'modpack'].includes(resultProjectType)
-                                ? {
-                                      clientSide:
-                                          result.client_side as Labrinth.Projects.v2.Environment,
-                                      serverSide:
-                                          result.server_side as Labrinth.Projects.v2.Environment,
-                                  }
-                                : undefined
-                        "
-                        :layout="ctx.effectiveLayout.value"
-                        @contextmenu.prevent.stop="
-                            (event: MouseEvent) => ctx.onContextMenu?.(event, result)
-                        "
-                        @mouseenter="ctx.onProjectHover?.(result)"
-                        @mouseleave="ctx.onProjectHoverEnd?.()"
-                    >
-                        <template
-                            v-if="ctx.getCardActions?.(result, resultProjectType)?.length"
-                            #actions
-                        >
-                            <div class="flex gap-2">
-                                <Button
-                                    v-for="action in ctx.getCardActions(result, resultProjectType)"
-                                    :key="action.key"
-                                    v-tooltip="action.tooltip"
-                                    :color="action.color"
-                                    :type="
-                                        action.type === 'transparent'
-                                            ? 'quiet'
-                                            : action.type === 'outlined'
-                                              ? 'outlined'
-                                              : action.color
-                                                ? 'colored'
-                                                : 'base'
-                                    "
-                                    :size="effectiveLayout === 'compact' ? '2xs' : 'md'"
-                                    :circular="action.circular"
-                                    :icon-only="action.circular"
-                                    :label="action.circular ? action.label : undefined"
-                                    :disabled="action.disabled || ctx.loading.value"
-                                    @click.stop="action.onClick"
-                                >
-                                    <component :is="action.icon" :class="action.iconClass" />
-                                    <template v-if="!action.circular">{{
-                                        effectiveLayout === 'compact'
-                                            ? (action.compactLabel ?? action.label)
-                                            : action.label
-                                    }}</template>
-                                </Button>
-                            </div>
-                        </template>
-                    </ProjectCard>
-                </ContentCardReveal>
-            </template>
-        </ProjectCardList>
+        <slot name="above-results" />
 
         <div
-            class="mt-3"
-            :class="[
-                ctx.variant === 'web' ? 'pagination-after' : 'flex justify-end',
-                { 'pr-14': reserveScrollToTopSpace },
-            ]"
+            v-if="ctx.searchError?.value"
+            role="alert"
+            class="mb-3 flex items-center gap-3 rounded-lg border border-solid border-surface-4 bg-surface-2 p-3"
         >
-            <Pagination
-                :page="resultContext?.page ?? ctx.currentPage.value"
-                :count="ctx.pageCount.value"
-                :count-known="ctx.pageCountKnown?.value ?? true"
-                :cursor-paged="ctx.cursorPaged?.value ?? false"
-                :loading="ctx.loading.value"
-                :class="ctx.variant === 'web' ? 'justify-end' : 'pagination-after'"
-                @switch-page="ctx.setPage"
-            />
+            <span>{{ ctx.searchError.value }}</span>
+            <Button @click="ctx.refreshSearch()">{{ formatMessage(messages.retryLabel) }}</Button>
         </div>
-    </div>
+        <div class="search relative" :aria-busy="ctx.loading.value">
+            <section v-if="ctx.loading.value" class="py-1" aria-busy="true" aria-live="polite">
+                <ProjectCardList :layout="ctx.effectiveLayout.value">
+                    <ProjectCardSkeleton
+                        v-for="index in skeletonCount"
+                        :key="`skeleton-${index}`"
+                        :layout="ctx.effectiveLayout.value"
+                    />
+                </ProjectCardList>
+            </section>
+            <section v-else-if="ctx.offline?.value && ctx.totalHits.value === 0" class="py-8">
+                <EmptyState
+                    type="offline"
+                    compact
+                    :heading="formatMessage(messages.offlineHeading)"
+                >
+                    <template #description>{{ formatMessage(messages.offline) }}</template>
+                    <template #actions>
+                        <Button @click="ctx.refreshSearch()"
+                            >{{ formatMessage(messages.retryLabel) }}
+                        </Button>
+                    </template>
+                </EmptyState>
+            </section>
+            <section
+                v-else-if="
+                    !ctx.searchError?.value &&
+                    (resultIsServer
+                        ? ctx.serverHits.value.length === 0
+                        : ctx.projectHits.value.length === 0)
+                "
+                class="py-8"
+            >
+                <EmptyState
+                    type="no-results"
+                    compact
+                    :heading="formatMessage(messages.noResultsHeading)"
+                    :description="formatMessage(messages.noResults)"
+                >
+                    <template v-if="ctx.query.value" #actions>
+                        <Button @click="ctx.clearSearch()"
+                            >{{ formatMessage(messages.clearSearchLabel) }}
+                        </Button>
+                    </template>
+                </EmptyState>
+            </section>
+
+            <ProjectCardList v-else :layout="ctx.effectiveLayout.value">
+                <template v-if="resultIsServer">
+                    <ContentCardReveal
+                        v-for="result in ctx.serverHits.value"
+                        :key="`server-card-${result.project_id}`"
+                    >
+                        <ProjectCard
+                            :title="result.name"
+                            :icon-url="result.icon_url || undefined"
+                            :summary="result.summary"
+                            :tags="result.categories"
+                            :link="ctx.getServerProjectLink(result)"
+                            :server-online-players="
+                                result.minecraft_java_server?.ping?.data?.players_online ?? 0
+                            "
+                            :server-region="result.minecraft_server?.region"
+                            :server-recent-plays="
+                                result.minecraft_java_server?.verified_plays_2w ?? 0
+                            "
+                            :server-modpack-content="ctx.getServerModpackContent?.(result)"
+                            :server-ping="ctx.serverPings?.value?.[result.project_id]"
+                            :server-status-online="!!result.minecraft_java_server?.ping?.data"
+                            :hide-online-players-label="ctx.variant === 'app'"
+                            :hide-recent-plays-label="ctx.variant === 'app'"
+                            :layout="ctx.effectiveLayout.value"
+                            :max-tags="2"
+                            is-server-project
+                            exclude-loaders
+                            :color="result.color ?? undefined"
+                            :banner="result.featured_gallery ?? undefined"
+                            @contextmenu.prevent.stop="
+                                (event: MouseEvent) => ctx.onContextMenu?.(event, result)
+                            "
+                            @mouseenter="ctx.onServerProjectHover?.(result)"
+                            @mouseleave="ctx.onProjectHoverEnd?.()"
+                        >
+                            <template
+                                v-if="ctx.getCardActions?.(result, resultProjectType)?.length"
+                                #actions
+                            >
+                                <div class="flex gap-2">
+                                    <Button
+                                        v-for="action in ctx.getCardActions(
+                                            result,
+                                            resultProjectType,
+                                        )"
+                                        :key="action.key"
+                                        v-tooltip="action.tooltip"
+                                        :color="action.color"
+                                        :type="
+                                            action.type === 'transparent'
+                                                ? 'quiet'
+                                                : action.type === 'outlined'
+                                                  ? 'outlined'
+                                                  : action.color
+                                                    ? 'colored'
+                                                    : 'base'
+                                        "
+                                        :size="effectiveLayout === 'compact' ? '2xs' : 'md'"
+                                        :circular="action.circular"
+                                        :icon-only="action.circular"
+                                        :label="action.circular ? action.label : undefined"
+                                        :disabled="action.disabled || ctx.loading.value"
+                                        @click.stop="action.onClick"
+                                    >
+                                        <component :is="action.icon" :class="action.iconClass" />
+                                        <template v-if="!action.circular">{{
+                                            effectiveLayout === 'compact'
+                                                ? (action.compactLabel ?? action.label)
+                                                : action.label
+                                        }}</template>
+                                    </Button>
+                                </div>
+                            </template>
+                        </ProjectCard>
+                    </ContentCardReveal>
+                </template>
+                <template v-else>
+                    <ContentCardReveal
+                        v-for="result in ctx.projectHits.value"
+                        :key="`${result.provider}:${result.project_id}`"
+                    >
+                        <ProjectCard
+                            :link="ctx.getProjectLink(result)"
+                            :title="result.title"
+                            :icon-url="result.icon_url"
+                            :author="{
+                                name:
+                                    result.organization == null
+                                        ? result.author
+                                        : result.organization,
+                                link:
+                                    result.provider === 'curseforge'
+                                        ? result.author_url
+                                        : result.provider === 'modrinth'
+                                          ? result.organization_id == null
+                                              ? ctx.variant === 'web'
+                                                  ? `/user/${result.author_id ?? result.author}`
+                                                  : `https://modrinth.com/user/${result.author_id ?? result.author}`
+                                              : ctx.variant === 'web'
+                                                ? `/organization/${result.organization_id}`
+                                                : `https://modrinth.com/organization/${result.organization_id}`
+                                          : undefined,
+                            }"
+                            v-bind="
+                                projectCardDates(
+                                    result,
+                                    resultContext?.sortType.name ??
+                                        ctx.effectiveCurrentSortType.value.name,
+                                )
+                            "
+                            :downloads="result.downloads"
+                            :summary="result.description"
+                            :tags="result.display_categories"
+                            :all-tags="result.categories"
+                            :deprioritized-tags="
+                                resultContext?.deprioritizedTags ?? ctx.deprioritizedTags.value
+                            "
+                            :exclude-loaders="
+                                resultContext?.excludeLoaders ?? ctx.excludeLoaders.value
+                            "
+                            :banner="result.featured_gallery ?? undefined"
+                            :color="result.color ?? undefined"
+                            :provider="result.provider"
+                            :providers="result.providers"
+                            :environment="
+                                ['mod', 'modpack'].includes(resultProjectType)
+                                    ? {
+                                          clientSide:
+                                              result.client_side as Labrinth.Projects.v2.Environment,
+                                          serverSide:
+                                              result.server_side as Labrinth.Projects.v2.Environment,
+                                      }
+                                    : undefined
+                            "
+                            :layout="ctx.effectiveLayout.value"
+                            @contextmenu.prevent.stop="
+                                (event: MouseEvent) => ctx.onContextMenu?.(event, result)
+                            "
+                            @mouseenter="ctx.onProjectHover?.(result)"
+                            @mouseleave="ctx.onProjectHoverEnd?.()"
+                        >
+                            <template
+                                v-if="ctx.getCardActions?.(result, resultProjectType)?.length"
+                                #actions
+                            >
+                                <div class="flex gap-2">
+                                    <Button
+                                        v-for="action in ctx.getCardActions(
+                                            result,
+                                            resultProjectType,
+                                        )"
+                                        :key="action.key"
+                                        v-tooltip="action.tooltip"
+                                        :color="action.color"
+                                        :type="
+                                            action.type === 'transparent'
+                                                ? 'quiet'
+                                                : action.type === 'outlined'
+                                                  ? 'outlined'
+                                                  : action.color
+                                                    ? 'colored'
+                                                    : 'base'
+                                        "
+                                        :size="effectiveLayout === 'compact' ? '2xs' : 'md'"
+                                        :circular="action.circular"
+                                        :icon-only="action.circular"
+                                        :label="action.circular ? action.label : undefined"
+                                        :disabled="action.disabled || ctx.loading.value"
+                                        @click.stop="action.onClick"
+                                    >
+                                        <component :is="action.icon" :class="action.iconClass" />
+                                        <template v-if="!action.circular">{{
+                                            effectiveLayout === 'compact'
+                                                ? (action.compactLabel ?? action.label)
+                                                : action.label
+                                        }}</template>
+                                    </Button>
+                                </div>
+                            </template>
+                        </ProjectCard>
+                    </ContentCardReveal>
+                </template>
+            </ProjectCardList>
+
+            <div
+                class="mt-3"
+                :class="[
+                    ctx.variant === 'web' ? 'pagination-after' : 'flex justify-end',
+                    { 'pr-14': reserveScrollToTopSpace },
+                ]"
+            >
+                <Pagination
+                    :page="resultContext?.page ?? ctx.currentPage.value"
+                    :count="ctx.pageCount.value"
+                    :count-known="ctx.pageCountKnown?.value ?? true"
+                    :cursor-paged="ctx.cursorPaged?.value ?? false"
+                    :loading="ctx.loading.value"
+                    :class="ctx.variant === 'web' ? 'justify-end' : 'pagination-after'"
+                    @switch-page="ctx.setPage"
+                />
+            </div>
+        </div>
+    </template>
 
     <slot name="after" />
 </template>

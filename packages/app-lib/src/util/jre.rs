@@ -744,7 +744,7 @@ pub async fn check_java_at_filepaths(
             tokio::task::spawn(async move { check_java_at_filepath(&p).await })
         })
         .buffer_unordered(64)
-        .filter_map(async |x| x.ok().and_then(Result::ok))
+        .filter_map(|res| std::future::ready(res.ok().and_then(Result::ok)))
         .collect()
         .await
 }

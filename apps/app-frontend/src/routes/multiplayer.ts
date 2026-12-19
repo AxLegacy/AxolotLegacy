@@ -48,6 +48,22 @@ export const multiplayerRoutes: RouteRecordRaw[] = [
                 name: 'MultiplayerRooms',
                 component: () => import('@/components/multiplayer/MultiplayerRooms.vue'),
             },
+            {
+                path: 'remote',
+                name: 'MultiplayerRemoteServers',
+                component: () =>
+                    import('@/components/multiplayer/remote/RemoteServersOverview.vue'),
+            },
+            {
+                path: 'remote/nodes/:nodeId',
+                name: 'MultiplayerRemoteNodeDetail',
+                component: () => import('@/components/multiplayer/remote/RemoteNodeDetail.vue'),
+            },
+            {
+                path: 'remote/nodes/:nodeId/instances/:instanceId',
+                name: 'MultiplayerRemoteInstanceDetail',
+                component: () => import('@/components/multiplayer/remote/RemoteInstanceDetail.vue'),
+            },
         ],
     },
 ]

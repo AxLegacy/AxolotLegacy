@@ -78,3 +78,28 @@ it.each(['26.1', '26.1.2', '26.1-pre-1', '26.1-rc-2', '26.2-snapshot-1'])(
         expect(supportsDataPacks(version)).toBe(true)
     },
 )
+
+it('vps server browse mode keeps only mods, datapacks, and worlds', () => {
+    const options = getBrowseProjectTabOptions({ isVpsServer: true, vpsServerSupportsMods: true })
+    const tabs = createBrowseProjectTabs(labels, '?vps=inst-1', options)
+    const visible = tabs.filter((tab) => tab.shown !== false)
+
+    expect(visible.map((tab) => tab.label)).toEqual(['Mods', 'Data Packs', 'Maps'])
+    expect(visible.map((tab) => tab.href)).toEqual([
+        '/browse/mod?vps=inst-1',
+        '/browse/datapack?vps=inst-1',
+        '/browse/world?vps=inst-1',
+    ])
+})
+
+it('vps vanilla server browse mode hides mods and keeps only datapacks and worlds', () => {
+    const options = getBrowseProjectTabOptions({ isVpsServer: true, vpsServerSupportsMods: false })
+    const tabs = createBrowseProjectTabs(labels, '?vps=inst-vanilla', options)
+    const visible = tabs.filter((tab) => tab.shown !== false)
+
+    expect(visible.map((tab) => tab.label)).toEqual(['Data Packs', 'Maps'])
+    expect(visible.map((tab) => tab.href)).toEqual([
+        '/browse/datapack?vps=inst-vanilla',
+        '/browse/world?vps=inst-vanilla',
+    ])
+})

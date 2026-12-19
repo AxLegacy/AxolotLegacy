@@ -23,35 +23,93 @@
             />
         </div>
 
-        <div
-            v-else
-            class="log-viewport-spacer relative w-full min-w-max"
-            :style="{ height: totalHeight + 'px' }"
-        >
+        <template v-else>
             <div
-                class="absolute inset-x-0 top-0"
-                :style="{ transform: 'translateY(' + topOffset + 'px)' }"
+                v-if="viewingHistory"
+                class="sticky top-0 left-0 z-10 flex justify-center border-b border-solid border-surface-4 bg-surface-2 px-2 py-1.5"
             >
-                <div
-                    v-for="item in windowItems"
-                    :key="item.originalIndex"
-                    :data-line="item.originalIndex + 1"
-                    class="log-line flex items-stretch whitespace-pre"
-                    :class="entryClass(item.line)"
-                    :style="{ height: estimateHeight(item) + 'px' }"
-                >
-                    <span
-                        class="flex shrink-0 w-[52px] items-center justify-end leading-none text-right text-[var(--color-text-tertiary)] bg-surface-3 border-r border-solid border-surface-3 select-none overflow-hidden"
-                        >{{ item.originalIndex + 1 }}</span
+                <div class="inline-flex flex-wrap items-center gap-1.5">
+                    <span class="px-1 text-xs font-medium text-[var(--color-text-tertiary)]">
+                        {{
+                            formatMessage(consoleMessages.historyPageLabel, {
+                                page: historyPageNumber,
+                            })
+                        }}
+                    </span>
+                    <Button
+                        type="outlined"
+                        size="sm"
+                        :disabled="!hasMoreHistory || loadingHistory"
+                        :loading="loadingHistory"
+                        @click="emit('load-older')"
                     >
-                    <span
-                        class="log-line-content flex-1 px-2"
-                        :class="wrap ? 'break-all [overflow-wrap:anywhere]' : ''"
-                        v-html="renderLine(item)"
-                    ></span>
+                        {{ formatMessage(consoleMessages.previousPage) }}
+                    </Button>
+                    <Button
+                        type="outlined"
+                        size="sm"
+                        :disabled="loadingHistory"
+                        @click="emit('load-newer')"
+                    >
+                        {{ formatMessage(consoleMessages.nextPage) }}
+                    </Button>
+                    <Button
+                        type="colored"
+                        color="brand"
+                        size="sm"
+                        :disabled="loadingHistory"
+                        @click="emit('return-to-live')"
+                    >
+                        {{ formatMessage(consoleMessages.returnToLive) }}
+                    </Button>
                 </div>
             </div>
-        </div>
+            <div
+                v-else-if="hasMoreHistory"
+                class="sticky top-0 left-0 z-10 flex justify-center border-b border-solid border-surface-4 bg-surface-2 py-1.5"
+            >
+                <Button
+                    type="outlined"
+                    size="sm"
+                    :loading="loadingHistory"
+                    @click="emit('load-older')"
+                >
+                    {{
+                        loadingHistory
+                            ? formatMessage(consoleMessages.loadingOlderLogs)
+                            : formatMessage(consoleMessages.loadOlderLogs)
+                    }}
+                </Button>
+            </div>
+            <div
+                class="log-viewport-spacer relative w-full min-w-max"
+                :style="{ height: totalHeight + 'px' }"
+            >
+                <div
+                    class="absolute left-0 top-0 min-w-full"
+                    :style="{ transform: 'translateY(' + topOffset + 'px)' }"
+                >
+                    <div
+                        v-for="item in windowItems"
+                        :key="item.originalIndex"
+                        :data-line="item.originalIndex + 1"
+                        class="log-line flex items-stretch whitespace-pre"
+                        :class="entryClass(item.line)"
+                        :style="{ height: estimateHeight(item) + 'px' }"
+                    >
+                        <span
+                            class="flex shrink-0 w-[52px] items-center justify-end leading-none text-right text-[var(--color-text-tertiary)] bg-surface-3 border-r border-solid border-surface-3 select-none overflow-hidden"
+                            >{{ item.originalIndex + 1 }}</span
+                        >
+                        <span
+                            class="log-line-content flex-1 px-2"
+                            :class="wrap ? 'break-all [overflow-wrap:anywhere]' : ''"
+                            v-html="renderLine(item)"
+                        ></span>
+                    </div>
+                </div>
+            </div>
+        </template>
 
         <Transition name="scroll-to-bottom-fade">
             <div v-if="lines.length > 0 && !stickToBottom" class="absolute bottom-4 right-4 z-10">
@@ -98,14 +156,28 @@ const props = withDefaults(
         wrap?: boolean
         fontSize?: number
         emptyStateType?: 'server' | 'instance'
+        hasMoreHistory?: boolean
+        loadingHistory?: boolean
+        viewingHistory?: boolean
+        historyPageNumber?: number
     }>(),
     {
         searchQuery: '',
         wrap: false,
         fontSize: 12,
         emptyStateType: undefined,
+        hasMoreHistory: false,
+        loadingHistory: false,
+        viewingHistory: false,
+        historyPageNumber: 1,
     },
 )
+
+const emit = defineEmits<{
+    'load-older': []
+    'load-newer': []
+    'return-to-live': []
+}>()
 
 const viewportRef = ref<HTMLElement | null>(null)
 const scrollTop = ref(0)
@@ -187,8 +259,8 @@ watch(
     ([lines], previous) => {
         rebuildHeights()
         // A fresh stream after an empty console (clear, restart, initial
-        // hydration) always resumes bottom-following.
-        if (previous && previous[0].length === 0 && lines.length > 0) {
+        // hydration) always resumes bottom-following in live mode.
+        if (!props.viewingHistory && previous && previous[0].length === 0 && lines.length > 0) {
             stickToBottom.value = true
         }
         if (lines.length === 0) {
@@ -197,11 +269,23 @@ watch(
             scrollTop.value = 0
             if (viewportRef.value) viewportRef.value.scrollTop = 0
         }
-        if (stickToBottom.value) {
+        if (!props.viewingHistory && stickToBottom.value) {
             nextTick(scrollToBottom)
         }
     },
     { immediate: true },
+)
+
+watch(
+    () => [props.viewingHistory, props.historyPageNumber] as const,
+    ([viewing], [wasViewing]) => {
+        if (viewing) {
+            stickToBottom.value = false
+            nextTick(scrollToTop)
+        } else if (wasViewing) {
+            nextTick(scrollToBottom)
+        }
+    },
 )
 
 const totalHeight = computed(() => heightTotal.value)
@@ -270,6 +354,14 @@ function handleScroll() {
     stickToBottom.value = vp.scrollTop + vp.clientHeight >= vp.scrollHeight - lineHeightPx.value * 2
 }
 
+function scrollToTop() {
+    const vp = viewportRef.value
+    if (!vp) return
+    vp.scrollTop = 0
+    scrollTop.value = 0
+    stickToBottom.value = false
+}
+
 function scrollToBottom() {
     const vp = viewportRef.value
     if (!vp) return
@@ -326,6 +418,7 @@ onBeforeUnmount(() => {
 defineExpose({
     captureViewState,
     restoreViewState,
+    scrollToTop,
     scrollToBottom,
 })
 </script>

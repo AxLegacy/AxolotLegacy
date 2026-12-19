@@ -16,6 +16,42 @@ export const consoleMessages = defineMessages({
         defaultMessage: 'Scroll to bottom',
     },
     wrapLabel: { id: 'console.log.wrap-label', defaultMessage: 'Wrap' },
+    loadOlderLogs: {
+        id: 'console.log.load-older',
+        defaultMessage: 'Load older logs',
+    },
+    loadingOlderLogs: {
+        id: 'console.log.loading-older',
+        defaultMessage: 'Loading older logs...',
+    },
+    historyPageLabel: {
+        id: 'console.log.history-page',
+        defaultMessage: 'History page {page}',
+    },
+    previousPage: {
+        id: 'console.log.previous-page',
+        defaultMessage: 'Previous page',
+    },
+    nextPage: {
+        id: 'console.log.next-page',
+        defaultMessage: 'Next page',
+    },
+    returnToLive: {
+        id: 'console.log.return-to-live',
+        defaultMessage: 'Back to live',
+    },
+    connectionDisconnected: {
+        id: 'console.connection.disconnected',
+        defaultMessage: 'Console disconnected from remote host',
+    },
+    connectionReconnecting: {
+        id: 'console.connection.reconnecting',
+        defaultMessage: 'Reconnecting to remote console...',
+    },
+    reconnectButton: {
+        id: 'console.connection.reconnect',
+        defaultMessage: 'Reconnect',
+    },
     emptyInstanceTitle: {
         id: 'console.empty.instance-title',
         defaultMessage: 'No logs yet',

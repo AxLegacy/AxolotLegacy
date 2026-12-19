@@ -28,7 +28,8 @@
     "CLOUDFLARE_D1_DATABASE_ID",
     "CLOUDFLARE_R2_ACCESS_KEY_ID",
     "CLOUDFLARE_R2_BUCKET_NAME",
-    "CLOUDFLARE_R2_SECRET_ACCESS_KEY"
+    "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+    "RUSTUP_*"
   ],
   "tasks": {
     "build": {
@@ -81,7 +82,11 @@
         "AXOLOTL_BUILD_RESOURCES",
         "TAURI_SIGNING_PRIVATE_KEY",
         "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
-        "CURSEFORGE_API_KEY"
+        "CURSEFORGE_API_KEY",
+        "RUSTUP_*",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY"
       ]
     },
     "@modrinth/app-frontend#build": {

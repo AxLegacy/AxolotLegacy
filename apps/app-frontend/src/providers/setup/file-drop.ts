@@ -15,8 +15,6 @@ function toLogicalPosition(position: { x: number; y: number }) {
 }
 
 export function setupFileDropProvider() {
-    let nativeFileDropPaths: string[] = []
-    let nativeFileDropActive = false
     let internalDragActive = false
 
     // Tauri emits drag-drop events for HTML drags as well as files from the OS.
@@ -31,6 +29,8 @@ export function setupFileDropProvider() {
 
     const provider: FileDropProvider = {
         async listenNativeFileDrop(handler) {
+            let nativeFileDropPaths: string[] = []
+            let nativeFileDropActive = false
             return await getCurrentWebview().onDragDropEvent(
                 (event: { payload: DragDropEvent }) => {
                     const payload = event.payload

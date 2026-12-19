@@ -10,6 +10,19 @@ const localePairs = [
         'apps/app-frontend/src/locales/zh-CN/index.json',
     ],
     ['packages/ui/src/locales/en-US/index.json', 'packages/ui/src/locales/zh-CN/index.json'],
+    [
+        'apps/app-frontend/src/locales/en-US/index.json',
+        'apps/app-frontend/src/locales/zh-TW/index.json',
+    ],
+    ['packages/ui/src/locales/en-US/index.json', 'packages/ui/src/locales/zh-TW/index.json'],
+]
+
+const chineseParityPairs = [
+    [
+        'apps/app-frontend/src/locales/zh-CN/index.json',
+        'apps/app-frontend/src/locales/zh-TW/index.json',
+    ],
+    ['packages/ui/src/locales/zh-CN/index.json', 'packages/ui/src/locales/zh-TW/index.json'],
 ]
 
 const failures = []
@@ -80,6 +93,13 @@ const allowedUntranslatedMessages = new Set([
     '{degrees}°',
     'MCP',
     '/give @p minecraft:white_banner[minecraft:banner_patterns=[…]] 1',
+    'MCArchive',
+    'Planet Minecraft',
+    '{text}',
+    '{title}',
+    'Alt',
+    'Ctrl/Cmd',
+    'Shift',
 ])
 
 function messageText(value) {
@@ -150,9 +170,32 @@ for (const [sourcePath, translationPath] of localePairs) {
     }
 }
 
+for (const [zhCnPath, zhTwPath] of chineseParityPairs) {
+    const zhCn = JSON.parse(await readFile(zhCnPath, 'utf8'))
+    const zhTw = JSON.parse(await readFile(zhTwPath, 'utf8'))
+
+    for (const key of Object.keys(zhCn)) {
+        if (!(key in zhTw)) {
+            failures.push(`${zhTwPath}: missing ${key} (present in ${zhCnPath})`)
+            continue
+        }
+        try {
+            const cnArgs = argumentNames(messageText(zhCn[key]))
+            const twArgs = argumentNames(messageText(zhTw[key]))
+            if (cnArgs.join('\0') !== twArgs.join('\0')) {
+                failures.push(
+                    `${zhTwPath}: ICU arguments for ${key} are [${twArgs.join(', ')}], expected [${cnArgs.join(', ')}]`,
+                )
+            }
+        } catch (error) {
+            failures.push(`${zhTwPath}: invalid ICU message ${key}: ${error.message}`)
+        }
+    }
+}
+
 if (failures.length > 0) {
-    console.error(`Simplified Chinese coverage check failed:\n${failures.join('\n')}`)
+    console.error(`Chinese (zh-CN / zh-TW) coverage check failed:\n${failures.join('\n')}`)
     process.exit(1)
 }
 
-console.log('Simplified Chinese key coverage and ICU argument checks passed.')
+console.log('Chinese (zh-CN / zh-TW) key coverage and ICU argument checks passed.')

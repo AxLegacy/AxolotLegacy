@@ -19,6 +19,7 @@ export interface ConsoleState {
     output: Ref<LogLine[]>
     addLog4jEvent: (event: Log4jEvent) => void
     addLegacyLog: (message: string) => Promise<void>
+    prependLegacyLog: (message: string) => Promise<void>
     clear: () => void
 }
 
@@ -121,7 +122,7 @@ function textToLogLine(text: string): LogLine {
     return { text: truncated, level: detectLogLevel(truncated) }
 }
 
-export function createConsoleState(): ConsoleState {
+export function createConsoleState(maxLines = ARCHIVE_CAPACITY): ConsoleState {
     const output = shallowRef<LogLine[]>([])
     let lineBuffer: LogLine[] = []
     let batchTimer: ReturnType<typeof setTimeout> | null = null
@@ -136,7 +137,7 @@ export function createConsoleState(): ConsoleState {
 
         let removeCount = 0
         while (
-            output.value.length - removeCount > ARCHIVE_CAPACITY ||
+            output.value.length - removeCount > maxLines ||
             outputTextLength > ARCHIVE_TEXT_CAPACITY
         ) {
             outputTextLength -= output.value[removeCount++].text.length
@@ -181,7 +182,7 @@ export function createConsoleState(): ConsoleState {
         const lines: LogLine[] = []
         let textLength = 0
         let end = message.length
-        while (end > 0 && lines.length < ARCHIVE_CAPACITY) {
+        while (end > 0 && lines.length < maxLines) {
             while (end > 0 && (message[end - 1] === '\n' || message[end - 1] === '\r')) end--
             if (!end) break
             let start = end
@@ -228,6 +229,35 @@ export function createConsoleState(): ConsoleState {
         return Promise.resolve()
     }
 
+    function prependLegacyLog(message: string): Promise<void> {
+        if (!message) return Promise.resolve()
+        const rawLines = message.split(/\r?\n/)
+        const prepended: LogLine[] = []
+        let addedLength = 0
+        for (const raw of rawLines) {
+            if (!raw && prepended.length === 0) continue
+            const line = textToLogLine(raw)
+            prepended.push(line)
+            addedLength += line.text.length
+        }
+        if (prepended.length === 0) return Promise.resolve()
+
+        output.value.unshift(...prepended)
+        outputTextLength += addedLength
+
+        // Trim oldest if exceeding capacity, keeping newest tail intact.
+        let removeCount = 0
+        while (
+            output.value.length - removeCount > maxLines ||
+            outputTextLength > ARCHIVE_TEXT_CAPACITY
+        ) {
+            outputTextLength -= output.value[removeCount++].text.length
+        }
+        if (removeCount) output.value.splice(0, removeCount)
+        triggerRef(output)
+        return Promise.resolve()
+    }
+
     function clear() {
         output.value = []
         outputTextLength = 0
@@ -242,6 +272,7 @@ export function createConsoleState(): ConsoleState {
         output,
         addLog4jEvent,
         addLegacyLog,
+        prependLegacyLog,
         clear,
     }
 }

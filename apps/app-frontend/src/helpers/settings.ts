@@ -120,6 +120,8 @@ export function setBrowseDefaultInstanceId(instanceId: string | null) {
     }
 }
 
+export type JdkDownloadSource = 'official' | 'injdk'
+
 export type AppSettings = DohSettings & {
     max_concurrent_downloads: number
     max_concurrent_writes: number
@@ -128,6 +130,7 @@ export type AppSettings = DohSettings & {
     forced_max_concurrent_downloads: number
     minecraft_metadata_source: DownloadSourceMode
     minecraft_file_source: DownloadSourceMode
+    jdk_download_source: JdkDownloadSource
     modrinth_source: DownloadSourceMode
     curseforge_source: DownloadSourceMode
     bypass_curseforge_download_restrictions: boolean
@@ -264,6 +267,7 @@ function normalizeDownloadSettings(settings: AppSettings & LegacyMirrorSettings)
         usesLegacyDefaults || !hasLegacySettings
             ? 'auto'
             : legacySource(settings.use_minecraft_mirror)
+    settings.jdk_download_source ??= 'official'
     settings.modrinth_source ??=
         usesLegacyDefaults || !hasLegacySettings
             ? 'auto'

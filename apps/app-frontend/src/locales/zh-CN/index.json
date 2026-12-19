@@ -1022,6 +1022,9 @@
   "app.browse.maps-unavailable-description": {
     "message": "请配置 CurseForge API Key 以浏览和安装地图。"
   },
+  "app.browse.maps-unavailable-settings": {
+    "message": "前往设置"
+  },
   "app.browse.no-compatible-version": {
     "message": "未找到与所选实例兼容的版本。"
   },
@@ -1526,14 +1529,14 @@
   "app.curseforge.network-download-failed.notification-title": {
     "message": "CurseForge 下载失败"
   },
+  "app.direct-link-sync.issues-title": {
+    "message": "外部 Minecraft 实例需要处理"
+  },
   "app.directory-move.incomplete.body": {
     "message": "在 {source} 下找不到以下目录，已跳过迁移：{folders}。启动器现使用 {destination}。"
   },
   "app.directory-move.incomplete.title": {
     "message": "部分启动器目录未迁移"
-  },
-  "app.direct-link-sync.issues-title": {
-    "message": "外部 Minecraft 实例需要处理"
   },
   "app.downloads.action-needed": {
     "message": "需要操作"
@@ -2296,6 +2299,51 @@
   },
   "app.drop.overlay-title": {
     "message": "拖放以导入"
+  },
+  "app.drop.pack-target.add": {
+    "message": "添加 VPS 节点"
+  },
+  "app.drop.pack-target.back": {
+    "message": "返回"
+  },
+  "app.drop.pack-target.busy": {
+    "message": "正在准备服务器配置…"
+  },
+  "app.drop.pack-target.client": {
+    "message": "本地实例"
+  },
+  "app.drop.pack-target.connect": {
+    "message": "连接并继续"
+  },
+  "app.drop.pack-target.connected": {
+    "message": "已连接"
+  },
+  "app.drop.pack-target.current": {
+    "message": "当前节点"
+  },
+  "app.drop.pack-target.host": {
+    "message": "创建新的 Minecraft 服务器。"
+  },
+  "app.drop.pack-target.local": {
+    "message": "本机服务器"
+  },
+  "app.drop.pack-target.localHint": {
+    "message": "在这台电脑上运行服务器。"
+  },
+  "app.drop.pack-target.location": {
+    "message": "选择服务器位置"
+  },
+  "app.drop.pack-target.play": {
+    "message": "在本机创建游戏实例并游玩。"
+  },
+  "app.drop.pack-target.server": {
+    "message": "服务器"
+  },
+  "app.drop.pack-target.title": {
+    "message": "你想在哪里安装整合包？"
+  },
+  "app.drop.pack-target.unsupported": {
+    "message": "服务端导入需要包含 modrinth.index.json 的 Modrinth 整合包。你仍可尝试安装到本地实例。"
   },
   "app.drop.process-failed-title": {
     "message": "处理文件失败"
@@ -3605,14 +3653,14 @@
   "app.instance.content.datapack-state-unavailable": {
     "message": "数据包状态不可用，请刷新后重试。"
   },
+  "app.instance.content.delete-unavailable": {
+    "message": "暂时无法删除此文件。请刷新内容列表后重试。"
+  },
   "app.instance.content.processing": {
     "message": "正在更新实例文件……完成后将自动刷新内容。"
   },
   "app.instance.content.versions-failed": {
     "message": "无法加载发布版本列表，请重新打开版本选择器后重试。"
-  },
-  "app.instance.content.delete-unavailable": {
-    "message": "暂时无法删除此文件。请刷新内容列表后重试。"
   },
   "app.instance.content.world-datapacks-failed": {
     "message": "部分世界的数据包读取失败"
@@ -11858,6 +11906,192 @@
   "app.lab.skin-editor.unsaved.title": {
     "message": "皮肤尚未保存"
   },
+  "app.lab.stronghold.add": {
+    "message": "添加观测"
+  },
+  "app.lab.stronghold.advanced": {
+    "message": "测量设置"
+  },
+  "app.lab.stronghold.calculating": {
+    "message": "正在计算候选位置…"
+  },
+  "app.lab.stronghold.candidates": {
+    "message": "候选位置"
+  },
+  "app.lab.stronghold.chunk": {
+    "message": "区块"
+  },
+  "app.lab.stronghold.clear": {
+    "message": "清空记录"
+  },
+  "app.lab.stronghold.closest": {
+    "message": "考虑最近要塞的位置分布"
+  },
+  "app.lab.stronghold.compute-error": {
+    "message": "计算失败，请修改观测后重试。"
+  },
+  "app.lab.stronghold.copied": {
+    "message": "已复制"
+  },
+  "app.lab.stronghold.copy": {
+    "message": "复制 X/Z"
+  },
+  "app.lab.stronghold.copy-error": {
+    "message": "复制失败，请选中坐标手动复制。"
+  },
+  "app.lab.stronghold.copy-teleport": {
+    "message": "复制传送命令"
+  },
+  "app.lab.stronghold.description": {
+    "message": "使用末影之眼的观测数据，定位 Java 版要塞。"
+  },
+  "app.lab.stronghold.distance": {
+    "message": "距最后一次观测约 {distance, number} 格"
+  },
+  "app.lab.stronghold.error.dimension": {
+    "message": "请在主世界进行这次测量。"
+  },
+  "app.lab.stronghold.error.duplicate": {
+    "message": "这条观测已经添加过了。"
+  },
+  "app.lab.stronghold.error.format": {
+    "message": "请粘贴完整的 F3+C 指令，或手动填写 X、Z 和水平角。"
+  },
+  "app.lab.stronghold.error.limit": {
+    "message": "最多添加 100 条观测，请先删除部分记录。"
+  },
+  "app.lab.stronghold.error.range": {
+    "message": "请输入有效数值，X 和 Z 应位于世界边界内。"
+  },
+  "app.lab.stronghold.error.sigma": {
+    "message": "半角须大于 0 且不超过 90°，搜索半径须在 1000 至 26000 格之间。"
+  },
+  "app.lab.stronghold.input": {
+    "message": "添加观测"
+  },
+  "app.lab.stronghold.location-help": {
+    "message": "坐标指向要塞起始楼梯所在区块。到达附近后，请继续用末影之眼确认位置。"
+  },
+  "app.lab.stronghold.manual": {
+    "message": "手动录入"
+  },
+  "app.lab.stronghold.nether": {
+    "message": "下界赶路参考"
+  },
+  "app.lab.stronghold.no-measurements": {
+    "message": "还没有观测记录"
+  },
+  "app.lab.stronghold.no-result": {
+    "message": "当前范围内没有得到支持的区块"
+  },
+  "app.lab.stronghold.no-result-help": {
+    "message": "请检查观测方向、增大扇形半角或搜索半径。"
+  },
+  "app.lab.stronghold.observations": {
+    "message": "观测记录（{count}）"
+  },
+  "app.lab.stronghold.one-eye": {
+    "message": "目前只有一次观测。换一个位置再次投眼，可以缩小搜索范围。"
+  },
+  "app.lab.stronghold.overworld": {
+    "message": "主世界"
+  },
+  "app.lab.stronghold.paste": {
+    "message": "粘贴 F3+C"
+  },
+  "app.lab.stronghold.paste-help": {
+    "message": "在主世界中瞄准投出的末影之眼，按 F3+C，然后将复制的指令粘贴到这里。每行一条指令。"
+  },
+  "app.lab.stronghold.placeholder": {
+    "message": "粘贴完整的 /execute 指令"
+  },
+  "app.lab.stronghold.plot.accessible": {
+    "message": "主世界 X/Z 地图，含 {count} 条观测射线和 {candidates} 个预测候选区块"
+  },
+  "app.lab.stronghold.plot.best": {
+    "message": "最高概率候选"
+  },
+  "app.lab.stronghold.plot.chunk": {
+    "message": "区块 {x}, {z} · 支持分数 {probability}"
+  },
+  "app.lab.stronghold.plot.fit": {
+    "message": "显示观测与候选"
+  },
+  "app.lab.stronghold.plot.generation": {
+    "message": "可生成范围 · 不代表已有要塞"
+  },
+  "app.lab.stronghold.plot.generation-chunk": {
+    "message": "区块 {x}, {z} · 可以生成要塞，当前未列为观测候选"
+  },
+  "app.lab.stronghold.plot.generation-fit": {
+    "message": "显示生成范围"
+  },
+  "app.lab.stronghold.plot.heat": {
+    "message": "支持分数 · 越亮支持越强"
+  },
+  "app.lab.stronghold.plot.help": {
+    "message": "拖动平移，滚轮缩放，点击选中区块。方向键移动，+/− 缩放，Home 适应视图。"
+  },
+  "app.lab.stronghold.plot.hover": {
+    "message": "悬停查看区块，点击选中并获取坐标。"
+  },
+  "app.lab.stronghold.plot.outside": {
+    "message": "区块 {x}, {z} · 不在本次候选范围内"
+  },
+  "app.lab.stronghold.plot.title": {
+    "message": "观测地图"
+  },
+  "app.lab.stronghold.plot.zoom-in": {
+    "message": "放大"
+  },
+  "app.lab.stronghold.plot.zoom-out": {
+    "message": "缩小"
+  },
+  "app.lab.stronghold.post119": {
+    "message": "Java 1.19 及以上"
+  },
+  "app.lab.stronghold.pre119": {
+    "message": "Java 1.9 至 1.18.2"
+  },
+  "app.lab.stronghold.precision": {
+    "message": "扇形半角（°）"
+  },
+  "app.lab.stronghold.precision-help": {
+    "message": "只有经过精细校准的观测才适合使用更小的数值。"
+  },
+  "app.lab.stronghold.probability": {
+    "message": "支持分数"
+  },
+  "app.lab.stronghold.remove": {
+    "message": "删除第 {index} 条观测"
+  },
+  "app.lab.stronghold.results": {
+    "message": "候选区块"
+  },
+  "app.lab.stronghold.search-radius": {
+    "message": "搜索半径（距世界原点，格）"
+  },
+  "app.lab.stronghold.selected": {
+    "message": "选中区块"
+  },
+  "app.lab.stronghold.supporters": {
+    "message": "支持观测"
+  },
+  "app.lab.stronghold.title": {
+    "message": "要塞定位器"
+  },
+  "app.lab.stronghold.version": {
+    "message": "Minecraft 版本"
+  },
+  "app.lab.stronghold.waiting": {
+    "message": "从一次末影之眼观测开始"
+  },
+  "app.lab.stronghold.waiting-help": {
+    "message": "添加观测，在地图上查看得到支持的区块。"
+  },
+  "app.lab.stronghold.yaw": {
+    "message": "水平角（°）"
+  },
   "app.lab.title": {
     "message": "实验室"
   },
@@ -12932,11 +13166,14 @@
   "app.multiplayer.switch-warning": {
     "message": "切换服务会断开当前联机会话，是否继续？"
   },
+  "app.multiplayer.tab.remote": {
+    "message": "远程服务器"
+  },
   "app.multiplayer.tab.rooms": {
     "message": "联机房间"
   },
   "app.multiplayer.tab.servers": {
-    "message": "服务器"
+    "message": "本地服务器"
   },
   "app.multiplayer.terracotta.public-node-invalid": {
     "message": "节点 URI 无效：{node}。请使用 http、https、tcp、tls、udp、ws 或 wss。"
@@ -13033,6 +13270,66 @@
   },
   "app.notification.warning": {
     "message": "警告"
+  },
+  "app.observability-mcp.claude-step": {
+    "message": "在终端运行该命令。工具只读取遥测数据，因此不会触发审批流程。"
+  },
+  "app.observability-mcp.client-search": {
+    "message": "可观测性 诊断 遥测 追踪 span 指标 事件 OTLP MCP Codex Claude Code"
+  },
+  "app.observability-mcp.codex-step": {
+    "message": "将该段合并到 ~/.codex/config.toml，替换同名条目后重启 Codex。"
+  },
+  "app.observability-mcp.copy-failed": {
+    "message": "无法复制令牌，请重试。"
+  },
+  "app.observability-mcp.copy-token": {
+    "message": "复制令牌"
+  },
+  "app.observability-mcp.debug-description": {
+    "message": "先调用 observability_status，再列出事件、指标或 span。这些工具均为只读。"
+  },
+  "app.observability-mcp.debug-title": {
+    "message": "用 AI 客户端读取遥测"
+  },
+  "app.observability-mcp.disabled": {
+    "message": "可观测性 MCP 已关闭，不会保留任何数据。"
+  },
+  "app.observability-mcp.enable-first": {
+    "message": "启用可观测性 MCP 后可查看连接地址。"
+  },
+  "app.observability-mcp.enabled": {
+    "message": "启用可观测性 MCP"
+  },
+  "app.observability-mcp.enabled-description": {
+    "message": "在内存中保留最近的遥测数据，供本机 AI 客户端读取。不会上传任何内容；关闭后会丢弃已保留的数据。"
+  },
+  "app.observability-mcp.not-running": {
+    "message": "可观测性 MCP 未能启动。请先处理下方错误后重试。"
+  },
+  "app.observability-mcp.privacy-notice": {
+    "message": "捕获的遥测只保存在本进程内：最近的事件、聚合的计数器与直方图摘要，以及 span 名称与耗时。标记为敏感的取值不会被记录，各列表长度均有上限。"
+  },
+  "app.observability-mcp.require-auth": {
+    "message": "要求身份验证"
+  },
+  "app.observability-mcp.require-auth-description": {
+    "message": "要求客户端提供连接令牌。修改此项会重启监听。"
+  },
+  "app.observability-mcp.retry": {
+    "message": "重试"
+  },
+  "app.observability-mcp.running": {
+    "message": "正在等待连接"
+  },
+  "app.observability-mcp.title": {
+    "message": "可观测性 MCP"
+  },
+  "app.observability-mcp.token": {
+    "message": "连接令牌"
+  },
+  "app.observability-mcp.token-copied": {
+    "message": "令牌已复制"
   },
   "app.oobe.account.add": {
     "message": "添加"
@@ -13493,6 +13790,9 @@
   "app.project.versions.start-server": {
     "message": "开服"
   },
+  "app.recovery.records-unavailable": {
+    "message": "有 {count, plural, other {# 条}}恢复记录无法读取。启动器保留了原始文件。请检查旧数据目录和当前数据目录是否都可访问。"
+  },
   "app.remote-announcements.center-title": {
     "message": "公告"
   },
@@ -13519,9 +13819,6 @@
   },
   "app.remote-announcements.view": {
     "message": "查看公告"
-  },
-  "app.recovery.records-unavailable": {
-    "message": "有 {count, plural, other {# 条}}恢复记录无法读取。启动器保留了原始文件。请检查旧数据目录和当前数据目录是否都可访问。"
   },
   "app.resources.backups.back": {
     "message": "返回选择"
@@ -13793,12 +14090,6 @@
   "app.resources.feedback.instanceMissing.summary": {
     "message": "找不到目标实例。"
   },
-  "app.resources.feedback.integrity.detail": {
-    "message": "下载文件未通过完整性校验，请重新下载或选择其他来源。"
-  },
-  "app.resources.feedback.integrity.summary": {
-    "message": "文件校验失败。"
-  },
   "app.resources.feedback.instanceRecoveryDeferred.detail": {
     "message": "请退出游戏后重试，以便启动器恢复实例文件。"
   },
@@ -13810,6 +14101,12 @@
   },
   "app.resources.feedback.instanceRecoveryUnavailable.summary": {
     "message": "一条安装恢复记录不可用。"
+  },
+  "app.resources.feedback.integrity.detail": {
+    "message": "下载文件未通过完整性校验，请重新下载或选择其他来源。"
+  },
+  "app.resources.feedback.integrity.summary": {
+    "message": "文件校验失败。"
   },
   "app.resources.feedback.invalidArtifact.detail": {
     "message": "所选文件不可用，或无法核验其完整性信息。请刷新项目或选择其他文件。"
@@ -14699,6 +14996,132 @@
   "app.servers.port.unknown-process": {
     "message": "未知进程（PID {pid}）"
   },
+  "app.servers.properties.desc.accepts-transfers": {
+    "message": "允许接收来自其他服务器通过 /transfer 指令或插件转移过来的玩家连接。"
+  },
+  "app.servers.properties.desc.allow-flight": {
+    "message": "允许生存模式玩家在空中停留（如模组飞行装备），避免因长时间浮空被服务器踢出。"
+  },
+  "app.servers.properties.desc.bug-report-link": {
+    "message": "自定义显示在客户端暂停菜单「服务器链接」中的问题反馈网址，留空则不显示。"
+  },
+  "app.servers.properties.desc.chat-spam-threshold-seconds": {
+    "message": "触发防聊天刷屏限制的时间阈值（秒），用于限制玩家高频发送消息。"
+  },
+  "app.servers.properties.desc.command-spam-threshold-seconds": {
+    "message": "触发防指令刷屏限制的时间阈值（秒），用于限制玩家高频执行指令。"
+  },
+  "app.servers.properties.desc.enable-lan": {
+    "message": "向本地局域网广播服务器，便于同网段客户端自动发现。"
+  },
+  "app.servers.properties.desc.enable-query": {
+    "message": "启用 GameSpy4 协议，允许外部监控工具或网站查询服务器状态与在线玩家。"
+  },
+  "app.servers.properties.desc.enable-rcon": {
+    "message": "启用远程控制台协议（RCON），允许外部管理程序凭密码远程执行服务器指令。"
+  },
+  "app.servers.properties.desc.enable-status": {
+    "message": "控制服务器是否在多人游戏列表中显示为在线；关闭后仍可直连，但列表会显示离线。"
+  },
+  "app.servers.properties.desc.enforce-secure-profile": {
+    "message": "要求玩家必须拥有 Mojang 官方签名的聊天公钥才能进入；离线服或外置登录通常需关闭。"
+  },
+  "app.servers.properties.desc.enforce-whitelist": {
+    "message": "重载白名单时，自动踢出当前在线但不在白名单内的玩家。"
+  },
+  "app.servers.properties.desc.entity-broadcast-range-percentage": {
+    "message": "控制实体同步给客户端的可见距离百分比（默认 100）；调低可减少多人卡顿与流量。"
+  },
+  "app.servers.properties.desc.force-gamemode": {
+    "message": "开启后，玩家每次重新进入服务器都会被重置为默认游戏模式。"
+  },
+  "app.servers.properties.desc.function-permission-level": {
+    "message": "数据包函数（.mcfunction）执行时拥有的默认权限等级（1–4，默认 2）。"
+  },
+  "app.servers.properties.desc.generate-structures": {
+    "message": "决定新区块是否生成村庄、要塞、神殿等自然建筑（地牢仍会生成）。"
+  },
+  "app.servers.properties.desc.generator-settings": {
+    "message": "用于自定义超平坦或单一生物群系等世界生成器的 JSON 参数。"
+  },
+  "app.servers.properties.desc.hardcore": {
+    "message": "开启后强制锁定为困难难度，玩家死亡后将自动变为旁观模式。"
+  },
+  "app.servers.properties.desc.hide-online-players": {
+    "message": "在客户端多人游戏列表查询状态时，不返回当前在线的玩家名单。"
+  },
+  "app.servers.properties.desc.level-name": {
+    "message": "当前存档文件夹名称（默认 world）；修改为新名称会在下次启动时生成新世界。"
+  },
+  "app.servers.properties.desc.level-type": {
+    "message": "决定新生成世界的地形预设，仅对新生成的世界生效，不影响已有区块。"
+  },
+  "app.servers.properties.desc.max-chained-neighbor-updates": {
+    "message": "限制单次连续方块更新的最大链长度（默认 1000000），防止大型红石回路导致崩服；负数为不限制。"
+  },
+  "app.servers.properties.desc.max-tick-time": {
+    "message": "单刻运算超过设定毫秒数时看门狗会强制关服（默认 60000）；大型整合包卡顿可设为 -1 禁用。"
+  },
+  "app.servers.properties.desc.max-world-size": {
+    "message": "限制世界边界的最大半径（单位：格，最大 29999984）。"
+  },
+  "app.servers.properties.desc.motd": {
+    "message": "显示在玩家多人游戏列表中的服务器简介，支持 Minecraft 格式代码。"
+  },
+  "app.servers.properties.desc.network-compression-threshold": {
+    "message": "大于等于该字节数的数据包会被压缩（默认 256）；设为 0 全部压缩，-1 禁用压缩。"
+  },
+  "app.servers.properties.desc.online-mode": {
+    "message": "开启后仅允许通过 Mojang/微软正版账号验证的玩家加入；关闭则允许离线账号进入。"
+  },
+  "app.servers.properties.desc.op-permission-level": {
+    "message": "通过 /op 授予的默认权限（1 绕过出生点保护，2 常用指令，3 踢人/封禁，4 全部管理指令）。"
+  },
+  "app.servers.properties.desc.pause-when-empty-seconds": {
+    "message": "服务器无玩家在线超过指定秒数后自动暂停运算以节省 CPU；设为 0 或负数禁用。"
+  },
+  "app.servers.properties.desc.player-idle-timeout": {
+    "message": "玩家无操作超过设定分钟数后会被自动踢出；设为 0 表示永不踢出。"
+  },
+  "app.servers.properties.desc.prevent-proxy-connections": {
+    "message": "若玩家连接时的网络运营商与 Mojang 验证记录不一致则拒绝连接，用于拦截代理或 VPN。"
+  },
+  "app.servers.properties.desc.query.port": {
+    "message": "GameSpy4 状态查询使用的 UDP 端口（需先开启「启用查询」）。"
+  },
+  "app.servers.properties.desc.rate-limit": {
+    "message": "限制单个玩家可发送的数据包速率上限，超限会被踢出；设为 0 表示不限制。"
+  },
+  "app.servers.properties.desc.rcon.password": {
+    "message": "连接 RCON 远程控制台所需的密码，留空时 RCON 不会生效。"
+  },
+  "app.servers.properties.desc.rcon.port": {
+    "message": "RCON 远程控制台监听的 TCP 端口（需先开启「启用 RCON」）。"
+  },
+  "app.servers.properties.desc.region-file-compression": {
+    "message": "区块存档（.mca）压缩算法：deflate（默认平衡）、lz4（更省 CPU 但占空间）或 none（不压缩）。"
+  },
+  "app.servers.properties.desc.simulation-distance": {
+    "message": "玩家周围实体、作物与红石保持活跃运算的区块半径（3–32）；调低可显著减轻 CPU 负载。"
+  },
+  "app.servers.properties.desc.spawn-npcs": {
+    "message": "控制世界是否生成村民等友好 NPC。"
+  },
+  "app.servers.properties.desc.spawn-protection": {
+    "message": "出生点周围禁止非管理员破坏或放置方块的半径（单位：格）；设为 0 可关闭保护。"
+  },
+  "app.servers.properties.desc.sync-chunk-writes": {
+    "message": "开启后区块数据会立即同步写入磁盘以防崩服丢档，但可能增加磁盘 I/O 开销。"
+  },
+  "app.servers.properties.desc.use-native-transport": {
+    "message": "在 Linux 上启用原生网络传输（epoll）以优化收发性能并降低 CPU 开销，建议保持开启。"
+  },
+  "app.servers.properties.desc.view-distance": {
+    "message": "服务端向玩家发送区块的半径（3–32 区块）；数值越高视野越远，但内存与带宽占用越大。"
+  },
+  "app.servers.properties.desc.white-list": {
+    "message": "开启后仅允许白名单内的玩家加入，管理员（OP）不受限制。"
+  },
   "app.servers.properties.field.accepts-transfers": {
     "message": "接受玩家转移"
   },
@@ -14932,6 +15355,42 @@
   },
   "app.servers.properties.field.white-list": {
     "message": "白名单"
+  },
+  "app.servers.properties.level-type.amplified": {
+    "message": "放大化"
+  },
+  "app.servers.properties.level-type.debug": {
+    "message": "调试模式"
+  },
+  "app.servers.properties.level-type.flat": {
+    "message": "超平坦"
+  },
+  "app.servers.properties.level-type.large-biomes": {
+    "message": "大型生物群系"
+  },
+  "app.servers.properties.level-type.legacy-amplified": {
+    "message": "放大化（旧版）"
+  },
+  "app.servers.properties.level-type.legacy-buffet": {
+    "message": "自选（旧版）"
+  },
+  "app.servers.properties.level-type.legacy-customized": {
+    "message": "自定义（旧版）"
+  },
+  "app.servers.properties.level-type.legacy-default": {
+    "message": "默认（旧版）"
+  },
+  "app.servers.properties.level-type.legacy-flat": {
+    "message": "超平坦（旧版）"
+  },
+  "app.servers.properties.level-type.legacy-large-biomes": {
+    "message": "大型生物群系（旧版）"
+  },
+  "app.servers.properties.level-type.normal": {
+    "message": "默认"
+  },
+  "app.servers.properties.level-type.single-biome": {
+    "message": "单一生物群系"
   },
   "app.servers.properties.load-failed": {
     "message": "加载服务器配置失败。"
@@ -17294,6 +17753,18 @@
   "app.settings.resources.ignore-ssl-errors-description": {
     "message": "允许通过会替换 HTTPS 证书的代理或网络工具下载。启用后将关闭证书验证，下载内容可能遭到篡改；请仅在必要时启用。"
   },
+  "app.settings.resources.jdk-download-source": {
+    "message": "JDK 下载源"
+  },
+  "app.settings.resources.jdk-download-source-description": {
+    "message": "安装隔离 JDK 发行版（Temurin、Zulu、Dragonwell、Corretto、GraalVM、Semeru）时使用的下载源。INJDK 聚合搜索会优先尝试国内镜像，失败时自动回退至官方源。"
+  },
+  "app.settings.resources.jdk-source-injdk": {
+    "message": "INJDK 聚合搜索"
+  },
+  "app.settings.resources.jdk-source-official": {
+    "message": "官方源"
+  },
   "app.settings.resources.maximum-downloads": {
     "message": "最大并发下载数"
   },
@@ -17515,27 +17986,6 @@
   },
   "app.settings.storage.analyzeFailed": {
     "message": "无法分析 meta，请在当前操作完成后重试。"
-  },
-  "app.settings.storage.recovery-dismiss": {
-    "message": "移除失效历史"
-  },
-  "app.settings.storage.recovery-dismiss-done": {
-    "message": "已从历史列表移除 {count} 条记录。"
-  },
-  "app.settings.storage.recovery-dismiss-failed": {
-    "message": "移除失效历史失败。请重试。"
-  },
-  "app.settings.storage.recovery-dismiss-help": {
-    "message": "可从历史列表移除 {count} 条失效记录。原始文件会保留。"
-  },
-  "app.settings.storage.recovery-history": {
-    "message": "检查恢复记录"
-  },
-  "app.settings.storage.recovery-review-failed": {
-    "message": "检查恢复记录失败。请重试。"
-  },
-  "app.settings.storage.recovery-unavailable": {
-    "message": "{count, plural, =0 {所有恢复记录均可读取。} other {有 # 条恢复记录无法读取。}}"
   },
   "app.settings.storage.analyzeMeta": {
     "message": "检查可清理文件"
@@ -17782,6 +18232,27 @@
   },
   "app.settings.storage.processorUnresolved": {
     "message": "部分加载器的安装路径无法解析，相关共享文件已保留。涉及版本：{names}。"
+  },
+  "app.settings.storage.recovery-dismiss": {
+    "message": "移除失效历史"
+  },
+  "app.settings.storage.recovery-dismiss-done": {
+    "message": "已从历史列表移除 {count} 条记录。"
+  },
+  "app.settings.storage.recovery-dismiss-failed": {
+    "message": "移除失效历史失败。请重试。"
+  },
+  "app.settings.storage.recovery-dismiss-help": {
+    "message": "可从历史列表移除 {count} 条失效记录。原始文件会保留。"
+  },
+  "app.settings.storage.recovery-history": {
+    "message": "检查恢复记录"
+  },
+  "app.settings.storage.recovery-review-failed": {
+    "message": "检查恢复记录失败。请重试。"
+  },
+  "app.settings.storage.recovery-unavailable": {
+    "message": "{count, plural, =0 {所有恢复记录均可读取。} other {有 # 条恢复记录无法读取。}}"
   },
   "app.settings.storage.refresh-failed": {
     "message": "文件已删除，但占用统计刷新失败。"
@@ -19256,6 +19727,1110 @@
   "app.url-install.version": {
     "message": "正在安装版本 {version}"
   },
+  "app.vps.action.connect": {
+    "message": "连接"
+  },
+  "app.vps.action.connect-failed": {
+    "message": "SSH 连接失败"
+  },
+  "app.vps.action.disconnect": {
+    "message": "断开连接"
+  },
+  "app.vps.add-node.agent-body": {
+    "message": "Axolotl 将直接通过系统原生 ssh-agent 完成认证，全程不读取也不保存任何私钥。"
+  },
+  "app.vps.add-node.agent-header": {
+    "message": "使用系统原生 ssh-agent"
+  },
+  "app.vps.add-node.auth-kind": {
+    "message": "认证方式"
+  },
+  "app.vps.add-node.browse-key": {
+    "message": "浏览"
+  },
+  "app.vps.add-node.deploy-cmd": {
+    "message": "一键部署单行命令（在 VPS 目标用户下执行）"
+  },
+  "app.vps.add-node.encrypted-key": {
+    "message": "检测到加密的 {algo} 私钥，请输入私钥口令（Passphrase）以解锁。"
+  },
+  "app.vps.add-node.generate-key": {
+    "message": "生成 Ed25519 密钥对"
+  },
+  "app.vps.add-node.host": {
+    "message": "主机地址 / IP"
+  },
+  "app.vps.add-node.invalid-port": {
+    "message": "端口必须是 1 到 65535 之间的整数"
+  },
+  "app.vps.add-node.name": {
+    "message": "节点名称"
+  },
+  "app.vps.add-node.name-placeholder": {
+    "message": "例如：东京生存服 VPS"
+  },
+  "app.vps.add-node.passphrase": {
+    "message": "私钥口令（Passphrase）"
+  },
+  "app.vps.add-node.password": {
+    "message": "SSH 密码"
+  },
+  "app.vps.add-node.port": {
+    "message": "SSH 端口"
+  },
+  "app.vps.add-node.private-key": {
+    "message": "私钥文件"
+  },
+  "app.vps.add-node.public-key": {
+    "message": "OpenSSH 公钥"
+  },
+  "app.vps.add-node.regenerate-key": {
+    "message": "重新生成"
+  },
+  "app.vps.add-node.submit": {
+    "message": "校验并添加宿主机"
+  },
+  "app.vps.add-node.success-title": {
+    "message": "远程宿主机已连接"
+  },
+  "app.vps.add-node.title": {
+    "message": "添加远程 VPS 宿主机"
+  },
+  "app.vps.add-node.unencrypted-key": {
+    "message": "已识别 {algo} 私钥（{fingerprint}）。"
+  },
+  "app.vps.add-node.username": {
+    "message": "Linux 用户名"
+  },
+  "app.vps.auth.generated-key": {
+    "message": "本地生成 Ed25519 密钥对（推荐）"
+  },
+  "app.vps.auth.imported-key": {
+    "message": "导入外部私钥（.pem / OpenSSH）"
+  },
+  "app.vps.auth.password": {
+    "message": "SSH 密码（存入系统凭据库）"
+  },
+  "app.vps.auth.ssh-agent": {
+    "message": "系统 ssh-agent（零接触私钥）"
+  },
+  "app.vps.browse.back-to-server": {
+    "message": "返回远程服务器"
+  },
+  "app.vps.browse.datapack-reload-hint": {
+    "message": "请在控制台执行 /reload 或重启服务器以加载数据包。"
+  },
+  "app.vps.browse.installed-datapack": {
+    "message": "已安装数据包“{title}”到世界“{world}”"
+  },
+  "app.vps.browse.installed-mod": {
+    "message": "已安装模组“{title}”到远程服务器"
+  },
+  "app.vps.browse.installed-world": {
+    "message": "已安装存档“{title}”为“{world}”"
+  },
+  "app.vps.browse.installing-heading": {
+    "message": "正在向远程服务器安装内容"
+  },
+  "app.vps.browse.manual-download-body": {
+    "message": "作者禁用了“{title}”的第三方直接下载，已在浏览器中打开下载页面。"
+  },
+  "app.vps.browse.manual-download-title": {
+    "message": "需要手动下载"
+  },
+  "app.vps.browse.restart-hint": {
+    "message": "重启远程服务器后新内容即可生效。"
+  },
+  "app.vps.browse.world-activated-hint": {
+    "message": "已自动更新 server.properties 中的 level-name（原有存档已完整保留），重启服务器即可加载新存档。"
+  },
+  "app.vps.browse.world-activation-failed-hint": {
+    "message": "已保存存档，但自动激活失败。请在“存档”页手动激活，再重启服务器。"
+  },
+  "app.vps.card.copy-address": {
+    "message": "复制主机地址"
+  },
+  "app.vps.card.cpu-label": {
+    "message": "CPU"
+  },
+  "app.vps.card.disconnected-telemetry": {
+    "message": "建立 SSH 连接后查看实时 CPU、内存与网络吞吐"
+  },
+  "app.vps.card.instances": {
+    "message": "{count, plural, =0 {暂无实例} other {# 个实例}}"
+  },
+  "app.vps.card.manage": {
+    "message": "管理 {name}"
+  },
+  "app.vps.card.manage-btn": {
+    "message": "管理"
+  },
+  "app.vps.card.ram-label": {
+    "message": "内存"
+  },
+  "app.vps.card.specs": {
+    "message": "{cores} vCPU · {ram}"
+  },
+  "app.vps.community.browse-btn": {
+    "message": "前往发现内容"
+  },
+  "app.vps.community.datapacks-desc": {
+    "message": "直接下载并安装 .zip 数据包至当前世界的 datapacks/ 目录。"
+  },
+  "app.vps.community.datapacks-target": {
+    "message": "安装路径：当前世界目录/datapacks/"
+  },
+  "app.vps.community.heading": {
+    "message": "从 Modrinth 与 CurseForge 获取社区资源"
+  },
+  "app.vps.community.mods-desc": {
+    "message": "按服务端版本与加载器自动筛选并下载校验后的 .jar 模组至 mods/ 目录。"
+  },
+  "app.vps.community.mods-target": {
+    "message": "安装路径：mods/"
+  },
+  "app.vps.community.search-btn": {
+    "message": "前往发现内容搜索"
+  },
+  "app.vps.community.search-placeholder": {
+    "message": "搜索社区模组、数据包或地图存档..."
+  },
+  "app.vps.community.search-placeholder-no-mods": {
+    "message": "搜索社区数据包或地图存档..."
+  },
+  "app.vps.community.worlds-desc": {
+    "message": "安全解压社区地图到不冲突的新目录并自动切换 level-name，绝不覆盖已有存档。"
+  },
+  "app.vps.community.worlds-target": {
+    "message": "安装路径：新建存档目录并切换 level-name"
+  },
+  "app.vps.console.exported": {
+    "message": "脱敏控制台日志已保存"
+  },
+  "app.vps.console.live-stream": {
+    "message": "实时流"
+  },
+  "app.vps.create-instance.alias": {
+    "message": "自定义别名（留空默认使用 jar 文件名）"
+  },
+  "app.vps.create-instance.checksum-unavailable": {
+    "message": "下载源未提供可用于校验 {type} {version} 的校验值。"
+  },
+  "app.vps.create-instance.core": {
+    "message": "服务端核心"
+  },
+  "app.vps.create-instance.created": {
+    "message": "远程服务端实例已创建"
+  },
+  "app.vps.create-instance.eula": {
+    "message": "我同意 Minecraft EULA 协议（自动写入 eula=true）"
+  },
+  "app.vps.create-instance.fabric-installer-unavailable": {
+    "message": "没有可用的稳定版 Fabric 安装器。"
+  },
+  "app.vps.create-instance.fallback-accept": {
+    "message": "本地下载并上传"
+  },
+  "app.vps.create-instance.fallback-body": {
+    "message": "是否在本机下载完整的服务端整合包和安装器，再上传到 VPS？这可能消耗较多上行流量。安装器仍在 VPS 上运行，可能需要联网获取依赖。"
+  },
+  "app.vps.create-instance.fallback-title": {
+    "message": "在 VPS 上安装整合包失败"
+  },
+  "app.vps.create-instance.game-version": {
+    "message": "Minecraft 版本"
+  },
+  "app.vps.create-instance.install-java": {
+    "message": "一键隔离安装 Java {major}"
+  },
+  "app.vps.create-instance.java": {
+    "message": "绑定 Java 运行时"
+  },
+  "app.vps.create-instance.loader-version": {
+    "message": "加载器版本"
+  },
+  "app.vps.create-instance.memory": {
+    "message": "分配内存（MB）"
+  },
+  "app.vps.create-instance.port": {
+    "message": "服务端口"
+  },
+  "app.vps.create-instance.repair-accept": {
+    "message": "仅补传缺失文件"
+  },
+  "app.vps.create-instance.repair-body": {
+    "message": "VPS 已校验通过 {verified} / {total} 个文件。是否在本机下载剩余 {missing} 个文件并补传到当前实例？下方最多列出 8 个文件。"
+  },
+  "app.vps.create-instance.repair-title": {
+    "message": "部分整合包文件下载或校验失败"
+  },
+  "app.vps.create-instance.submit": {
+    "message": "创建并部署"
+  },
+  "app.vps.create-instance.title": {
+    "message": "添加服务端实例"
+  },
+  "app.vps.datapacks.count": {
+    "message": "共 {total} 个数据包（已启用 {enabled} 个）"
+  },
+  "app.vps.datapacks.delete-body": {
+    "message": "确定从当前世界的 datapacks/ 目录中永久删除“{filename}”吗？"
+  },
+  "app.vps.datapacks.delete-title": {
+    "message": "删除远程数据包？"
+  },
+  "app.vps.datapacks.drop-hint": {
+    "message": "将本地 .zip 数据包直接拖拽到此处即可通过 SFTP 上传至当前世界"
+  },
+  "app.vps.datapacks.empty-desc": {
+    "message": "点击上方上传 .zip 数据包，或前往「社区资源」标签页直接安装。"
+  },
+  "app.vps.datapacks.empty-heading": {
+    "message": "当前世界暂无数据包"
+  },
+  "app.vps.datapacks.only-zip-warning": {
+    "message": "仅支持 .zip 或 .zip.disabled 数据包文件"
+  },
+  "app.vps.datapacks.search": {
+    "message": "按文件名搜索数据包"
+  },
+  "app.vps.datapacks.upload": {
+    "message": "上传 .zip 数据包"
+  },
+  "app.vps.datapacks.uploaded-title": {
+    "message": "已通过 SFTP 上传 {count} 个数据包"
+  },
+  "app.vps.detail.add-instance": {
+    "message": "添加实例"
+  },
+  "app.vps.detail.back": {
+    "message": "远程服务器"
+  },
+  "app.vps.detail.delete": {
+    "message": "移除宿主机"
+  },
+  "app.vps.detail.delete-body": {
+    "message": "此操作仅移除本地保存的宿主机记录并清理系统凭据库中的密钥，不会删除远程 VPS 上的任何文件。"
+  },
+  "app.vps.detail.delete-header": {
+    "message": "移除该远程 VPS 宿主机？"
+  },
+  "app.vps.detail.disconnected-description": {
+    "message": "建立 SSH 连接后即可查看宿主机实时 CPU、内存、磁盘与网络监控。"
+  },
+  "app.vps.detail.disconnected-heading": {
+    "message": "宿主机未连接"
+  },
+  "app.vps.detail.edit-node": {
+    "message": "编辑主机"
+  },
+  "app.vps.detail.instances-empty-desc": {
+    "message": "点击「添加实例」即可部署 Vanilla、Paper、Fabric、Forge 或 NeoForge 服务端。"
+  },
+  "app.vps.detail.instances-empty-heading": {
+    "message": "该宿主机还没有服务端实例"
+  },
+  "app.vps.detail.instances-heading": {
+    "message": "服务端实例"
+  },
+  "app.vps.detail.java-manager": {
+    "message": "Java 环境"
+  },
+  "app.vps.detail.keepalive-missing-body": {
+    "message": "请在 VPS 上安装 tmux（例如 apt install tmux / dnf install tmux / apk add tmux），以确保关闭启动器后服务端不会掉线。"
+  },
+  "app.vps.detail.keepalive-missing-header": {
+    "message": "未检测到后台保活工具（tmux / screen / systemd linger）"
+  },
+  "app.vps.detail.not-found": {
+    "message": "该远程 VPS 宿主机不存在。"
+  },
+  "app.vps.detail.scan-instances": {
+    "message": "扫描已有实例"
+  },
+  "app.vps.edit-node.connection-verify-hint": {
+    "message": "修改主机、端口、用户名或凭据后，保存前会自动验证 SSH 连接。"
+  },
+  "app.vps.edit-node.keep-credentials-hint": {
+    "message": "保留系统密钥环中已保存的现有凭据，并保留全部已托管的服务器实例。"
+  },
+  "app.vps.edit-node.rotate-credentials": {
+    "message": "更新 SSH 认证方式 / 轮换凭据"
+  },
+  "app.vps.edit-node.saved": {
+    "message": "VPS 主机配置已更新"
+  },
+  "app.vps.edit-node.title": {
+    "message": "编辑 VPS 主机"
+  },
+  "app.vps.error.already-running-external": {
+    "message": "目录“{dir}”中已有运行中的 Java 服务端进程（PID {pid}），请先停止该进程后再由 Axolotl 启动。"
+  },
+  "app.vps.error.demote-chpasswd-failed": {
+    "message": "通过 chpasswd 为用户“{username}”设置密码失败：{detail}"
+  },
+  "app.vps.error.demote-create-failed": {
+    "message": "创建受限用户“{username}”失败（退出码 {code}）：{detail}"
+  },
+  "app.vps.error.demote-db-save-failed": {
+    "message": "已创建并验证远端用户“{username}”，但将主机保存到本地数据库失败（远端账户已保留）：{detail}"
+  },
+  "app.vps.error.demote-keyring-save-failed": {
+    "message": "已创建并验证远端用户“{username}”，但将凭据写入系统凭据库失败（远端账户已保留，且未在磁盘保存明文凭据）：{detail}"
+  },
+  "app.vps.error.demote-no-chpasswd": {
+    "message": "无法为用户“{username}”设置密码：远端服务器缺少 chpasswd 工具，请改用 Ed25519 SSH 密钥对模式。"
+  },
+  "app.vps.error.demote-no-useradd": {
+    "message": "无法创建用户“{username}”：远端服务器缺少 useradd 或 adduser 工具。"
+  },
+  "app.vps.error.demote-probe-failed": {
+    "message": "已创建并验证远端用户“{username}”，但探测主机环境失败（远端账户已保留）：{detail}"
+  },
+  "app.vps.error.demote-target-exists": {
+    "message": "用户“{username}”已在 VPS 上存在，请更换一个未使用的用户名并重新检查。"
+  },
+  "app.vps.error.demote-target-privileged": {
+    "message": "无法使用账户“{username}”：检测到该账户在服务器上拥有特权组（如 root/sudo/wheel/admin/docker）或 sudo 权限。请检查服务器 /etc/sudoers 或默认用户组配置，或更换其他用户名重试。"
+  },
+  "app.vps.error.demote-target-privileged-generic": {
+    "message": "无法使用该账户：检测到其在服务器上拥有特权组（如 root/sudo/wheel/admin/docker）或 sudo 权限。请检查服务器 /etc/sudoers 或默认用户组配置，或更换其他用户名重试。"
+  },
+  "app.vps.error.demote-username-root": {
+    "message": "目标用户名不能为 \"root\"。"
+  },
+  "app.vps.error.demote-verify-failed": {
+    "message": "已创建远端用户“{username}”并配置认证，但验证登录失败（远端账户已保留未删除，请检查 sshd 的 AllowUsers/AllowGroups/PasswordAuthentication 配置，或稍后手动添加“{username}”）：{detail}"
+  },
+  "app.vps.error.external-console-readonly": {
+    "message": "该实例由外部进程启动，缺少 Axolotl 输入管道；当前控制台仅支持只读查看日志。"
+  },
+  "app.vps.error.external-kill-denied-pid": {
+    "message": "无法强制结束其他用户的外部运行实例（PID {pid}）。"
+  },
+  "app.vps.error.external-kill-denied-unit": {
+    "message": "无法强制结束其他用户的外部运行实例（PID {pid}，systemd 服务 {unit}）。请在服务器中执行 sudo systemctl stop {unit}。"
+  },
+  "app.vps.error.external-stop-denied-pid": {
+    "message": "该服务器正由其他用户在外部运行（PID {pid}），当前 SSH 账号无权停止。"
+  },
+  "app.vps.error.external-stop-denied-unit": {
+    "message": "该服务器正由其他用户在外部运行（PID {pid}，systemd 服务 {unit}），当前 SSH 账号无权停止。请先在服务器中执行 sudo systemctl stop {unit} 停止。"
+  },
+  "app.vps.error.invalid-host-chars": {
+    "message": "主机地址 / IP 包含无效字符。"
+  },
+  "app.vps.error.invalid-host-length": {
+    "message": "主机地址 / IP 长度必须在 1 到 255 个字符之间。"
+  },
+  "app.vps.error.invalid-port-range": {
+    "message": "端口号必须在 1 到 65535 之间。"
+  },
+  "app.vps.error.invalid-username-posix": {
+    "message": "用户名必须符合 Linux POSIX 格式：仅允许小写字母、数字、“_”或“-”，必须以小写字母或“_”开头，最多 32 个字符。"
+  },
+  "app.vps.error.java-bin-not-found": {
+    "message": "JDK 压缩包已解压，但未在其中找到可执行的 bin/java 文件。"
+  },
+  "app.vps.error.java-exec-failed": {
+    "message": "下载的 Java 在 VPS 上无法运行（可能缺少共享库如 zlib/libstdc++、glibc/musl 不匹配或挂载了 noexec）：{detail}"
+  },
+  "app.vps.error.java-extract-exit-127": {
+    "message": "解压后的 Java 在 VPS 上启动失败（退出码 127），常见原因包括缺少系统共享库（如 zlib1g / libstdc++）、glibc 与 musl 不匹配，或缺少 tar/gzip 命令。"
+  },
+  "app.vps.error.java-extract-failed": {
+    "message": "解压独立 Java 运行时失败（退出码 {code}）：{detail}"
+  },
+  "app.vps.error.java-no-tar": {
+    "message": "无法解压 JDK 压缩包：远端 VPS 缺少 tar 命令。"
+  },
+  "app.vps.error.java-sha256-failed": {
+    "message": "下载的 JDK 压缩包 SHA-256 校验失败，请切换下载源或稍后重试。"
+  },
+  "app.vps.error.java-version-mismatch": {
+    "message": "解压得到的 Java 主版本号与请求安装的版本不一致。"
+  },
+  "app.vps.error.keypair-draft-expired": {
+    "message": "生成的 SSH 密钥对草稿已过期或不存在，请重新生成密钥对。"
+  },
+  "app.vps.error.keyring-unavailable": {
+    "message": "系统凭据库不可用或无法保存凭据：{detail}"
+  },
+  "app.vps.error.no-permission-title": {
+    "message": "当前账号仅具只读监控权限"
+  },
+  "app.vps.error.node-name-empty": {
+    "message": "主机显示名称不能为空。"
+  },
+  "app.vps.error.readonly-start-denied": {
+    "message": "当前 SSH 账号对目录“{dir}”没有写入权限，无法由 Axolotl 启动该实例。"
+  },
+  "app.vps.files.binary-preview-unsupported": {
+    "message": "远程 SFTP 暂不支持直接预览二进制文件，请使用「另存为...」下载到本地查看。"
+  },
+  "app.vps.files.downloaded": {
+    "message": "已下载“{file}”"
+  },
+  "app.vps.files.running-warning": {
+    "message": "服务器正在运行中，修改或删除正在使用的世界或 JAR 文件可能导致数据损坏。"
+  },
+  "app.vps.files.upload": {
+    "message": "上传文件"
+  },
+  "app.vps.files.upload-failed": {
+    "message": "上传文件失败"
+  },
+  "app.vps.files.uploaded": {
+    "message": "已上传 {count} 个文件"
+  },
+  "app.vps.host-key.algorithm": {
+    "message": "密钥算法"
+  },
+  "app.vps.host-key.confirm-mismatch": {
+    "message": "我确认已重装该服务器，并明确要求替换受信任的 Host Key 指纹"
+  },
+  "app.vps.host-key.details": {
+    "message": "SSH 密钥详情"
+  },
+  "app.vps.host-key.expected-fingerprint": {
+    "message": "历史信任的 SHA256 指纹"
+  },
+  "app.vps.host-key.fingerprint-hint": {
+    "message": "如果 VPS 服务商或服务器管理员提供了指纹，可以在这里核对。"
+  },
+  "app.vps.host-key.mismatch-body": {
+    "message": "{host}:{port} 返回的主机密钥与历史记录不一致，连接已被强制阻断。"
+  },
+  "app.vps.host-key.mismatch-header": {
+    "message": "疑似中间人攻击（MITM）或服务器已重装"
+  },
+  "app.vps.host-key.mismatch-title": {
+    "message": "SSH 主机指纹变更 — 连接已阻断"
+  },
+  "app.vps.host-key.new-notice-body": {
+    "message": "这是你第一次连接这台服务器。继续后，Axl 会记住它的 SSH 密钥。如果以后密钥发生变化，Axl 会停止连接并提醒你。"
+  },
+  "app.vps.host-key.new-notice-header": {
+    "message": "首次连接 {host}:{port}"
+  },
+  "app.vps.host-key.new-title": {
+    "message": "首次对接此 VPS"
+  },
+  "app.vps.host-key.presented-fingerprint": {
+    "message": "当前返回的 SHA256 指纹"
+  },
+  "app.vps.host-key.replace-continue": {
+    "message": "替换信任指纹并继续"
+  },
+  "app.vps.host-key.trust-continue": {
+    "message": "信任并继续"
+  },
+  "app.vps.instance.action-failed": {
+    "message": "实例操作失败"
+  },
+  "app.vps.instance.back": {
+    "message": "返回宿主机"
+  },
+  "app.vps.instance.card.address": {
+    "message": "连接地址"
+  },
+  "app.vps.instance.card.memory": {
+    "message": "内存占用"
+  },
+  "app.vps.instance.card.players": {
+    "message": "在线玩家"
+  },
+  "app.vps.instance.card.status": {
+    "message": "运行状态"
+  },
+  "app.vps.instance.command-not-running": {
+    "message": "请先启动服务端后再发送控制台指令"
+  },
+  "app.vps.instance.copy-address": {
+    "message": "复制连接地址"
+  },
+  "app.vps.instance.delete-title": {
+    "message": "卸载管理或销毁远程实例"
+  },
+  "app.vps.instance.destroy-btn": {
+    "message": "永久销毁实例"
+  },
+  "app.vps.instance.destroy-confirm-label": {
+    "message": "请输入实例名称“{name}”以确认永久销毁"
+  },
+  "app.vps.instance.destroy-desc": {
+    "message": "停止该实例进程并永久删除 VPS 上的目录“{workDir}”（包含存档、模组与配置文件），此操作不可恢复。"
+  },
+  "app.vps.instance.destroy-title": {
+    "message": "永久销毁实例（停止并删除远端目录）"
+  },
+  "app.vps.instance.destroyed-toast": {
+    "message": "已永久销毁远程实例"
+  },
+  "app.vps.instance.discover-content": {
+    "message": "发现内容"
+  },
+  "app.vps.instance.external-readonly-body": {
+    "message": "该实例目录或运行中进程归属其他 Linux 用户。当前可实时查看状态与日志；启停、发送指令和修改文件对当前 SSH 账号不可用。"
+  },
+  "app.vps.instance.external-readonly-body-unit": {
+    "message": "该实例正由其他 Linux 用户通过 systemd 服务“{unit}”运行。当前可实时查看状态、内存、在线人数与日志；启停、发送指令和修改文件需要对应用户或 root 权限。"
+  },
+  "app.vps.instance.external-readonly-header": {
+    "message": "外部托管实例（只读监控模式）"
+  },
+  "app.vps.instance.force-kill": {
+    "message": "强制结束"
+  },
+  "app.vps.instance.memory-label": {
+    "message": "内存占用"
+  },
+  "app.vps.instance.not-found": {
+    "message": "未找到该远程服务端实例。"
+  },
+  "app.vps.instance.oom-adjust-memory": {
+    "message": "调整内存"
+  },
+  "app.vps.instance.oom-body": {
+    "message": "Linux OOM Killer 因内存耗尽终止了该进程，请适当调低 -Xmx 内存上限或升级宿主机内存。"
+  },
+  "app.vps.instance.oom-header": {
+    "message": "服务端异常退出（退出码 137，疑似 OOM 内存溢出）"
+  },
+  "app.vps.instance.players": {
+    "message": "在线玩家：{online} / {max}"
+  },
+  "app.vps.instance.players-offline": {
+    "message": "离线"
+  },
+  "app.vps.instance.port-unreachable-body": {
+    "message": "服务端进程已运行，但外网无法连通 {host}:{port}，请检查 VPS 防火墙（ufw / firewalld）及云厂商安全组放行规则。"
+  },
+  "app.vps.instance.port-unreachable-header": {
+    "message": "端口 {port} 外网不可达"
+  },
+  "app.vps.instance.readonly-external-tag": {
+    "message": "只读"
+  },
+  "app.vps.instance.recheck-port": {
+    "message": "重新探测端口"
+  },
+  "app.vps.instance.rename": {
+    "message": "修改别名"
+  },
+  "app.vps.instance.rename-label": {
+    "message": "自定义别名"
+  },
+  "app.vps.instance.restart": {
+    "message": "重启"
+  },
+  "app.vps.instance.runtime-settings": {
+    "message": "运行设置"
+  },
+  "app.vps.instance.settings.invalid-java-path": {
+    "message": "Java 可执行文件路径必须是以 / 开头的绝对路径。"
+  },
+  "app.vps.instance.settings.invalid-memory": {
+    "message": "内存分配必须是 256 到 131072 MB 之间的整数。"
+  },
+  "app.vps.instance.settings.invalid-name": {
+    "message": "实例名称不能为空。"
+  },
+  "app.vps.instance.settings.invalid-port": {
+    "message": "端口必须是 1 到 65535 之间的整数。"
+  },
+  "app.vps.instance.settings.java": {
+    "message": "Java 运行时"
+  },
+  "app.vps.instance.settings.java-custom": {
+    "message": "当前路径 — {path}"
+  },
+  "app.vps.instance.settings.java-path": {
+    "message": "Java 可执行文件路径"
+  },
+  "app.vps.instance.settings.java-path-hint": {
+    "message": "必须是以 / 开头的 Linux 绝对路径（例如 /usr/bin/java）。"
+  },
+  "app.vps.instance.settings.java-refresh": {
+    "message": "重新探测"
+  },
+  "app.vps.instance.settings.jvm-args": {
+    "message": "额外 JVM 参数"
+  },
+  "app.vps.instance.settings.jvm-args-hint": {
+    "message": "使用空格或换行分隔多个参数，请勿在此填写 -Xms 或 -Xmx。"
+  },
+  "app.vps.instance.settings.jvm-args-placeholder": {
+    "message": "-XX:+UseG1GC -XX:+ParallelRefProcEnabled"
+  },
+  "app.vps.instance.settings.memory": {
+    "message": "内存分配（-Xms / -Xmx）"
+  },
+  "app.vps.instance.settings.memory-host-hint": {
+    "message": "宿主机总内存：{total} MB（允许范围：256 – 131072 MB）"
+  },
+  "app.vps.instance.settings.memory-range-hint": {
+    "message": "允许范围：256 – 131072 MB"
+  },
+  "app.vps.instance.settings.name": {
+    "message": "实例名称"
+  },
+  "app.vps.instance.settings.port": {
+    "message": "服务器端口"
+  },
+  "app.vps.instance.settings.port-hint": {
+    "message": "修改端口时会同步更新远端 server.properties 中的 server-port。"
+  },
+  "app.vps.instance.settings.running-notice": {
+    "message": "对 Java 运行时、内存、JVM 参数或端口的修改将在下次重启服务器后生效。"
+  },
+  "app.vps.instance.settings.saved": {
+    "message": "实例运行参数已更新"
+  },
+  "app.vps.instance.settings.saved-restart-hint": {
+    "message": "请重启服务器以应用新的运行参数。"
+  },
+  "app.vps.instance.settings.title": {
+    "message": "实例运行设置"
+  },
+  "app.vps.instance.status.crashed": {
+    "message": "异常崩溃"
+  },
+  "app.vps.instance.status.oom": {
+    "message": "内存溢出 (OOM)"
+  },
+  "app.vps.instance.status.running": {
+    "message": "运行中"
+  },
+  "app.vps.instance.status.stopped": {
+    "message": "已停止"
+  },
+  "app.vps.instance.tab.community": {
+    "message": "社区资源"
+  },
+  "app.vps.instance.tab.mods": {
+    "message": "模组管理"
+  },
+  "app.vps.instance.tab.properties": {
+    "message": "服务器配置"
+  },
+  "app.vps.instance.tab.resources": {
+    "message": "实例资源"
+  },
+  "app.vps.instance.unmanage-btn": {
+    "message": "卸载管理"
+  },
+  "app.vps.instance.unmanage-desc": {
+    "message": "仅将此实例从启动器实例组中移除，不会停止远端服务端进程，也不会删除 VPS 上的任何文件。后续可随时通过「扫描已有实例」重新纳管。"
+  },
+  "app.vps.instance.unmanage-title": {
+    "message": "卸载管理（保留远端文件）"
+  },
+  "app.vps.instance.unmanaged-toast": {
+    "message": "已卸载该实例的管理（VPS 远端文件已保留）"
+  },
+  "app.vps.instance.vanilla-version": {
+    "message": "原版 {version}"
+  },
+  "app.vps.java.detect": {
+    "message": "重新扫描"
+  },
+  "app.vps.java.dragonwell-os-warning-body": {
+    "message": "Alibaba Dragonwell 主要面向 Alibaba Cloud Linux 3 深度优化，当前宿主机系统（{os}）并非该发行版，通常更建议选择 Eclipse Temurin、Azul Zulu 或 Amazon Corretto。"
+  },
+  "app.vps.java.dragonwell-os-warning-header": {
+    "message": "当前系统并非 Alibaba Cloud Linux 3"
+  },
+  "app.vps.java.empty-desc": {
+    "message": "点击上方扫描宿主机已有 Java，或在下方无 root 隔离安装 JDK。"
+  },
+  "app.vps.java.empty-heading": {
+    "message": "未检测到 Java 运行时"
+  },
+  "app.vps.java.install-btn": {
+    "message": "隔离安装 Java"
+  },
+  "app.vps.java.install-section": {
+    "message": "无 root 隔离安装 JDK 至 ~/.axolotl/runtimes/"
+  },
+  "app.vps.java.installed-success": {
+    "message": "已安装 Java {version}"
+  },
+  "app.vps.java.local-upload": {
+    "message": "本地下载后通过 SFTP 上传（适用于外网受限的 VPS）"
+  },
+  "app.vps.java.managed-tag": {
+    "message": "隔离目录"
+  },
+  "app.vps.java.mirror-placeholder": {
+    "message": "可选：最新官方 JDK 压缩包的 HTTPS 镜像地址"
+  },
+  "app.vps.java.semeru-warning-body": {
+    "message": "IBM Semeru（OpenJ9）内存占用较低，适合低配置 VPS，但对部分 Minecraft 模组和插件的兼容性较差。如遇启动或运行崩溃，建议更换为 Eclipse Temurin、Azul Zulu 等 HotSpot 发行版。"
+  },
+  "app.vps.java.semeru-warning-header": {
+    "message": "OpenJ9 兼容性提示"
+  },
+  "app.vps.java.space-insufficient": {
+    "message": "VPS 磁盘空间不足：当前可用 {available} MiB，安装此 JDK 预计需要约 {required} MiB。"
+  },
+  "app.vps.java.space-reason.df": {
+    "message": "失败原因：在 ~/.axolotl/runtimes 上执行 df 命令失败。"
+  },
+  "app.vps.java.space-reason.mkdir": {
+    "message": "失败原因：创建 ~/.axolotl/runtimes 目录失败。"
+  },
+  "app.vps.java.space-reason.parse": {
+    "message": "失败原因：无法从 df 输出中解析有效剩余空间数值。"
+  },
+  "app.vps.java.space-unknown.body": {
+    "message": "无法确认 VPS 剩余空间，继续安装可能因空间不足而失败。"
+  },
+  "app.vps.java.space-unknown.continue": {
+    "message": "继续安装"
+  },
+  "app.vps.java.space-unknown.retry": {
+    "message": "重试检查"
+  },
+  "app.vps.java.space-unknown.title": {
+    "message": "无法确认 VPS 剩余空间"
+  },
+  "app.vps.java.stage.checking-space": {
+    "message": "正在检查 VPS 的可用磁盘空间..."
+  },
+  "app.vps.java.stage.downloading": {
+    "message": "正在下载 JDK 压缩包..."
+  },
+  "app.vps.java.stage.extracting": {
+    "message": "正在校验并解压 JDK..."
+  },
+  "app.vps.java.stage.resolving": {
+    "message": "正在解析 JDK 下载地址..."
+  },
+  "app.vps.java.stage.uploading": {
+    "message": "正在通过 SFTP 上传至 VPS..."
+  },
+  "app.vps.java.system-tag": {
+    "message": "系统"
+  },
+  "app.vps.java.title": {
+    "message": "远程 Java 运行时管理"
+  },
+  "app.vps.java.vendor": {
+    "message": "发行版"
+  },
+  "app.vps.java.version": {
+    "message": "Java 版本"
+  },
+  "app.vps.metrics.cpu": {
+    "message": "CPU 占用"
+  },
+  "app.vps.metrics.cpu-peak-core": {
+    "message": "最高单核：{pct}%（共 {cores} 核）"
+  },
+  "app.vps.metrics.cpu-short": {
+    "message": "CPU {pct}%"
+  },
+  "app.vps.metrics.disk": {
+    "message": "磁盘（{mount}）"
+  },
+  "app.vps.metrics.disk-free": {
+    "message": "可用 {available} / 共 {total}"
+  },
+  "app.vps.metrics.disk-low-body": {
+    "message": "当前仅剩 {available}（总计 {total}），请及时清理磁盘空间以防存档损坏。"
+  },
+  "app.vps.metrics.disk-low-header": {
+    "message": "远程宿主机磁盘空间不足（{mount}）"
+  },
+  "app.vps.metrics.net-rates": {
+    "message": "↑ {tx}/s  |  ↓ {rx}/s"
+  },
+  "app.vps.metrics.network": {
+    "message": "网络吞吐"
+  },
+  "app.vps.metrics.ram": {
+    "message": "内存与 Swap"
+  },
+  "app.vps.metrics.ram-short": {
+    "message": "内存 {pct}%"
+  },
+  "app.vps.metrics.refresh": {
+    "message": "刷新监控"
+  },
+  "app.vps.metrics.swap": {
+    "message": "Swap：{used} / {total}"
+  },
+  "app.vps.mods.count": {
+    "message": "共 {total} 个模组（已启用 {enabled} 个）"
+  },
+  "app.vps.mods.delete-body": {
+    "message": "确定从远程服务端 mods/ 目录中永久删除“{filename}”吗？"
+  },
+  "app.vps.mods.delete-title": {
+    "message": "删除远程模组？"
+  },
+  "app.vps.mods.disabled-tag": {
+    "message": "已禁用"
+  },
+  "app.vps.mods.drop-hint": {
+    "message": "将本地 .jar 模组文件直接拖拽到此处即可通过 SFTP 上传"
+  },
+  "app.vps.mods.empty-desc": {
+    "message": "点击上方上传或直接拖入 .jar 模组文件，即可通过 SFTP 部署至 mods/ 目录。"
+  },
+  "app.vps.mods.empty-heading": {
+    "message": "mods/ 目录暂无模组"
+  },
+  "app.vps.mods.only-jar-warning": {
+    "message": "仅支持 .jar 或 .jar.disabled 模组文件"
+  },
+  "app.vps.mods.refresh": {
+    "message": "刷新"
+  },
+  "app.vps.mods.search": {
+    "message": "按文件名搜索模组"
+  },
+  "app.vps.mods.upload": {
+    "message": "上传 .jar 模组"
+  },
+  "app.vps.mods.uploaded-title": {
+    "message": "已通过 SFTP 上传 {count} 个模组"
+  },
+  "app.vps.overview.add-node": {
+    "message": "添加 VPS 宿主机"
+  },
+  "app.vps.overview.clear-search": {
+    "message": "清除搜索"
+  },
+  "app.vps.overview.count": {
+    "message": "{count, plural, =0 {暂无远程宿主机} other {# 台远程宿主机}}"
+  },
+  "app.vps.overview.empty-description": {
+    "message": "通过 SSH 纳管 Linux VPS，一站式部署与运维 Minecraft 服务端。"
+  },
+  "app.vps.overview.empty-heading": {
+    "message": "还没有远程 VPS 宿主机"
+  },
+  "app.vps.overview.heading": {
+    "message": "远程 VPS 宿主机"
+  },
+  "app.vps.overview.load-failed": {
+    "message": "加载远程宿主机列表失败"
+  },
+  "app.vps.overview.loading": {
+    "message": "正在加载远程宿主机..."
+  },
+  "app.vps.overview.no-matches": {
+    "message": "没有匹配的远程宿主机"
+  },
+  "app.vps.overview.refresh": {
+    "message": "刷新"
+  },
+  "app.vps.overview.search": {
+    "message": "按名称、主机或用户名搜索"
+  },
+  "app.vps.properties.discard": {
+    "message": "放弃更改"
+  },
+  "app.vps.properties.reload": {
+    "message": "从 VPS 刷新"
+  },
+  "app.vps.properties.running-hint": {
+    "message": "服务器当前正在运行，保存后的 server.properties 配置将在重启服务器后生效。"
+  },
+  "app.vps.properties.save": {
+    "message": "保存配置"
+  },
+  "app.vps.properties.saved": {
+    "message": "server.properties 已保存"
+  },
+  "app.vps.resources.remote-notice": {
+    "message": "文件位于远程 VPS 上，受限于非本地存储，仅展示文件名、大小、启用状态与修改时间，暂不解析模组元数据。"
+  },
+  "app.vps.resources.tab.datapacks": {
+    "message": "数据包"
+  },
+  "app.vps.resources.tab.files": {
+    "message": "全部文件"
+  },
+  "app.vps.resources.tab.mods": {
+    "message": "模组"
+  },
+  "app.vps.resources.tab.worlds": {
+    "message": "存档"
+  },
+  "app.vps.root-demote.allow-restriction-body": {
+    "message": "Axolotl 严禁自动改写 /etc/ssh/sshd_config。请管理员先在服务器中将“{username}”加入 AllowUsers / AllowGroups 后再重试。"
+  },
+  "app.vps.root-demote.allow-restriction-header": {
+    "message": "检测到 sshd 存在 AllowUsers / AllowGroups 限制"
+  },
+  "app.vps.root-demote.auth-mode-ed25519": {
+    "message": "Ed25519 SSH 密钥对（免密登录，推荐）"
+  },
+  "app.vps.root-demote.auth-mode-label": {
+    "message": "新用户认证方式"
+  },
+  "app.vps.root-demote.auth-mode-random-password": {
+    "message": "16 位高强度随机复杂密码（存入系统凭据库）"
+  },
+  "app.vps.root-demote.check-sshd": {
+    "message": "验证并检查 sshd"
+  },
+  "app.vps.root-demote.continue-root": {
+    "message": "坚持使用 root（不推荐）"
+  },
+  "app.vps.root-demote.create-and-switch": {
+    "message": "创建普通用户并切换凭据"
+  },
+  "app.vps.root-demote.password-disabled-notice": {
+    "message": "检测到该服务器已禁用 SSH 密码登录（PasswordAuthentication no），已自动切换为 Ed25519 密钥模式。"
+  },
+  "app.vps.root-demote.risk-body": {
+    "message": "root 拥有系统最高权限。您可以选择指定由 Axolotl 自动创建一个仅限管理游戏服务的专用受限用户，并在配置完成后立即清除当前 root 凭据。"
+  },
+  "app.vps.root-demote.risk-header": {
+    "message": "强烈不建议使用 root 运行 Minecraft 服务端"
+  },
+  "app.vps.root-demote.sshd-unverified": {
+    "message": "未能验证远端 sshd 认证配置（状态未知）。推荐使用 Ed25519 密钥登录；如需使用随机密码，请先确认主机已允许密码认证。"
+  },
+  "app.vps.root-demote.success-body": {
+    "message": "已断开并擦除 root 会话，后续将持续使用 {username} 登录。"
+  },
+  "app.vps.root-demote.success-title": {
+    "message": "已切换为受限用户 {username}"
+  },
+  "app.vps.root-demote.title": {
+    "message": "建议切换为普通用户登录"
+  },
+  "app.vps.root-demote.username-hint": {
+    "message": "仅限小写字母、数字、“_”或“-”，需以小写字母或“_”开头，最多 32 个字符。"
+  },
+  "app.vps.root-demote.username-label": {
+    "message": "专用受限 Linux 用户名"
+  },
+  "app.vps.root-demote.username-taken": {
+    "message": "该用户名已在 VPS 上使用。请输入一个未使用的用户名并重新检查。"
+  },
+  "app.vps.scan.empty-desc": {
+    "message": "如果服务端存放在自定义目录中，可在上方输入绝对路径进行探测并导入。"
+  },
+  "app.vps.scan.empty-heading": {
+    "message": "未自动发现可导入的 Minecraft 服务端目录"
+  },
+  "app.vps.scan.field.jar": {
+    "message": "启动 JAR / 脚本"
+  },
+  "app.vps.scan.field.java": {
+    "message": "Java 运行时"
+  },
+  "app.vps.scan.field.memory": {
+    "message": "分配内存 (MB)"
+  },
+  "app.vps.scan.field.name": {
+    "message": "实例名称"
+  },
+  "app.vps.scan.field.port": {
+    "message": "端口"
+  },
+  "app.vps.scan.field.type": {
+    "message": "服务端核心"
+  },
+  "app.vps.scan.field.version": {
+    "message": "Minecraft 版本"
+  },
+  "app.vps.scan.field.version-placeholder": {
+    "message": "例如 1.21.4 或 26.1.2"
+  },
+  "app.vps.scan.import-btn": {
+    "message": "导入选中实例 ({count})"
+  },
+  "app.vps.scan.imported-readonly-body": {
+    "message": "其中 {count} 个实例归属其他用户或正在外部运行。当前可实时查看运行状态与日志，如需启停或修改文件请在服务器上调整权限或使用对应账号。"
+  },
+  "app.vps.scan.imported-readonly-title": {
+    "message": "已以只读监控模式导入"
+  },
+  "app.vps.scan.imported-success": {
+    "message": "已成功导入 {count} 个远程服务器实例"
+  },
+  "app.vps.scan.manual-not-found": {
+    "message": "路径“{path}”不是有效的目录或无法访问。"
+  },
+  "app.vps.scan.manual-placeholder": {
+    "message": "或输入 VPS 绝对目录路径进行定向探测（如 /opt/mc-server）"
+  },
+  "app.vps.scan.no-java-hint": {
+    "message": "该节点暂未检测到 Java 运行时，请先在「Java 管理」中检测或安装，或确认进程默认 Java 路径。"
+  },
+  "app.vps.scan.partial-error": {
+    "message": "导入“{name}”失败：{reason}"
+  },
+  "app.vps.scan.probe-btn": {
+    "message": "探测目录"
+  },
+  "app.vps.scan.rescan-btn": {
+    "message": "重新扫描"
+  },
+  "app.vps.scan.scanning": {
+    "message": "正在扫描运行中的 Java 进程及常见服务端目录..."
+  },
+  "app.vps.scan.tag.from-process": {
+    "message": "来自运行中进程"
+  },
+  "app.vps.scan.tag.managed": {
+    "message": "已纳管"
+  },
+  "app.vps.scan.tag.readonly": {
+    "message": "无写权限"
+  },
+  "app.vps.scan.tag.running": {
+    "message": "外部运行中"
+  },
+  "app.vps.scan.title": {
+    "message": "扫描并导入 VPS 已有实例"
+  },
+  "app.vps.status.connected": {
+    "message": "已连接"
+  },
+  "app.vps.status.connecting": {
+    "message": "连接中..."
+  },
+  "app.vps.status.disconnected": {
+    "message": "未连接"
+  },
+  "app.vps.worlds.activate": {
+    "message": "设为当前世界"
+  },
+  "app.vps.worlds.activated-toast": {
+    "message": "已将 level-name 切换为“{world}”（重启服务器后生效）"
+  },
+  "app.vps.worlds.active-tag": {
+    "message": "当前使用"
+  },
+  "app.vps.worlds.cannot-delete-active": {
+    "message": "请先切换其他世界为当前世界后再删除"
+  },
+  "app.vps.worlds.cannot-delete-running": {
+    "message": "请先停止服务器后再删除世界存档"
+  },
+  "app.vps.worlds.datapack-count": {
+    "message": "{count} 个数据包"
+  },
+  "app.vps.worlds.delete-body": {
+    "message": "确定永久删除 VPS 上的存档目录“{world}”及其所有区块文件吗？此操作无法撤销。"
+  },
+  "app.vps.worlds.delete-title": {
+    "message": "删除远程存档？"
+  },
+  "app.vps.worlds.empty-desc": {
+    "message": "启动一次服务器以生成默认世界，或前往「社区资源」安装社区地图。"
+  },
+  "app.vps.worlds.empty-heading": {
+    "message": "暂未发现世界存档"
+  },
   "app.warning.running-as-admin": {
     "message": "Axolotl 正在以管理员身份运行。此模式下无法拖拽导入文件，请以普通权限重新启动启动器。"
   },
@@ -20525,6 +22100,9 @@
   "instance.upgrade.compatibility.candidate-release": {
     "message": "候选版本：{version}"
   },
+  "instance.upgrade.compatibility.choose-versions": {
+    "message": "选择版本"
+  },
   "instance.upgrade.compatibility.compatible": {
     "message": "兼容或保留"
   },
@@ -20536,9 +22114,6 @@
   },
   "instance.upgrade.compatibility.content": {
     "message": "内容"
-  },
-  "instance.upgrade.compatibility.choose-versions": {
-    "message": "选择版本"
   },
   "instance.upgrade.compatibility.content-count": {
     "message": "{count} 个项目"
@@ -21599,6 +23174,12 @@
   "minecraft-account.select-account": {
     "message": "选择账户"
   },
+  "minecraft-account.session-only.description": {
+    "message": "未能保存登录凭据。重启启动器后需要重新登录。"
+  },
+  "minecraft-account.session-only.title": {
+    "message": "仅本次会话登录有效"
+  },
   "minecraft-account.sign-in": {
     "message": "登录 Minecraft"
   },
@@ -21769,257 +23350,5 @@
   },
   "unknown-pack-warning-modal.warning.title": {
     "message": "未知文件警告"
-  },
-  "minecraft-account.session-only.title": {
-    "message": "仅本次会话登录有效"
-  },
-  "minecraft-account.session-only.description": {
-    "message": "未能保存登录凭据。重启启动器后需要重新登录。"
-  },
-  "app.observability-mcp.title": {
-    "message": "可观测性 MCP"
-  },
-  "app.observability-mcp.enabled": {
-    "message": "启用可观测性 MCP"
-  },
-  "app.observability-mcp.enabled-description": {
-    "message": "在内存中保留最近的遥测数据，供本机 AI 客户端读取。不会上传任何内容；关闭后会丢弃已保留的数据。"
-  },
-  "app.observability-mcp.require-auth": {
-    "message": "要求身份验证"
-  },
-  "app.observability-mcp.require-auth-description": {
-    "message": "要求客户端提供连接令牌。修改此项会重启监听。"
-  },
-  "app.observability-mcp.running": {
-    "message": "正在等待连接"
-  },
-  "app.observability-mcp.not-running": {
-    "message": "可观测性 MCP 未能启动。请先处理下方错误后重试。"
-  },
-  "app.observability-mcp.disabled": {
-    "message": "可观测性 MCP 已关闭，不会保留任何数据。"
-  },
-  "app.observability-mcp.token": {
-    "message": "连接令牌"
-  },
-  "app.observability-mcp.copy-token": {
-    "message": "复制令牌"
-  },
-  "app.observability-mcp.token-copied": {
-    "message": "令牌已复制"
-  },
-  "app.observability-mcp.copy-failed": {
-    "message": "无法复制令牌，请重试。"
-  },
-  "app.observability-mcp.enable-first": {
-    "message": "启用可观测性 MCP 后可查看连接地址。"
-  },
-  "app.observability-mcp.privacy-notice": {
-    "message": "捕获的遥测只保存在本进程内：最近的事件、聚合的计数器与直方图摘要，以及 span 名称与耗时。标记为敏感的取值不会被记录，各列表长度均有上限。"
-  },
-  "app.observability-mcp.claude-step": {
-    "message": "在终端运行该命令。工具只读取遥测数据，因此不会触发审批流程。"
-  },
-  "app.observability-mcp.codex-step": {
-    "message": "将该段合并到 ~/.codex/config.toml，替换同名条目后重启 Codex。"
-  },
-  "app.observability-mcp.debug-title": {
-    "message": "用 AI 客户端读取遥测"
-  },
-  "app.observability-mcp.debug-description": {
-    "message": "先调用 observability_status，再列出事件、指标或 span。这些工具均为只读。"
-  },
-  "app.observability-mcp.client-search": {
-    "message": "可观测性 诊断 遥测 追踪 span 指标 事件 OTLP MCP Codex Claude Code"
-  },
-  "app.observability-mcp.retry": {
-    "message": "重试"
-  },
-  "app.lab.stronghold.manual": {
-    "message": "手动录入"
-  },
-  "app.lab.stronghold.plot.outside": {
-    "message": "区块 {x}, {z} · 不在本次候选范围内"
-  },
-  "app.lab.stronghold.waiting": {
-    "message": "从一次末影之眼观测开始"
-  },
-  "app.lab.stronghold.plot.zoom-out": {
-    "message": "缩小"
-  },
-  "app.lab.stronghold.plot.generation": {
-    "message": "可生成范围 · 不代表已有要塞"
-  },
-  "app.lab.stronghold.error.format": {
-    "message": "请粘贴完整的 F3+C 指令，或手动填写 X、Z 和水平角。"
-  },
-  "app.lab.stronghold.nether": {
-    "message": "下界赶路参考"
-  },
-  "app.lab.stronghold.placeholder": {
-    "message": "粘贴完整的 /execute 指令"
-  },
-  "app.lab.stronghold.paste-help": {
-    "message": "在主世界中瞄准投出的末影之眼，按 F3+C，然后将复制的指令粘贴到这里。每行一条指令。"
-  },
-  "app.lab.stronghold.title": {
-    "message": "要塞定位器"
-  },
-  "app.lab.stronghold.plot.help": {
-    "message": "拖动平移，滚轮缩放，点击选中区块。方向键移动，+/− 缩放，Home 适应视图。"
-  },
-  "app.lab.stronghold.observations": {
-    "message": "观测记录（{count}）"
-  },
-  "app.lab.stronghold.candidates": {
-    "message": "候选位置"
-  },
-  "app.lab.stronghold.precision-help": {
-    "message": "只有经过精细校准的观测才适合使用更小的数值。"
-  },
-  "app.lab.stronghold.copy-error": {
-    "message": "复制失败，请选中坐标手动复制。"
-  },
-  "app.lab.stronghold.no-result": {
-    "message": "当前范围内没有得到支持的区块"
-  },
-  "app.lab.stronghold.copied": {
-    "message": "已复制"
-  },
-  "app.lab.stronghold.selected": {
-    "message": "选中区块"
-  },
-  "app.lab.stronghold.one-eye": {
-    "message": "目前只有一次观测。换一个位置再次投眼，可以缩小搜索范围。"
-  },
-  "app.lab.stronghold.plot.title": {
-    "message": "观测地图"
-  },
-  "app.lab.stronghold.yaw": {
-    "message": "水平角（°）"
-  },
-  "app.lab.stronghold.search-radius": {
-    "message": "搜索半径（距世界原点，格）"
-  },
-  "app.lab.stronghold.add": {
-    "message": "添加观测"
-  },
-  "app.lab.stronghold.clear": {
-    "message": "清空记录"
-  },
-  "app.lab.stronghold.closest": {
-    "message": "考虑最近要塞的位置分布"
-  },
-  "app.lab.stronghold.precision": {
-    "message": "扇形半角（°）"
-  },
-  "app.lab.stronghold.plot.accessible": {
-    "message": "主世界 X/Z 地图，含 {count} 条观测射线和 {candidates} 个预测候选区块"
-  },
-  "app.lab.stronghold.plot.best": {
-    "message": "最高概率候选"
-  },
-  "app.lab.stronghold.chunk": {
-    "message": "区块"
-  },
-  "app.lab.stronghold.plot.fit": {
-    "message": "显示观测与候选"
-  },
-  "app.lab.stronghold.error.range": {
-    "message": "请输入有效数值，X 和 Z 应位于世界边界内。"
-  },
-  "app.lab.stronghold.input": {
-    "message": "添加观测"
-  },
-  "app.lab.stronghold.probability": {
-    "message": "支持分数"
-  },
-  "app.lab.stronghold.plot.zoom-in": {
-    "message": "放大"
-  },
-  "app.lab.stronghold.error.dimension": {
-    "message": "请在主世界进行这次测量。"
-  },
-  "app.lab.stronghold.copy": {
-    "message": "复制 X/Z"
-  },
-  "app.lab.stronghold.compute-error": {
-    "message": "计算失败，请修改观测后重试。"
-  },
-  "app.lab.stronghold.waiting-help": {
-    "message": "添加观测，在地图上查看得到支持的区块。"
-  },
-  "app.lab.stronghold.plot.heat": {
-    "message": "支持分数 · 越亮支持越强"
-  },
-  "app.lab.stronghold.version": {
-    "message": "Minecraft 版本"
-  },
-  "app.lab.stronghold.overworld": {
-    "message": "主世界"
-  },
-  "app.lab.stronghold.distance": {
-    "message": "距最后一次观测约 {distance, number} 格"
-  },
-  "app.lab.stronghold.no-result-help": {
-    "message": "请检查观测方向、增大扇形半角或搜索半径。"
-  },
-  "app.lab.stronghold.plot.hover": {
-    "message": "悬停查看区块，点击选中并获取坐标。"
-  },
-  "app.lab.stronghold.location-help": {
-    "message": "坐标指向要塞起始楼梯所在区块。到达附近后，请继续用末影之眼确认位置。"
-  },
-  "app.lab.stronghold.remove": {
-    "message": "删除第 {index} 条观测"
-  },
-  "app.lab.stronghold.no-measurements": {
-    "message": "还没有观测记录"
-  },
-  "app.lab.stronghold.error.sigma": {
-    "message": "半角须大于 0 且不超过 90°，搜索半径须在 1000 至 26000 格之间。"
-  },
-  "app.lab.stronghold.error.duplicate": {
-    "message": "这条观测已经添加过了。"
-  },
-  "app.lab.stronghold.advanced": {
-    "message": "测量设置"
-  },
-  "app.lab.stronghold.copy-teleport": {
-    "message": "复制传送命令"
-  },
-  "app.lab.stronghold.plot.chunk": {
-    "message": "区块 {x}, {z} · 支持分数 {probability}"
-  },
-  "app.lab.stronghold.plot.generation-fit": {
-    "message": "显示生成范围"
-  },
-  "app.lab.stronghold.pre119": {
-    "message": "Java 1.9 至 1.18.2"
-  },
-  "app.lab.stronghold.plot.generation-chunk": {
-    "message": "区块 {x}, {z} · 可以生成要塞，当前未列为观测候选"
-  },
-  "app.lab.stronghold.supporters": {
-    "message": "支持观测"
-  },
-  "app.lab.stronghold.error.limit": {
-    "message": "最多添加 100 条观测，请先删除部分记录。"
-  },
-  "app.lab.stronghold.description": {
-    "message": "使用末影之眼的观测数据，定位 Java 版要塞。"
-  },
-  "app.lab.stronghold.calculating": {
-    "message": "正在计算候选位置…"
-  },
-  "app.lab.stronghold.paste": {
-    "message": "粘贴 F3+C"
-  },
-  "app.lab.stronghold.post119": {
-    "message": "Java 1.19 及以上"
-  },
-  "app.lab.stronghold.results": {
-    "message": "候选区块"
   }
 }

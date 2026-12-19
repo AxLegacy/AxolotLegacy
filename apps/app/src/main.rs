@@ -1206,6 +1206,7 @@ fn main() {
         .plugin(api::theme_pack::init())
         .manage(api::files::StudioWatchers::default())
         .plugin(api::servers::init())
+        .plugin(api::vps::init())
         .manage(PendingUpdateData::default())
         .manage(UpdateMethod::detect())
         .invoke_handler(tauri::generate_handler![

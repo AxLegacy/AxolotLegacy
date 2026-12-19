@@ -16,6 +16,7 @@ const PUBLIC: &[&str] = &[
     "auto_concurrent_downloads",
     "minecraft_metadata_source",
     "minecraft_file_source",
+    "jdk_download_source",
     "modrinth_source",
     "curseforge_source",
     "bypass_curseforge_download_restrictions",

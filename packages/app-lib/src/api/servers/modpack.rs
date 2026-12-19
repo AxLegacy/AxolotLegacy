@@ -83,6 +83,8 @@ impl AggregateProgress {
 #[derive(Deserialize)]
 struct MrpackIndex {
     #[serde(default)]
+    name: String,
+    #[serde(default)]
     dependencies: HashMap<String, String>,
     #[serde(default)]
     files: Vec<MrpackFile>,
@@ -200,7 +202,7 @@ impl ModMetadata {
 ///
 /// `mrpack_url` / `mrpack_sha1` identify the `.mrpack` archive to download;
 /// `jar_url` / `jar_filename` / `jar_sha1` describe the loader's server
-/// launcher jar that boots the modpack. NeoForge resolves its installer from
+/// launcher jar that boots the modpack. Forge and NeoForge resolve installers from
 /// the pack's dependencies instead, so these launcher fields may be omitted.
 /// The optional `modpack_*` fields are
 /// recorded on the manifest so the UI can badge and link the server back to
@@ -222,6 +224,7 @@ pub async fn install_modpack(
     modpack_version_id: Option<String>,
     modpack_title: Option<String>,
     modpack_icon_url: Option<String>,
+    local_path: Option<&str>,
 ) -> Result<()> {
     let dir = server_path(server_id).await?;
     let mut manifest = read_manifest(&dir).await?;
@@ -259,13 +262,16 @@ pub async fn install_modpack(
         jar_url,
         jar_filename,
         jar_sha1.as_deref(),
+        local_path,
     )
     .await;
 
     let mut manifest = read_manifest(&dir).await?;
     match result {
         Ok(()) => {
-            manifest.jar_name = if manifest.server_type == "neoforge" {
+            manifest.jar_name = if manifest.server_type == "neoforge"
+                || manifest.server_type == "forge"
+            {
                 None
             } else {
                 jar_filename.map(str::to_string)
@@ -316,21 +322,26 @@ async fn run_modpack_install(
     jar_url: Option<&str>,
     jar_filename: Option<&str>,
     jar_sha1: Option<&str>,
+    local_path: Option<&str>,
 ) -> Result<()> {
     let state = State::get().await?;
 
-    log(server_id, "Downloading modpack archive").await?;
-    download_with_engine(
-        server_id,
-        &state,
-        mrpack_url,
-        &dir.join(MRPACK_FILENAME),
-        mrpack_sha1.map(Integrity::sha1).unwrap_or_default(),
-        ResourceClass::Modpack,
-        AggregateProgress::new(0),
-    )
-    .await?;
-    let archive_path = dir.join(MRPACK_FILENAME);
+    let archive_path = if let Some(path) = local_path {
+        PathBuf::from(path)
+    } else {
+        log(server_id, "Downloading modpack archive").await?;
+        download_with_engine(
+            server_id,
+            &state,
+            mrpack_url,
+            &dir.join(MRPACK_FILENAME),
+            mrpack_sha1.map(Integrity::sha1).unwrap_or_default(),
+            ResourceClass::Modpack,
+            AggregateProgress::new(0),
+        )
+        .await?;
+        dir.join(MRPACK_FILENAME)
+    };
 
     let manifest_entry = find_manifest_entry(&archive_path).await?;
     let base_folder = base_folder(&manifest_entry);
@@ -338,20 +349,35 @@ async fn run_modpack_install(
     validate_index(&index, dir)?;
 
     let mut manifest = read_manifest(dir).await?;
-    let neoforge_installer = if manifest.server_type == "neoforge" {
-        let build = neoforge_pack_version(&index, &manifest.game_version)?;
-        let download = super::forge::installer_download(
-            "neoforge",
-            &manifest.game_version,
-            build,
-        )?;
-        manifest.loader_version = Some(build.to_string());
-        write_manifest(dir, &manifest).await?;
-        Some(download)
-    } else {
-        None
-    };
-    let (jar_url, jar_filename, jar_sha1) = match neoforge_installer.as_ref() {
+    if local_path.is_some() {
+        let (_, game, loader, _) = pack_info(&index)?;
+        if game != manifest.game_version || loader != manifest.server_type {
+            return Err(ErrorKind::InputError(
+                "Modpack version changed".into(),
+            )
+            .as_error());
+        }
+    }
+    let installer =
+        if matches!(manifest.server_type.as_str(), "forge" | "neoforge") {
+            let build = pack_loader_version(
+                &index,
+                &manifest.game_version,
+                &manifest.server_type,
+            )?;
+            let download = super::forge::resolve_server_installer(
+                &manifest.server_type,
+                &manifest.game_version,
+                build,
+            )
+            .await?;
+            manifest.loader_version = Some(build.to_string());
+            write_manifest(dir, &manifest).await?;
+            Some(download)
+        } else {
+            None
+        };
+    let (jar_url, jar_filename, jar_sha1) = match installer.as_ref() {
         Some((url, filename)) => (url.as_str(), filename.as_str(), None),
         None => {
             let missing = || {
@@ -372,124 +398,13 @@ async fn run_modpack_install(
         }
     };
 
-    let (installable_files, excluded_files): (
-        Vec<&MrpackFile>,
-        Vec<&MrpackFile>,
-    ) = index
-        .files
-        .iter()
-        .partition(|file| is_server_installable(file));
-    let total_bytes: u64 = installable_files
-        .iter()
-        .filter_map(|file| file.file_size)
-        .sum();
-
-    let skipped = index.files.len() - installable_files.len();
-    if skipped > 0 {
-        log(
-            server_id,
-            &format!("Skipping {skipped} client-only modpack file(s)"),
-        )
-        .await?;
-    }
-
-    log(
-        server_id,
-        &format!("Downloading {} modpack file(s)", installable_files.len()),
-    )
-    .await?;
-
-    let files: Vec<(String, String, Integrity, u64)> = installable_files
-        .iter()
-        .filter_map(|file| {
-            file.downloads.first().map(|url| {
-                Ok((
-                    file.path.clone(),
-                    url.clone(),
-                    file.integrity()?,
-                    file.file_size.unwrap_or(0),
-                ))
-            })
-        })
-        .collect::<Result<_>>()?;
-
-    let progress = AggregateProgress::new(total_bytes);
-    let state_ref = state.clone();
-    let dir_ref = dir.to_path_buf();
-    let server_id_ref = server_id.to_string();
-    let num_files = files.len();
-    loading_try_for_each_concurrent(
-        stream::iter(files).map(Ok::<_, crate::Error>),
-        Some(MODPACK_DOWNLOAD_CONCURRENCY),
-        None,
-        0.0,
-        num_files,
-        None,
-        move |(path, url, integrity, size)| {
-            let server_id = server_id_ref.clone();
-            let dir = dir_ref.clone();
-            let state = state_ref.clone();
-            let progress = progress.clone();
-            async move {
-                log(&server_id, &format!("Downloading {path}")).await?;
-                let destination = safe_relative_join(&dir, &path)?;
-                if let Some(parent) = destination.parent() {
-                    crate::util::io::create_dir_all(parent).await?;
-                }
-                download_with_engine(
-                    &server_id,
-                    &state,
-                    &url,
-                    &destination,
-                    integrity,
-                    ResourceClass::Modpack,
-                    progress.clone(),
-                )
-                .await?;
-                progress.bytes_done.fetch_add(size, Ordering::Relaxed);
-                Ok(())
-            }
-        },
-    )
-    .await?;
-
-    log(server_id, "Applying modpack overrides").await?;
-    extract_archive_subdir(
-        archive_path.clone(),
-        format!("{base_folder}{OVERRIDES_DIR}/"),
-        dir.to_path_buf(),
-    )
-    .await?;
-    extract_archive_subdir(
-        archive_path,
-        format!("{base_folder}{SERVER_OVERRIDES_DIR}/"),
-        dir.to_path_buf(),
-    )
-    .await?;
-    remove_client_only_dirs(server_id, dir).await?;
-    let unavailable_ids =
-        fetch_excluded_mod_ids(server_id, &state, &excluded_files).await?;
-
-    // Build a set of mod IDs that are explicitly marked as server-installable in the modpack index
-    let explicitly_server_installable: HashSet<String> = installable_files
-        .iter()
-        .filter_map(|file| {
-            let path = file.path.replace('\\', "/");
-            if path.starts_with("mods/")
-                && path.to_ascii_lowercase().ends_with(".jar")
-            {
-                Some(path.rsplit('/').next().unwrap_or(&path).to_string())
-            } else {
-                None
-            }
-        })
-        .collect();
-
-    prune_uninstallable_mods(
+    materialize_pack(
         server_id,
         dir,
-        &unavailable_ids,
-        &explicitly_server_installable,
+        archive_path,
+        &index,
+        &base_folder,
+        &|_| {},
     )
     .await?;
 
@@ -518,13 +433,13 @@ async fn run_modpack_install(
     )
     .await?;
 
-    if neoforge_installer.is_some() {
+    if installer.is_some() {
         super::forge::run_installer(
             server_id,
             dir,
             jar_filename,
             manifest.java_path.as_deref(),
-            "neoforge",
+            &manifest.server_type,
         )
         .await?;
     }
@@ -532,9 +447,174 @@ async fn run_modpack_install(
     Ok(())
 }
 
-fn neoforge_pack_version<'a>(
+async fn materialize_pack(
+    server_id: &str,
+    dir: &Path,
+    archive_path: PathBuf,
+    index: &MrpackIndex,
+    base_folder: &str,
+    on_progress: &(dyn Fn(String) + Sync),
+) -> Result<()> {
+    let installable_files: Vec<_> = index
+        .files
+        .iter()
+        .filter(|file| is_server_installable(file))
+        .collect();
+    let skipped = index.files.len() - installable_files.len();
+    if skipped > 0 {
+        log(
+            server_id,
+            &format!("Skipping {skipped} client-only modpack file(s)"),
+        )
+        .await?;
+    }
+
+    log(
+        server_id,
+        &format!("Downloading {} modpack file(s)", installable_files.len()),
+    )
+    .await?;
+
+    let files = installable_files
+        .into_iter()
+        .filter_map(|file| {
+            file.downloads.first().map(|url| {
+                Ok(PackDownload {
+                    path: file.path.clone(),
+                    url: url.clone(),
+                    integrity: file.integrity()?,
+                })
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    download_pack_files(server_id, dir, files, on_progress).await?;
+    apply_server_overrides(server_id, dir, archive_path, index, base_folder)
+        .await
+}
+
+pub(crate) async fn download_pack_files(
+    server_id: &str,
+    dir: &Path,
+    files: Vec<PackDownload>,
+    on_progress: &(dyn Fn(String) + Sync),
+) -> Result<()> {
+    let state = State::get().await?;
+    let total_bytes = files.iter().filter_map(|file| file.integrity.size).sum();
+    let progress = AggregateProgress::new(total_bytes);
+    let state_ref = state.clone();
+    let dir_ref = dir.to_path_buf();
+    let server_id_ref = server_id.to_string();
+    let num_files = files.len();
+    loading_try_for_each_concurrent(
+        stream::iter(files).map(Ok::<_, crate::Error>),
+        Some(MODPACK_DOWNLOAD_CONCURRENCY),
+        None,
+        0.0,
+        num_files,
+        None,
+        move |PackDownload {
+                  path,
+                  url,
+                  integrity,
+              }| {
+            let size = integrity.size.unwrap_or(0);
+            let server_id = server_id_ref.clone();
+            let dir = dir_ref.clone();
+            let state = state_ref.clone();
+            let progress = progress.clone();
+            async move {
+                on_progress(format!("Downloading locally: {path}"));
+                log(&server_id, &format!("Downloading {path}")).await?;
+                let destination = safe_relative_join(&dir, &path)?;
+                if let Some(parent) = destination.parent() {
+                    crate::util::io::create_dir_all(parent).await?;
+                }
+                download_with_engine(
+                    &server_id,
+                    &state,
+                    &url,
+                    &destination,
+                    integrity,
+                    ResourceClass::Modpack,
+                    progress.clone(),
+                )
+                .await?;
+                progress.bytes_done.fetch_add(size, Ordering::Relaxed);
+                Ok(())
+            }
+        },
+    )
+    .await
+}
+
+async fn apply_server_overrides(
+    server_id: &str,
+    dir: &Path,
+    archive_path: PathBuf,
+    index: &MrpackIndex,
+    base_folder: &str,
+) -> Result<()> {
+    log(server_id, "Applying modpack overrides").await?;
+    extract_archive_subdir(
+        archive_path.clone(),
+        format!("{base_folder}{OVERRIDES_DIR}/"),
+        dir.to_path_buf(),
+    )
+    .await?;
+    extract_archive_subdir(
+        archive_path.clone(),
+        format!("{base_folder}{SERVER_OVERRIDES_DIR}/"),
+        dir.to_path_buf(),
+    )
+    .await?;
+    extract_archive_subdir(
+        archive_path,
+        format!("{base_folder}server-overrides/"),
+        dir.to_path_buf(),
+    )
+    .await?;
+    remove_client_only_dirs(server_id, dir).await?;
+    if !dir.join("mods").is_dir() {
+        return Ok(());
+    }
+    let state = State::get().await?;
+    let (installable_files, excluded_files): (Vec<_>, Vec<_>) = index
+        .files
+        .iter()
+        .partition(|file| is_server_installable(file));
+    let unavailable_ids =
+        fetch_excluded_mod_ids(server_id, &state, &excluded_files).await?;
+
+    // Build a set of mod IDs that are explicitly marked as server-installable in the modpack index
+    let explicitly_server_installable: HashSet<String> = installable_files
+        .iter()
+        .filter_map(|file| {
+            let path = file.path.replace('\\', "/");
+            if path.starts_with("mods/")
+                && path.to_ascii_lowercase().ends_with(".jar")
+            {
+                Some(path.rsplit('/').next().unwrap_or(&path).to_string())
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    prune_uninstallable_mods(
+        server_id,
+        dir,
+        &unavailable_ids,
+        &explicitly_server_installable,
+    )
+    .await?;
+
+    Ok(())
+}
+
+fn pack_loader_version<'a>(
     index: &'a MrpackIndex,
     game_version: &str,
+    loader: &str,
 ) -> Result<&'a str> {
     if index.dependencies.get("minecraft").map(String::as_str)
         != Some(game_version)
@@ -546,13 +626,13 @@ fn neoforge_pack_version<'a>(
     }
     index
         .dependencies
-        .get("neoforge")
+        .get(loader)
         .map(String::as_str)
         .filter(|version| !version.is_empty())
         .ok_or_else(|| {
-            ErrorKind::InputError(
-                "Modpack does not declare a NeoForge version".to_string(),
-            )
+            ErrorKind::InputError(format!(
+                "Modpack does not declare a {loader} version"
+            ))
             .as_error()
         })
 }
@@ -1012,6 +1092,125 @@ async fn parse_index(
     })
 }
 
+type PackInfo = (String, String, String, Option<String>);
+
+fn pack_info(index: &MrpackIndex) -> Result<PackInfo> {
+    let game = index
+        .dependencies
+        .get("minecraft")
+        .filter(|v| !v.is_empty())
+        .ok_or_else(|| {
+            ErrorKind::InputError("Missing Minecraft version".into()).as_error()
+        })?;
+    let loader = [
+        ("fabric-loader", "fabric"),
+        ("quilt-loader", "quilt"),
+        ("neoforge", "neoforge"),
+        ("forge", "forge"),
+    ]
+    .into_iter()
+    .find_map(|(key, kind)| {
+        index.dependencies.get(key).map(|v| (kind, Some(v.clone())))
+    })
+    .unwrap_or(("vanilla", None));
+    Ok((
+        index.name.clone(),
+        game.clone(),
+        loader.0.to_owned(),
+        loader.1,
+    ))
+}
+
+pub async fn inspect_server_pack(path: &str) -> Result<PackInfo> {
+    let path = Path::new(path);
+    let entry = find_manifest_entry(path).await?;
+    pack_info(&parse_index(path, &entry).await?)
+}
+
+#[derive(Clone)]
+pub(crate) struct PackDownload {
+    pub path: String,
+    pub url: String,
+    pub integrity: Integrity,
+}
+
+fn pack_downloads(
+    index: &MrpackIndex,
+    dir: &Path,
+) -> Result<Vec<PackDownload>> {
+    let mut downloads = Vec::new();
+    for file in index
+        .files
+        .iter()
+        .filter(|file| is_server_installable(file))
+    {
+        let path = file.path.replace('\\', "/");
+        // Overrides have final precedence and travel via SFTP.
+        if matches!(path.as_str(), "eula.txt" | "axolotl-server.json")
+            || safe_relative_join(dir, &path)?.exists()
+        {
+            continue;
+        }
+        let url = file.downloads.first().ok_or_else(|| {
+            ErrorKind::InputError(format!("Missing download URL for {path}"))
+                .as_error()
+        })?;
+        downloads.push(PackDownload {
+            path,
+            url: url.clone(),
+            integrity: file.integrity()?,
+        });
+    }
+    Ok(downloads)
+}
+
+pub(crate) async fn prepare_server_pack(
+    id: &str,
+    dir: &Path,
+    path: &str,
+    game: &str,
+    loader: &str,
+    version: Option<&str>,
+    local_download: bool,
+    on_progress: &(dyn Fn(String) + Sync),
+) -> Result<Vec<PackDownload>> {
+    let archive = PathBuf::from(path);
+    let entry = find_manifest_entry(&archive).await?;
+    let index = parse_index(&archive, &entry).await?;
+    let (_, mc, kind, build) = pack_info(&index)?;
+    if mc != game || kind != loader || build.as_deref() != version {
+        return Err(
+            ErrorKind::InputError("Modpack version changed".into()).as_error()
+        );
+    }
+    validate_index(&index, dir)?;
+    if local_download {
+        for file in index.files.iter().filter(|f| is_server_installable(f)) {
+            if file.downloads.is_empty() {
+                return Err(ErrorKind::InputError(format!(
+                    "Missing download URL for {}",
+                    file.path
+                ))
+                .as_error());
+            }
+        }
+        materialize_pack(
+            id,
+            dir,
+            archive,
+            &index,
+            &base_folder(&entry),
+            on_progress,
+        )
+        .await?;
+        Ok(Vec::new())
+    } else {
+        apply_server_overrides(id, dir, archive, &index, &base_folder(&entry))
+            .await?;
+        pack_downloads(&index, dir)
+    }
+}
+
 async fn log(server_id: &str, line: &str) -> Result<()> {
     emit_server(
         server_id,
@@ -1034,15 +1233,38 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(
-            neoforge_pack_version(&index, "1.21.1").unwrap(),
+            pack_loader_version(&index, "1.21.1", "neoforge").unwrap(),
             "21.1.172"
         );
-        assert!(neoforge_pack_version(&index, "1.20.1").is_err());
+        assert!(pack_loader_version(&index, "1.20.1", "neoforge").is_err());
         let missing: MrpackIndex = serde_json::from_value(serde_json::json!({
             "dependencies": {"minecraft": "1.21.1", "forge": "52.0.1"}
         }))
         .unwrap();
-        assert!(neoforge_pack_version(&missing, "1.21.1").is_err());
+        assert!(pack_loader_version(&missing, "1.21.1", "neoforge").is_err());
+        assert_eq!(
+            pack_loader_version(&missing, "1.21.1", "forge").unwrap(),
+            "52.0.1"
+        );
+    }
+
+    #[test]
+    fn remote_plan_filters_client_files_and_prefers_embedded_overrides() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("config.txt"), b"override").unwrap();
+        let mut client = index_file("mods/client.jar");
+        client["env"] = serde_json::json!({"server":"unsupported"});
+        let index: MrpackIndex = serde_json::from_value(serde_json::json!({
+            "files": [client, index_file("config.txt"), index_file("eula.txt"),
+                      index_file("mods/server.jar"), index_file("shaderpacks/a.zip")]
+        })).unwrap();
+        let downloads = pack_downloads(&index, dir.path()).unwrap();
+        assert_eq!(downloads.len(), 1);
+        assert_eq!(downloads[0].path, "mods/server.jar");
+        assert_eq!(
+            downloads[0].integrity.sha1.as_deref(),
+            Some("0000000000000000000000000000000000000000")
+        );
     }
 
     fn index_file(path: &str) -> serde_json::Value {
@@ -1159,6 +1381,27 @@ mod tests {
             assert!(verify_file(&target, &integrity).await.is_err());
             std::fs::write(&target, contents).unwrap();
         }
+    }
+
+    #[tokio::test]
+    async fn dropped_server_pack_reads_nested_index_and_pinned_loader() {
+        let temp = tempfile::tempdir().unwrap();
+        let archive = temp.path().join("pack.zip");
+        create_jar(
+            &archive,
+            &[(
+                "folder/modrinth.index.json",
+                r#"{"name":"Example","dependencies":{"minecraft":"1.7.10","forge":"10.13.4.1614"}}"#,
+            )],
+        );
+        let (name, game, loader, build) =
+            inspect_server_pack(archive.to_str().unwrap())
+                .await
+                .unwrap();
+        assert_eq!(name, "Example");
+        assert_eq!(game, "1.7.10");
+        assert_eq!(loader, "forge");
+        assert_eq!(build.as_deref(), Some("10.13.4.1614"));
     }
 
     #[test]

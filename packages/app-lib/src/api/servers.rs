@@ -19,7 +19,9 @@ mod ports;
 
 pub use self::console::{ConsoleDelta, get_console_delta};
 pub use self::files::{download_file, read_file, write_file};
-pub use self::forge::{install_forge, install_neoforge};
+pub use self::forge::{
+    install_forge, install_neoforge, resolve_server_installer,
+};
 pub(crate) use self::lifecycle::running_server_ids;
 pub use self::lifecycle::{
     kill, resize_console, send_console_input, shutdown_all, start, stop,
@@ -34,6 +36,9 @@ pub use self::manage::{
 pub use self::manifest::{
     LinkedWorld, ModpackInfo, ServerInfo, ServerManifest,
 };
-pub use self::modpack::install_modpack;
+pub(crate) use self::modpack::{
+    PackDownload, download_pack_files, prepare_server_pack,
+};
+pub use self::modpack::{inspect_server_pack, install_modpack};
 pub use self::ports::{PortProcessInfo, kill_port_process, port_process};
 pub use crate::state::{LogCursor, LogDelta};

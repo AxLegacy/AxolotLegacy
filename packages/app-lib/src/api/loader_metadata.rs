@@ -1425,6 +1425,18 @@ fn scope_manifest(manifest: Manifest, game_version: &str) -> Manifest {
     }
 }
 
+pub(crate) async fn server_maven_versions(
+    base: &str,
+) -> crate::Result<Vec<String>> {
+    let state = State::get().await?;
+    let url = format!("{base}/maven-metadata.xml");
+    Ok(fetch_maven_metadata(&url, &state.api_semaphore)
+        .await?
+        .versioning
+        .versions
+        .values)
+}
+
 async fn fetch_maven_metadata(
     url: &str,
     fetch_semaphore: &FetchSemaphore,
@@ -1488,10 +1500,10 @@ fn fallback_profile_url(
     )
 }
 
-fn neoforge_game_version(version: &str) -> Option<String> {
+pub(crate) fn neoforge_game_version(version: &str) -> Option<String> {
     if let Some(snapshot) = version.strip_prefix("0.") {
         let snapshot = snapshot.rsplit_once('.')?.0;
-        return Some(format!("1.0.{snapshot}"));
+        return Some(snapshot.to_owned());
     }
 
     let components = version.split('.').collect::<Vec<_>>();
@@ -1499,10 +1511,22 @@ fn neoforge_game_version(version: &str) -> Option<String> {
     let minor = components.get(1)?.parse::<u32>().ok()?;
     if major >= 26 {
         let patch = components.get(2)?.parse::<u32>().ok()?;
-        if patch == 0 {
-            Some(format!("{major}.{minor}"))
+        let game = if patch == 0 {
+            format!("{major}.{minor}")
         } else {
-            Some(format!("{major}.{minor}.{patch}"))
+            format!("{major}.{minor}.{patch}")
+        };
+        // NeoForge encodes the Minecraft prerelease after '+' (e.g. +snapshot-6).
+        match version.split_once('+') {
+            Some((_, suffix))
+                if suffix.starts_with("snapshot-")
+                    || suffix.starts_with("pre-")
+                    || suffix.starts_with("rc-") =>
+            {
+                Some(format!("{game}-{suffix}"))
+            }
+            Some(_) => None,
+            None => Some(game),
         }
     } else if minor == 0 {
         Some(format!("1.{major}"))
@@ -2821,7 +2845,7 @@ mod tests {
 
     #[tokio::test]
     async fn neoforge_scoped_requests_skip_the_unrelated_index() {
-        for game_version in ["1.21.1", "26.3", "1.0.25w14craftmine"] {
+        for game_version in ["1.21.1", "26.3", "25w14craftmine"] {
             let (current, legacy) = fetch_neoforge_indexes(
                 Some(game_version),
                 || async { Ok(maven_metadata("21.1.200", &["21.1.200"])) },
@@ -3315,7 +3339,7 @@ mod tests {
         assert_eq!(neoforge_game_version("26.1.2.95"), Some("26.1.2".into()));
         assert_eq!(
             neoforge_game_version("0.25w14craftmine.5-beta"),
-            Some("1.0.25w14craftmine".into())
+            Some("25w14craftmine".into())
         );
     }
 

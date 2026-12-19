@@ -493,6 +493,7 @@ fn valid_privileged_setting(key: &str, value: &str) -> bool {
         }
         "home_layout" => matches!(value, "standard" | "minimal"),
         "download_engine" => matches!(value, "legacy" | "xmcl"),
+        "jdk_download_source" => matches!(value, "official" | "injdk"),
         "minecraft_metadata_source"
         | "minecraft_file_source"
         | "modrinth_source"

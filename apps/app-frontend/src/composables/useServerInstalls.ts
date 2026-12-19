@@ -175,15 +175,11 @@ export async function resumeModpackInstall(
     if (!primaryFile?.url) {
         throw new Error('Modpack has no downloadable file')
     }
-    const jar =
-        server.serverType === 'neoforge'
-            ? null
-            : await resolveServerLauncher(
-                  server.serverType,
-                  server.gameVersion,
-                  server.loaderVersion,
-              )
-    if (!jar && server.serverType !== 'neoforge') {
+    const backendInstaller = server.serverType === 'neoforge' || server.serverType === 'forge'
+    const jar = backendInstaller
+        ? null
+        : await resolveServerLauncher(server.serverType, server.gameVersion, server.loaderVersion)
+    if (!jar && !backendInstaller) {
         throw new Error(
             `No server launcher available for ${server.serverType} on ${server.gameVersion}`,
         )

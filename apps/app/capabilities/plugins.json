@@ -54,6 +54,15 @@
           "url": "https://meta.fabricmc.net/*"
         },
         {
+          "url": "https://maven.fabricmc.net/net/fabricmc/fabric-installer/**"
+        },
+        {
+          "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/**"
+        },
+        {
+          "url": "https://maven.neoforged.net/releases/net/neoforged/forge/**"
+        },
+        {
           "url": "https://files.minecraftforge.net/*"
         },
         {
@@ -175,6 +184,7 @@
     "multiplayer:default",
     "theme-pack:default",
     "servers:default",
+    "vps:default",
     "telemetry:default",
     "planet-minecraft:default"
   ]

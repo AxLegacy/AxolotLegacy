@@ -28,6 +28,7 @@ const settings: AppSettings = {
     forced_max_concurrent_downloads: 72,
     minecraft_metadata_source: 'auto',
     minecraft_file_source: 'auto',
+    jdk_download_source: 'official',
     modrinth_source: 'auto',
     curseforge_source: 'auto',
     bypass_curseforge_download_restrictions: true,

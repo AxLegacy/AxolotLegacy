@@ -77,6 +77,7 @@ import AppTitlebar from '@/components/ui/AppTitlebar.vue'
 import ContentInstallPreviewModal from '@/components/ui/ContentInstallPreviewModal.vue'
 import ErrorModal from '@/components/ui/ErrorModal.vue'
 import AddServerToInstanceModal from '@/components/ui/install_flow/AddServerToInstanceModal.vue'
+import DropModpackTarget from '@/components/ui/install_flow/DropModpackTarget.vue'
 import UnknownPackWarningModal from '@/components/ui/install_flow/UnknownPackWarningModal.vue'
 import MinecraftAuthErrorModal from '@/components/ui/minecraft-auth-error-modal/MinecraftAuthErrorModal.vue'
 import MinecraftCrashModal from '@/components/ui/MinecraftCrashModal.vue'
@@ -253,6 +254,7 @@ const route = useRoute()
 const onSkinsPage = computed(() => route.path === '/skins')
 const onSchematicWorkshopPage = computed(() => route.path === '/lab/schematic-preview')
 const onSettingsPage = computed(() => route.path.startsWith('/settings'))
+const onRemoteMultiplayerPage = computed(() => route.path.startsWith('/multiplayer/remote'))
 const isSchematicFile = (path: string) => /\.(litematic|schematic|schem)$/i.test(path)
 const APP_LEFT_NAV_WIDTH = '4rem'
 
@@ -2373,7 +2375,9 @@ const addServerToInstanceModal = ref()
 const incompatibilityWarningModal = ref()
 
 // ── Drop import system ──────────────────────────────────────────────────
+const dropModpackTarget = ref<InstanceType<typeof DropModpackTarget> | null>(null)
 const dropImport = useDropImport({
+    chooseModpackTarget: (path, name) => dropModpackTarget.value!.choose(path, name),
     notificationManager,
     popupNotificationManager,
     installModpackFromPath,
@@ -2382,6 +2386,7 @@ const dropImport = useDropImport({
     onSkinsPage,
     onSchematicWorkshopPage,
     onSettingsPage,
+    onRemoteMultiplayerPage,
     isSchematicFile,
     trackEvent: trackEvent as (name: string, properties?: Record<string, unknown>) => void,
     router,
@@ -3213,8 +3218,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     v-if="!themeStore.isNavItemHidden('discover')"
                     v-tooltip.right="formatMessage(messages.discoverContent)"
                     :to="discoverContentPath"
-                    :is-primary="() => route.path.startsWith('/browse') && !route.query.i"
-                    :is-subpage="(route) => route.path.startsWith('/project') && !route.query.i"
+                    :is-primary="
+                        () => route.path.startsWith('/browse') && !route.query.i && !route.query.vps
+                    "
+                    :is-subpage="
+                        (route) =>
+                            route.path.startsWith('/project') && !route.query.i && !route.query.vps
+                    "
                 >
                     <DiscoverNavIcon />
                 </NavButton>
@@ -3230,6 +3240,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                     v-tooltip.right="formatMessage(messages.multiplayer)"
                     to="/multiplayer"
                     :is-primary="(r) => r.path.startsWith('/multiplayer')"
+                    :is-subpage="
+                        () =>
+                            (route.path.startsWith('/browse') ||
+                                route.path.startsWith('/project') ||
+                                route.path.startsWith('/resource')) &&
+                            !!route.query.vps
+                    "
                 >
                     <MultiplayerNavIcon />
                 </NavButton>
@@ -3613,7 +3630,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
     <!-- Global drop overlay -->
     <div
-        v-if="isDragging && !onSkinsPage && !onSettingsPage"
+        v-if="isDragging && !onSkinsPage && !onSettingsPage && !onRemoteMultiplayerPage"
         class="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center pointer-events-none"
     >
         <div
@@ -3635,6 +3652,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
             !isDragging &&
             !onSkinsPage &&
             !onSettingsPage &&
+            !onRemoteMultiplayerPage &&
             !batchActive
         "
         class="fixed inset-0 z-[9999] bg-black/20 flex items-center justify-center"
@@ -3648,6 +3666,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
     </div>
 
     <!-- Drop type confirmation modal -->
+    <DropModpackTarget ref="dropModpackTarget" />
     <ConfirmDropTypeModal
         ref="confirmDropModal"
         :key="batchGroupKey"

@@ -22,7 +22,10 @@ export interface BrowseProjectTab {
 export interface BrowseProjectTabOptions {
     modpacks?: boolean
     mods?: boolean
+    resourcepacks?: boolean
     datapacks?: boolean
+    maps?: boolean
+    shaders?: boolean
     servers?: boolean
     favorites?: boolean
     schematics?: boolean
@@ -35,6 +38,8 @@ export interface BrowseProjectTabVisibilityInput {
     } | null
     hasInstanceContext?: boolean
     isServerInstance?: boolean
+    isVpsServer?: boolean
+    vpsServerSupportsMods?: boolean
 }
 
 export function supportsDataPacks(gameVersion: string | undefined): boolean {
@@ -49,7 +54,22 @@ export function getBrowseProjectTabOptions({
     instance,
     hasInstanceContext = false,
     isServerInstance = false,
+    isVpsServer = false,
+    vpsServerSupportsMods = true,
 }: BrowseProjectTabVisibilityInput): BrowseProjectTabOptions {
+    if (isVpsServer) {
+        return {
+            modpacks: false,
+            mods: vpsServerSupportsMods,
+            resourcepacks: false,
+            datapacks: true,
+            maps: true,
+            shaders: false,
+            schematics: false,
+            servers: false,
+            favorites: false,
+        }
+    }
     const hasInstance = !!instance
     return {
         modpacks: !hasInstanceContext,
@@ -76,14 +96,26 @@ export function createBrowseProjectTabs(
             href: `/browse/mod${suffix}`,
             shown: options.mods ?? true,
         },
-        { label: labels.resourcepacks, href: `/browse/resourcepack${suffix}` },
+        {
+            label: labels.resourcepacks,
+            href: `/browse/resourcepack${suffix}`,
+            shown: options.resourcepacks ?? true,
+        },
         {
             label: labels.datapacks,
             href: `/browse/datapack${suffix}`,
             shown: options.datapacks ?? true,
         },
-        { label: labels.maps, href: `/browse/world${suffix}` },
-        { label: labels.shaders, href: `/browse/shader${suffix}` },
+        {
+            label: labels.maps,
+            href: `/browse/world${suffix}`,
+            shown: options.maps ?? true,
+        },
+        {
+            label: labels.shaders,
+            href: `/browse/shader${suffix}`,
+            shown: options.shaders ?? true,
+        },
         {
             label: labels.schematics,
             href: `/browse/schematic${suffix}`,

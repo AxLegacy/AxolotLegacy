@@ -17,6 +17,15 @@ test('keeps the tail of a large short-line history within the line budget', asyn
     assert.equal(state.output.value.at(-1)?.text, 'next')
 })
 
+test('keeps the most recent 600 lines in a VPS console view', async () => {
+    const state = createConsoleState(600)
+    await state.addLegacyLog(Array.from({ length: 600 }, (_, i) => `line-${i}`).join('\n'))
+    await state.addLegacyLog('latest line')
+    assert.equal(state.output.value.length, 600)
+    assert.equal(state.output.value[0].text, 'line-1')
+    assert.equal(state.output.value.at(-1)?.text, 'latest line')
+})
+
 test('preserves inherited error severity when the retained tail starts within a stack trace', async () => {
     for (const separator of ['\n', '\r', '\r\n']) {
         const state = createConsoleState()

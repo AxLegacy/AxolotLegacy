@@ -22,7 +22,9 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             servers_download_file,
             servers_install_forge,
             servers_install_neoforge,
+            servers_resolve_installer,
             servers_install_modpack,
+            servers_inspect_pack,
             servers_start,
             servers_send_console_input,
             servers_resize_console,
@@ -198,6 +200,24 @@ pub async fn servers_install_neoforge(
 
 #[tracing::instrument(skip_all, level = "info")]
 #[tauri::command]
+pub async fn servers_resolve_installer(
+    loader: &str,
+    mc_version: &str,
+    build: &str,
+) -> Result<(String, String)> {
+    Ok(servers::resolve_server_installer(loader, mc_version, build).await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn servers_inspect_pack(
+    path: &str,
+) -> Result<(String, String, String, Option<String>)> {
+    Ok(servers::inspect_server_pack(path).await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn servers_install_modpack(
     server_id: &str,
@@ -210,6 +230,7 @@ pub async fn servers_install_modpack(
     modpack_version_id: Option<String>,
     modpack_title: Option<String>,
     modpack_icon_url: Option<String>,
+    local_path: Option<&str>,
 ) -> Result<()> {
     Ok(servers::install_modpack(
         server_id,
@@ -222,6 +243,7 @@ pub async fn servers_install_modpack(
         modpack_version_id,
         modpack_title,
         modpack_icon_url,
+        local_path,
     )
     .await?)
 }

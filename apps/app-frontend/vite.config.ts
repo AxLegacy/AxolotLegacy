@@ -143,6 +143,7 @@ export default defineConfig(({ command }) => ({
             '@langchain/core/messages',
             '@langchain/core/tools',
             '@langchain/core/utils/function_calling',
+            'qrcode.vue',
             'zod',
         ],
     },

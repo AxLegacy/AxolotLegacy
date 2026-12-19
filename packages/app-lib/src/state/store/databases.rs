@@ -1169,6 +1169,7 @@ async fn create_schema(
         super::sync_documents::install(connection).await?;
         super::configuration::install_decisions(connection).await?;
         super::recovery_documents::install(connection).await?;
+        super::vps::install_schema(connection).await?;
         connection.execute("CREATE TABLE IF NOT EXISTS main.database_imports (source TEXT PRIMARY KEY NOT NULL, completed INTEGER NOT NULL)").await?;
         for table in &baseline().tables {
             if !attached.contains(&table.domain) {

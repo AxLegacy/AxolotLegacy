@@ -129,6 +129,17 @@ impl PendingUpdateFailure {
     }
 }
 
+/// Source policy for downloading standalone JDK packages (such as remote VPS JDK installs).
+#[derive(
+    Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum JdkDownloadSource {
+    #[default]
+    Official,
+    Injdk,
+}
+
 /// Global Theseus settings
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Settings {
@@ -148,6 +159,8 @@ pub struct Settings {
     pub minecraft_metadata_source: DownloadSourceMode,
     #[serde(default)]
     pub minecraft_file_source: DownloadSourceMode,
+    #[serde(default)]
+    pub jdk_download_source: JdkDownloadSource,
     #[serde(default)]
     pub modrinth_source: DownloadSourceMode,
     #[serde(default)]
@@ -386,6 +399,7 @@ impl Default for Settings {
                 FORCED_DOWNLOAD_CONCURRENCY_DEFAULT,
             minecraft_metadata_source: DownloadSourceMode::Auto,
             minecraft_file_source: DownloadSourceMode::Auto,
+            jdk_download_source: JdkDownloadSource::Official,
             modrinth_source: DownloadSourceMode::Auto,
             curseforge_source: DownloadSourceMode::Auto,
             bypass_curseforge_download_restrictions: true,
@@ -636,6 +650,7 @@ impl Settings {
                 record.minecraft_metadata_source,
             ),
             minecraft_file_source: to_source_mode(record.minecraft_file_source),
+            jdk_download_source: JdkDownloadSource::Official,
             modrinth_source: to_source_mode(record.modrinth_source),
             curseforge_source: to_source_mode(record.curseforge_source),
             bypass_curseforge_download_restrictions: record

@@ -37,6 +37,7 @@ pub mod terracotta;
 pub mod theme_pack;
 pub mod third_party_accounts;
 pub mod translation;
+pub mod vps;
 pub mod worlds;
 
 pub mod data {
@@ -96,5 +97,6 @@ pub mod prelude {
             io::{IOError, canonicalize},
             network::{is_network_metered, tcp_listen_any_loopback},
         },
+        vps,
     };
 }

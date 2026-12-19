@@ -86,7 +86,16 @@ export interface PortProcessInfoData {
     name?: string | null
 }
 
+export interface LocalServerPack {
+    path: string
+    name: string
+    gameVersion: string
+    serverType: ServerTypeId
+    loaderVersion?: string
+}
+
 export interface InstallModpackOptions {
+    localPath?: string
     mrpackUrl: string
     mrpackSha1?: string
     jarUrl?: string
@@ -101,6 +110,12 @@ export interface InstallModpackOptions {
 const command = (name: string) => `plugin:servers|${name}`
 
 export const servers = {
+    async inspectPack(path: string): Promise<LocalServerPack> {
+        const [name, gameVersion, serverType, loaderVersion] = await invoke<
+            [string, string, ServerTypeId, string | null]
+        >(command('servers_inspect_pack'), { path })
+        return { path, name, gameVersion, serverType, loaderVersion: loaderVersion ?? undefined }
+    },
     list: () => invoke<ServerInfoData[]>(command('servers_list')),
     get: (serverId: string) => invoke<ServerInfoData>(command('servers_get'), { serverId }),
     create: (options: {
@@ -145,6 +160,12 @@ export const servers = {
         }),
     installModpack: (serverId: string, options: InstallModpackOptions) =>
         invoke<void>(command('servers_install_modpack'), { serverId, ...options }),
+    resolveInstaller: (loader: 'forge' | 'neoforge', mcVersion: string, build: string) =>
+        invoke<[string, string]>(command('servers_resolve_installer'), {
+            loader,
+            mcVersion,
+            build,
+        }),
     installForge: (serverId: string, mcVersion: string, build: string, javaPath?: string) =>
         invoke<void>(command('servers_install_forge'), { serverId, mcVersion, build, javaPath }),
     installNeoForge: (serverId: string, mcVersion: string, build: string, javaPath?: string) =>

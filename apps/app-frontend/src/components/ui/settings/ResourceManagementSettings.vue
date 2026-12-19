@@ -402,6 +402,23 @@ const messages = defineMessages({
         id: 'app.settings.resources.minecraft-file-source-description',
         defaultMessage: 'Game files, assets, libraries, mod loaders, and Java runtimes.',
     },
+    jdkDownloadSource: {
+        id: 'app.settings.resources.jdk-download-source',
+        defaultMessage: 'JDK download source',
+    },
+    jdkDownloadSourceDescription: {
+        id: 'app.settings.resources.jdk-download-source-description',
+        defaultMessage:
+            'Source used when installing isolated JDK distributions (Temurin, Zulu, Dragonwell, Corretto, GraalVM, Semeru). INJDK mirror mode tries domestic mirrors first and falls back to official endpoints automatically.',
+    },
+    jdkSourceOfficial: {
+        id: 'app.settings.resources.jdk-source-official',
+        defaultMessage: 'Official source',
+    },
+    jdkSourceInjdk: {
+        id: 'app.settings.resources.jdk-source-injdk',
+        defaultMessage: 'INJDK aggregator (CN mirrors)',
+    },
     modrinthMirror: {
         id: 'app.settings.resources.modrinth-mirror',
         defaultMessage: 'Modrinth',
@@ -740,6 +757,7 @@ function downloadSourceModel(setting) {
 
 const minecraftMetadataSource = downloadSourceModel('minecraft_metadata_source')
 const minecraftFileSource = downloadSourceModel('minecraft_file_source')
+const jdkDownloadSource = downloadSourceModel('jdk_download_source')
 const modrinthDownloadSource = downloadSourceModel('modrinth_source')
 const curseforgeDownloadSource = downloadSourceModel('curseforge_source')
 const automaticSourceOption = computed(() => ({
@@ -759,6 +777,10 @@ const minecraftSourceOptions = computed(() => [
     officialPreferredSourceOption.value,
     { value: 'mirror_preferred', label: formatMessage(messages.openBmclApiSource) },
     officialOnlySourceOption.value,
+])
+const jdkSourceOptions = computed(() => [
+    { value: 'official', label: formatMessage(messages.jdkSourceOfficial) },
+    { value: 'injdk', label: formatMessage(messages.jdkSourceInjdk) },
 ])
 const minecraftDirectoryModeOptions = computed(() => [
     { value: 'automatic', label: formatMessage(messages.minecraftDirectoryModeAutomatic) },
@@ -1187,6 +1209,20 @@ function validateMinecraftDirectory(_value) {
                 <template #control>
                     <div class="w-full">
                         <Combobox v-model="minecraftFileSource" :options="minecraftSourceOptions" />
+                    </div>
+                </template>
+            </SettingsRow>
+            <SettingsRow>
+                <template #label>{{ formatMessage(messages.jdkDownloadSource) }}</template>
+                <template #description>{{
+                    formatMessage(messages.jdkDownloadSourceDescription)
+                }}</template>
+                <template #copy>
+                    <PinnedOverrideHint key-name="jdk_download_source" @cleared="reloadSettings" />
+                </template>
+                <template #control>
+                    <div class="w-full">
+                        <Combobox v-model="jdkDownloadSource" :options="jdkSourceOptions" />
                     </div>
                 </template>
             </SettingsRow>

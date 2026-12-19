@@ -7,10 +7,8 @@ import {
     FileTextIcon,
     GameIcon,
     GlobeIcon,
+    InfoIcon,
     MapIcon,
-    MoreHorizontalIcon,
-    PackageIcon,
-    SettingsIcon,
 } from '@modrinth/assets'
 import {
     configFieldLabel,
@@ -24,8 +22,10 @@ import {
 } from '@modrinth/server'
 import {
     Accordion,
+    Admonition,
     Button,
     Combobox,
+    type ComboboxOption,
     defineMessages,
     injectNotificationManager,
     type MessageDescriptor,
@@ -40,6 +40,8 @@ import { servers } from '@/helpers/servers'
 
 const props = defineProps<{
     serverId: string
+    loadFile?: () => Promise<string | null>
+    saveFile?: (content: string) => Promise<void>
 }>()
 
 const { formatMessage } = useVIntl()
@@ -333,6 +335,215 @@ const fieldMessages = defineMessages({
     },
 })
 
+const fieldDescriptions = defineMessages({
+    motd: {
+        id: 'app.servers.properties.desc.motd',
+        defaultMessage:
+            'Server description shown in the multiplayer server list. Supports Minecraft formatting codes.',
+    },
+    'online-mode': {
+        id: 'app.servers.properties.desc.online-mode',
+        defaultMessage:
+            'Verifies joining players against Mojang/Microsoft accounts. Disable to allow offline accounts.',
+    },
+    'white-list': {
+        id: 'app.servers.properties.desc.white-list',
+        defaultMessage:
+            'Allows only whitelisted players to join the server. Operators (OPs) are always allowed.',
+    },
+    'enforce-whitelist': {
+        id: 'app.servers.properties.desc.enforce-whitelist',
+        defaultMessage:
+            'Automatically kicks online players who are not on the whitelist whenever the whitelist is reloaded.',
+    },
+    'enforce-secure-profile': {
+        id: 'app.servers.properties.desc.enforce-secure-profile',
+        defaultMessage:
+            'Requires players to have a Mojang-signed chat public key to join. Usually disabled for offline or custom-auth servers.',
+    },
+    'prevent-proxy-connections': {
+        id: 'app.servers.properties.desc.prevent-proxy-connections',
+        defaultMessage:
+            'Kicks players whose connecting ISP/AS differs from Mojang authentication records to block proxies and VPNs.',
+    },
+    'hide-online-players': {
+        id: 'app.servers.properties.desc.hide-online-players',
+        defaultMessage:
+            'Hides the online player list when clients ping the server in the multiplayer menu.',
+    },
+    'enable-status': {
+        id: 'app.servers.properties.desc.enable-status',
+        defaultMessage:
+            'Controls whether the server appears online in the multiplayer list. Players can still connect directly when disabled.',
+    },
+    'enable-query': {
+        id: 'app.servers.properties.desc.enable-query',
+        defaultMessage:
+            'Enables the GameSpy4 protocol so external monitoring tools can query server status and players.',
+    },
+    'query.port': {
+        id: 'app.servers.properties.desc.query.port',
+        defaultMessage: 'UDP port used by the GameSpy4 query protocol (requires Enable query).',
+    },
+    'enable-rcon': {
+        id: 'app.servers.properties.desc.enable-rcon',
+        defaultMessage:
+            'Enables remote console access (RCON) so external tools can run commands with a password.',
+    },
+    'rcon.port': {
+        id: 'app.servers.properties.desc.rcon.port',
+        defaultMessage: 'TCP port for RCON remote console connections (requires Enable RCON).',
+    },
+    'rcon.password': {
+        id: 'app.servers.properties.desc.rcon.password',
+        defaultMessage:
+            'Password required for RCON connections. RCON stays inactive if left blank.',
+    },
+    'enable-lan': {
+        id: 'app.servers.properties.desc.enable-lan',
+        defaultMessage:
+            'Broadcasts the server on the local network so nearby clients can discover it automatically.',
+    },
+    'accepts-transfers': {
+        id: 'app.servers.properties.desc.accepts-transfers',
+        defaultMessage:
+            'Allows accepting players transferred from another server via /transfer or plugins.',
+    },
+    'level-name': {
+        id: 'app.servers.properties.desc.level-name',
+        defaultMessage:
+            'Folder name of the active world save (default: world). Changing to a new name generates a fresh world on next start.',
+    },
+    'level-type': {
+        id: 'app.servers.properties.desc.level-type',
+        defaultMessage:
+            'World generation preset used when creating a new world. Does not alter already generated chunks.',
+    },
+    'generator-settings': {
+        id: 'app.servers.properties.desc.generator-settings',
+        defaultMessage:
+            'JSON configuration used to customize world generators such as Superflat or Single Biome.',
+    },
+    'generate-structures': {
+        id: 'app.servers.properties.desc.generate-structures',
+        defaultMessage:
+            'Controls whether structures such as villages, strongholds, and temples generate in new chunks (dungeons still generate).',
+    },
+    'spawn-protection': {
+        id: 'app.servers.properties.desc.spawn-protection',
+        defaultMessage:
+            'Radius in blocks around world spawn where non-OP players cannot break or place blocks. Set to 0 to disable.',
+    },
+    'allow-flight': {
+        id: 'app.servers.properties.desc.allow-flight',
+        defaultMessage:
+            'Allows players to stay airborne in Survival mode (e.g. modded flight). Prevents kicks for flying.',
+    },
+    'view-distance': {
+        id: 'app.servers.properties.desc.view-distance',
+        defaultMessage:
+            'Chunk radius sent to each player (3–32). Higher values extend visibility but increase RAM and bandwidth usage.',
+    },
+    'simulation-distance': {
+        id: 'app.servers.properties.desc.simulation-distance',
+        defaultMessage:
+            'Chunk radius around players where entities, crops, and redstone actively tick (3–32). Lowering reduces CPU load.',
+    },
+    'entity-broadcast-range-percentage': {
+        id: 'app.servers.properties.desc.entity-broadcast-range-percentage',
+        defaultMessage:
+            'Percentage of default distance at which entities are synced to clients (default: 100). Lowering reduces lag.',
+    },
+    'max-world-size': {
+        id: 'app.servers.properties.desc.max-world-size',
+        defaultMessage: 'Maximum radius of the world border in blocks (up to 29999984).',
+    },
+    'max-chained-neighbor-updates': {
+        id: 'app.servers.properties.desc.max-chained-neighbor-updates',
+        defaultMessage:
+            'Limits consecutive block neighbor updates (default: 1000000) to prevent crashes from massive redstone loops. Negative disables.',
+    },
+    'region-file-compression': {
+        id: 'app.servers.properties.desc.region-file-compression',
+        defaultMessage:
+            'Chunk region (.mca) compression: deflate (default), lz4 (faster CPU, larger files), or none (uncompressed).',
+    },
+    'sync-chunk-writes': {
+        id: 'app.servers.properties.desc.sync-chunk-writes',
+        defaultMessage:
+            'Writes chunk files synchronously to disk to protect against corruption on crashes, at some disk I/O cost.',
+    },
+    'force-gamemode': {
+        id: 'app.servers.properties.desc.force-gamemode',
+        defaultMessage:
+            'Resets players back to the default game mode every time they rejoin the server.',
+    },
+    hardcore: {
+        id: 'app.servers.properties.desc.hardcore',
+        defaultMessage:
+            'Locks difficulty to Hard and switches players to Spectator mode upon death.',
+    },
+    'spawn-npcs': {
+        id: 'app.servers.properties.desc.spawn-npcs',
+        defaultMessage: 'Controls whether villagers and other friendly NPCs can spawn.',
+    },
+    'player-idle-timeout': {
+        id: 'app.servers.properties.desc.player-idle-timeout',
+        defaultMessage:
+            'Automatically kicks players after being idle for this many minutes. Set to 0 to disable.',
+    },
+    'pause-when-empty-seconds': {
+        id: 'app.servers.properties.desc.pause-when-empty-seconds',
+        defaultMessage:
+            'Pauses server ticking after being empty for this many seconds to save CPU. Set to 0 or negative to disable.',
+    },
+    'max-tick-time': {
+        id: 'app.servers.properties.desc.max-tick-time',
+        defaultMessage:
+            'Milliseconds a single tick may take before the watchdog stops the server (default: 60000). Set to -1 to disable for heavy modpacks.',
+    },
+    'op-permission-level': {
+        id: 'app.servers.properties.desc.op-permission-level',
+        defaultMessage:
+            'Default permission level granted by /op: 1 bypass spawn protection, 2 basic commands, 3 kick/ban, 4 all server commands.',
+    },
+    'function-permission-level': {
+        id: 'app.servers.properties.desc.function-permission-level',
+        defaultMessage:
+            'Default permission level used when executing data pack functions (1–4, default: 2).',
+    },
+    'network-compression-threshold': {
+        id: 'app.servers.properties.desc.network-compression-threshold',
+        defaultMessage:
+            'Minimum packet size in bytes before compression (default: 256). Set 0 to compress all or -1 to disable.',
+    },
+    'rate-limit': {
+        id: 'app.servers.properties.desc.rate-limit',
+        defaultMessage:
+            'Maximum packets a player can send before being kicked. Set to 0 to disable rate limiting.',
+    },
+    'chat-spam-threshold-seconds': {
+        id: 'app.servers.properties.desc.chat-spam-threshold-seconds',
+        defaultMessage:
+            'Time threshold in seconds used by anti-spam checks to throttle rapid chat messages.',
+    },
+    'command-spam-threshold-seconds': {
+        id: 'app.servers.properties.desc.command-spam-threshold-seconds',
+        defaultMessage:
+            'Time threshold in seconds used by anti-spam checks to throttle rapid command execution.',
+    },
+    'bug-report-link': {
+        id: 'app.servers.properties.desc.bug-report-link',
+        defaultMessage:
+            'Custom bug report URL shown in the client pause menu under Server Links. Leave blank to hide.',
+    },
+    'use-native-transport': {
+        id: 'app.servers.properties.desc.use-native-transport',
+        defaultMessage:
+            'Uses Linux native epoll packet handling to improve network performance and reduce CPU usage. Recommended on Linux.',
+    },
+})
+
 const sectionMessages = defineMessages({
     network: {
         id: 'app.servers.properties.section.network',
@@ -340,18 +551,75 @@ const sectionMessages = defineMessages({
     },
     world: { id: 'app.servers.properties.section.world', defaultMessage: 'World' },
     gameplay: { id: 'app.servers.properties.section.gameplay', defaultMessage: 'Gameplay' },
-    content: { id: 'app.servers.properties.section.content', defaultMessage: 'Content' },
-    advanced: { id: 'app.servers.properties.section.advanced', defaultMessage: 'Advanced' },
-    others: { id: 'app.servers.properties.section.others', defaultMessage: 'Other' },
 })
+
+const levelTypeMessages = defineMessages({
+    normal: { id: 'app.servers.properties.level-type.normal', defaultMessage: 'Default' },
+    flat: { id: 'app.servers.properties.level-type.flat', defaultMessage: 'Superflat' },
+    largeBiomes: {
+        id: 'app.servers.properties.level-type.large-biomes',
+        defaultMessage: 'Large Biomes',
+    },
+    amplified: {
+        id: 'app.servers.properties.level-type.amplified',
+        defaultMessage: 'Amplified',
+    },
+    singleBiome: {
+        id: 'app.servers.properties.level-type.single-biome',
+        defaultMessage: 'Single Biome',
+    },
+    debug: { id: 'app.servers.properties.level-type.debug', defaultMessage: 'Debug Mode' },
+    legacyDefault: {
+        id: 'app.servers.properties.level-type.legacy-default',
+        defaultMessage: 'Default (Legacy)',
+    },
+    legacyFlat: {
+        id: 'app.servers.properties.level-type.legacy-flat',
+        defaultMessage: 'Superflat (Legacy)',
+    },
+    legacyLargeBiomes: {
+        id: 'app.servers.properties.level-type.legacy-large-biomes',
+        defaultMessage: 'Large Biomes (Legacy)',
+    },
+    legacyAmplified: {
+        id: 'app.servers.properties.level-type.legacy-amplified',
+        defaultMessage: 'Amplified (Legacy)',
+    },
+    legacyBuffet: {
+        id: 'app.servers.properties.level-type.legacy-buffet',
+        defaultMessage: 'Buffet (Legacy)',
+    },
+    legacyCustomized: {
+        id: 'app.servers.properties.level-type.legacy-customized',
+        defaultMessage: 'Customized (Legacy)',
+    },
+})
+
+const LEVEL_TYPE_MESSAGE_BY_VALUE: Record<string, MessageDescriptor> = {
+    'minecraft:normal': levelTypeMessages.normal,
+    normal: levelTypeMessages.normal,
+    'minecraft:flat': levelTypeMessages.flat,
+    'minecraft:large_biomes': levelTypeMessages.largeBiomes,
+    large_biomes: levelTypeMessages.largeBiomes,
+    'minecraft:amplified': levelTypeMessages.amplified,
+    'minecraft:single_biome_surface': levelTypeMessages.singleBiome,
+    'minecraft:single_biome': levelTypeMessages.singleBiome,
+    single_biome_surface: levelTypeMessages.singleBiome,
+    'minecraft:debug_all_block_states': levelTypeMessages.debug,
+    'minecraft:debug': levelTypeMessages.debug,
+    debug_all_block_states: levelTypeMessages.debug,
+    default: levelTypeMessages.legacyDefault,
+    flat: levelTypeMessages.legacyFlat,
+    largebiomes: levelTypeMessages.legacyLargeBiomes,
+    amplified: levelTypeMessages.legacyAmplified,
+    buffet: levelTypeMessages.legacyBuffet,
+    customized: levelTypeMessages.legacyCustomized,
+}
 
 const SECTION_ICONS = {
     network: GlobeIcon,
     world: MapIcon,
     gameplay: GameIcon,
-    content: PackageIcon,
-    advanced: SettingsIcon,
-    others: MoreHorizontalIcon,
 } as const
 
 const FIELD_SECTIONS = [
@@ -361,7 +629,6 @@ const FIELD_SECTIONS = [
         openByDefault: true,
         fields: [
             'server-port',
-            'server-ip',
             'motd',
             'max-players',
             'online-mode',
@@ -431,49 +698,13 @@ const FIELD_SECTIONS = [
             'use-native-transport',
         ],
     },
-    {
-        title: sectionMessages.content,
-        icon: SECTION_ICONS.content,
-        openByDefault: false,
-        fields: [
-            'resource-pack',
-            'resource-pack-id',
-            'resource-pack-sha1',
-            'resource-pack-prompt',
-            'require-resource-pack',
-            'initial-enabled-packs',
-            'initial-disabled-packs',
-            'enable-code-of-conduct',
-            'text-filtering-config',
-            'text-filtering-version',
-            'log-ips',
-            'broadcast-console-to-ops',
-            'broadcast-rcon-to-ops',
-        ],
-    },
-    {
-        title: sectionMessages.advanced,
-        icon: SECTION_ICONS.advanced,
-        openByDefault: false,
-        fields: [
-            'management-server-enabled',
-            'management-server-host',
-            'management-server-port',
-            'management-server-secret',
-            'management-server-allowed-origins',
-            'management-server-tls-enabled',
-            'management-server-tls-keystore',
-            'management-server-tls-keystore-password',
-            'status-heartbeat-interval',
-            'enable-jmx-monitoring',
-        ],
-    },
 ]
 
 const FILE_NAME = 'server.properties'
 
 const isLoading = ref(true)
 const isMissing = ref(false)
+const loadError = ref<string | null>(null)
 const isSaving = ref(false)
 const mode = ref<'form' | 'text'>('form')
 const entries = ref<PropertiesEntry[]>([])
@@ -481,20 +712,33 @@ const rawText = ref('')
 const baselineText = ref('')
 const normalizedBaseline = ref('')
 const { handleError } = injectNotificationManager()
+let loadSeq = 0
 
 async function load() {
+    const seq = ++loadSeq
     isLoading.value = true
     isMissing.value = false
+    loadError.value = null
     try {
-        const text = await servers.readFile(props.serverId, FILE_NAME)
+        const text = props.loadFile
+            ? await props.loadFile()
+            : await servers.readFile(props.serverId, FILE_NAME)
+        if (seq !== loadSeq) return
+        if (text === null) {
+            isMissing.value = true
+            return
+        }
         entries.value = parseProperties(text)
         rawText.value = text
         baselineText.value = text
         normalizedBaseline.value = serializeProperties(entries.value)
-    } catch {
-        isMissing.value = true
+    } catch (error) {
+        if (seq !== loadSeq) return
+        loadError.value = error instanceof Error ? error.message : String(error)
     } finally {
-        isLoading.value = false
+        if (seq === loadSeq) {
+            isLoading.value = false
+        }
     }
 }
 
@@ -502,15 +746,52 @@ onMounted(load)
 
 const definition = computed(() => getConfigFile(FILE_NAME))
 
-const isDirty = computed(() =>
-    mode.value === 'text'
+const isDirty = computed(() => {
+    if (isMissing.value || loadError.value !== null) return false
+    return mode.value === 'text'
         ? rawText.value !== baselineText.value
-        : serializeProperties(entries.value) !== normalizedBaseline.value,
-)
+        : serializeProperties(entries.value) !== normalizedBaseline.value
+})
 
 function fieldLabel(key: string): string {
     const descriptor = fieldMessages[key as keyof typeof fieldMessages]
     return descriptor ? formatMessage(descriptor) : configFieldLabel(key)
+}
+
+function fieldDescription(key: string): string | null {
+    const descriptor = fieldDescriptions[key as keyof typeof fieldDescriptions]
+    return descriptor ? formatMessage(descriptor) : null
+}
+
+function fieldTooltip(key: string): string {
+    const desc = fieldDescription(key)
+    return desc ? `${desc}\n(${key})` : key
+}
+
+function levelTypeLabel(value: string): string {
+    const descriptor = LEVEL_TYPE_MESSAGE_BY_VALUE[value.trim().toLowerCase()]
+    return descriptor ? formatMessage(descriptor) : value
+}
+
+function enumOptions(item: FormField): ComboboxOption<string>[] {
+    const baseOptions = item.field.options ?? []
+    const values =
+        item.value && !baseOptions.includes(item.value) ? [item.value, ...baseOptions] : baseOptions
+
+    return values.map((value) => {
+        if (item.key === 'level-type') {
+            const label = levelTypeLabel(value)
+            return {
+                value,
+                label,
+                subLabel: label !== value ? value : undefined,
+            }
+        }
+        return {
+            value,
+            label: value,
+        }
+    })
 }
 
 interface FormField {
@@ -533,7 +814,6 @@ const allFormFields = computed<FormField[]>(() =>
 )
 
 const formSections = computed(() => {
-    const knownKeys = new Set(FIELD_SECTIONS.flatMap((section) => section.fields))
     const byKey = new Map(allFormFields.value.map((field) => [field.key, field]))
     const sections: {
         title: MessageDescriptor
@@ -555,23 +835,21 @@ const formSections = computed(() => {
                   },
               ]
     })
-    const others = allFormFields.value.filter((field) => !knownKeys.has(field.key))
-    if (others.length > 0) {
-        sections.push({
-            title: sectionMessages.others,
-            icon: SECTION_ICONS.others,
-            openByDefault: false,
-            fields: others,
-        })
-    }
     return sections
 })
 
 function setFieldValue(key: string, value: string | number | undefined) {
+    if (isSaving.value) return
     entries.value = setProperty(entries.value, key, value?.toString() ?? '')
 }
 
+function handleRawTextUpdate(next: string) {
+    if (isSaving.value) return
+    rawText.value = next
+}
+
 function switchMode(next: 'form' | 'text') {
+    if (isSaving.value) return
     if (next === 'text' && mode.value === 'form') {
         rawText.value = serializeProperties(entries.value)
     } else if (next === 'form' && mode.value === 'text') {
@@ -581,15 +859,27 @@ function switchMode(next: 'form' | 'text') {
 }
 
 async function save(): Promise<boolean> {
-    if (isMissing.value) return true
+    if (isMissing.value || loadError.value !== null || isSaving.value) return false
     isSaving.value = true
     try {
-        const text = mode.value === 'text' ? rawText.value : serializeProperties(entries.value)
-        await servers.writeFile(props.serverId, FILE_NAME, text)
-        entries.value = parseProperties(text)
-        rawText.value = text
+        const snapshotMode = mode.value
+        const text = snapshotMode === 'text' ? rawText.value : serializeProperties(entries.value)
+        if (props.saveFile) {
+            await props.saveFile(text)
+        } else {
+            await servers.writeFile(props.serverId, FILE_NAME, text)
+        }
+        const parsedSaved = parseProperties(text)
+        const normalizedSaved = serializeProperties(parsedSaved)
         baselineText.value = text
-        normalizedBaseline.value = serializeProperties(entries.value)
+        normalizedBaseline.value = normalizedSaved
+        // Only sync editor buffers if nothing diverged during the async write
+        const currentText =
+            mode.value === 'text' ? rawText.value : serializeProperties(entries.value)
+        if (currentText === text) {
+            entries.value = parsedSaved
+            rawText.value = text
+        }
         return true
     } catch (error) {
         handleError?.(error)
@@ -600,11 +890,12 @@ async function save(): Promise<boolean> {
 }
 
 function cancel() {
+    if (isSaving.value) return
     entries.value = parseProperties(baselineText.value)
     rawText.value = baselineText.value
 }
 
-defineExpose({ save, cancel, isDirty })
+defineExpose({ save, cancel, reload: load, isDirty, isSaving, isMissing, loadError })
 </script>
 
 <template>
@@ -629,6 +920,7 @@ defineExpose({ save, cancel, isDirty })
                     :type="mode === 'form' ? 'highlight' : 'quiet'"
                     size="2xs"
                     native-type="button"
+                    :disabled="isSaving || loadError !== null || isMissing"
                     @click="switchMode('form')"
                 >
                     {{ formatMessage(messages.formMode) }}
@@ -637,6 +929,7 @@ defineExpose({ save, cancel, isDirty })
                     :type="mode === 'text' ? 'highlight' : 'quiet'"
                     size="2xs"
                     native-type="button"
+                    :disabled="isSaving || loadError !== null || isMissing"
                     @click="switchMode('text')"
                 >
                     {{ formatMessage(messages.textMode) }}
@@ -644,7 +937,11 @@ defineExpose({ save, cancel, isDirty })
             </div>
         </div>
 
-        <p v-if="isMissing" class="m-0 text-[var(--color-text-tertiary)]">
+        <Admonition v-if="loadError" type="critical" :header="formatMessage(messages.loadFailed)">
+            {{ loadError }}
+        </Admonition>
+
+        <p v-else-if="isMissing" class="m-0 text-[var(--color-text-tertiary)]">
             {{ formatMessage(messages.missing) }}
         </p>
 
@@ -685,14 +982,26 @@ defineExpose({ save, cancel, isDirty })
                                 class="flex min-h-9 min-w-0 items-center justify-between gap-3"
                             >
                                 <label
-                                    class="truncate text-sm font-medium text-[var(--color-text-default)]"
+                                    class="flex min-w-0 items-center gap-1.5 text-sm font-medium text-[var(--color-text-default)]"
                                     :for="`server-prop-${item.key}`"
                                 >
-                                    <span v-tooltip="item.key">{{ fieldLabel(item.key) }}</span>
+                                    <span
+                                        v-tooltip="fieldTooltip(item.key)"
+                                        class="inline-flex min-w-0 items-center gap-1"
+                                        :class="fieldDescription(item.key) && 'cursor-help'"
+                                    >
+                                        <span class="truncate">{{ fieldLabel(item.key) }}</span>
+                                        <InfoIcon
+                                            v-if="fieldDescription(item.key)"
+                                            class="size-3.5 shrink-0 text-[var(--color-text-tertiary)]"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
                                 </label>
                                 <Toggle
                                     :id="`server-prop-${item.key}`"
                                     :model-value="item.value === 'true'"
+                                    :disabled="isSaving"
                                     small
                                     @update:model-value="
                                         setFieldValue(item.key, $event ? 'true' : 'false')
@@ -702,10 +1011,21 @@ defineExpose({ save, cancel, isDirty })
 
                             <div v-else class="flex min-w-0 flex-col gap-1.5">
                                 <label
-                                    class="truncate text-sm font-medium text-[var(--color-text-default)]"
+                                    class="flex min-w-0 items-center gap-1.5 text-sm font-medium text-[var(--color-text-default)]"
                                     :for="`server-prop-${item.key}`"
                                 >
-                                    <span v-tooltip="item.key">{{ fieldLabel(item.key) }}</span>
+                                    <span
+                                        v-tooltip="fieldTooltip(item.key)"
+                                        class="inline-flex min-w-0 items-center gap-1"
+                                        :class="fieldDescription(item.key) && 'cursor-help'"
+                                    >
+                                        <span class="truncate">{{ fieldLabel(item.key) }}</span>
+                                        <InfoIcon
+                                            v-if="fieldDescription(item.key)"
+                                            class="size-3.5 shrink-0 text-[var(--color-text-tertiary)]"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
                                 </label>
                                 <StyledInput
                                     v-if="
@@ -714,6 +1034,7 @@ defineExpose({ save, cancel, isDirty })
                                     "
                                     :id="`server-prop-${item.key}`"
                                     :model-value="item.value"
+                                    :disabled="isSaving"
                                     inputmode="numeric"
                                     size="small"
                                     wrapper-class="w-full"
@@ -723,12 +1044,8 @@ defineExpose({ save, cancel, isDirty })
                                 <Combobox
                                     v-else-if="item.field.kind === 'enum'"
                                     :model-value="item.value"
-                                    :options="
-                                        (item.field.options ?? []).map((value) => ({
-                                            value,
-                                            label: value,
-                                        }))
-                                    "
+                                    :options="enumOptions(item)"
+                                    :disabled="isSaving"
                                     width="full"
                                     @update:model-value="setFieldValue(item.key, $event)"
                                 />
@@ -737,6 +1054,7 @@ defineExpose({ save, cancel, isDirty })
                                     v-else
                                     :id="`server-prop-${item.key}`"
                                     :model-value="item.value"
+                                    :disabled="isSaving"
                                     size="small"
                                     wrapper-class="w-full"
                                     @update:model-value="setFieldValue(item.key, $event)"
@@ -757,7 +1075,7 @@ defineExpose({ save, cancel, isDirty })
                 language="properties"
                 :content="rawText"
                 :read-only="isSaving"
-                @update:content="rawText = $event"
+                @update:content="handleRawTextUpdate"
             />
         </div>
     </section>

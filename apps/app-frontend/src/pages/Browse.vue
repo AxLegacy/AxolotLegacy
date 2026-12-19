@@ -49,6 +49,7 @@ import {
     usesTargetGameVersion,
     useVIntl,
 } from '@modrinth/ui'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import type { Ref } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { LocationQuery } from 'vue-router'
@@ -61,6 +62,7 @@ import { useAppServerBrowse } from '@/composables/browse/use-app-server-browse'
 import { useSearchResultTranslation } from '@/composables/browse/use-search-result-translation'
 import { useContentFavorites } from '@/composables/useContentFavorites'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
+import { installCommunityContentToVps } from '@/composables/vps/use-vps-content-install'
 import {
     type BrowseFilterMemory,
     getBrowseFilterMemory,
@@ -135,10 +137,12 @@ import {
 import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import { autoTranslateHintMessages, noteManualTranslateClick } from '@/helpers/translation'
 import type { GameInstance } from '@/helpers/types'
+import { vpsApi, type VpsContentKind, type VpsInstanceData } from '@/helpers/vps'
 import { get_instance_worlds } from '@/helpers/worlds'
 import i18n from '@/i18n.config'
 import { injectContentInstall } from '@/providers/content-install'
 import { injectContentSelection, makeContentSelectionKey } from '@/providers/content-selection'
+import { injectDownloadManager } from '@/providers/download-manager'
 import { injectServerInstall } from '@/providers/server-install'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { isBrowseReturnSourcePath, useNavigationReturnStore } from '@/store/navigation-return'
@@ -150,6 +154,7 @@ const { installingServerProjects, playServerProject, showAddServerToInstanceModa
     injectServerInstall()
 const { install: installVersion, installCurseForge } = injectContentInstall()
 const contentSelection = injectContentSelection()
+const downloadManager = injectDownloadManager(null)
 const contentFavorites = useContentFavorites()
 const debugLog = useDebugLogger('Browse')
 const router = useRouter()
@@ -158,11 +163,21 @@ const route = useRoute()
 void contentFavorites.load().catch(handleError)
 const projectType = ref<ProjectType>(route.params.projectType as ProjectType)
 const WORLD_BROWSE_PROJECT_TYPE = 'world' as ProjectType
+const VPS_ALLOWED_PROJECT_TYPES = new Set<string>(['mod', 'datapack', WORLD_BROWSE_PROJECT_TYPE])
+const vpsInstanceId = computed(() =>
+    typeof route.query.vps === 'string' && route.query.vps ? route.query.vps : null,
+)
+const isVpsBrowse = computed(() => !!vpsInstanceId.value)
 const isWorldMapBrowse = computed(() => projectType.value === WORLD_BROWSE_PROJECT_TYPE)
 const isWorldMapContext = computed(() => route.query.from === 'world-maps')
 
 function rememberBrowseContentProjectType(type: ProjectType) {
-    if (!route.query.i && !route.query.from && isBrowseContentProjectType(type)) {
+    if (
+        !route.query.i &&
+        !route.query.vps &&
+        !route.query.from &&
+        isBrowseContentProjectType(type)
+    ) {
         setLastBrowseContentProjectType(type)
     }
 }
@@ -199,10 +214,15 @@ function resolveInitialContentSource(): BrowseContentSource {
     if (route.params.projectType === WORLD_BROWSE_PROJECT_TYPE) {
         return curseForgeCapability.value.configured ? 'curseforge' : 'modrinth'
     }
-    if (route.params.projectType === 'mod' && route.query.source === 'mcarchive') {
+    if (
+        !isVpsBrowse.value &&
+        route.params.projectType === 'mod' &&
+        route.query.source === 'mcarchive'
+    ) {
         return 'mcarchive'
     }
     if (
+        !isVpsBrowse.value &&
         route.params.projectType === 'mod' &&
         route.query.source === 'planet_minecraft' &&
         planetMinecraftAvailable.value
@@ -221,10 +241,15 @@ function resolveInitialContentSource(): BrowseContentSource {
     if (rememberedContentSource === 'modrinth') {
         return 'modrinth'
     }
-    if (rememberedContentSource === 'mcarchive' && route.params.projectType === 'mod') {
+    if (
+        !isVpsBrowse.value &&
+        rememberedContentSource === 'mcarchive' &&
+        route.params.projectType === 'mod'
+    ) {
         return 'mcarchive'
     }
     if (
+        !isVpsBrowse.value &&
         rememberedContentSource === 'planet_minecraft' &&
         route.params.projectType === 'mod' &&
         planetMinecraftAvailable.value
@@ -411,9 +436,26 @@ const tags: Ref<Tags> = computed(() => ({
 }))
 
 const instance = ref<GameInstance | null>(null)
+const vpsInstance = ref<VpsInstanceData | null>(null)
+const vpsContextLoading = ref(false)
+const vpsInstalledIds = ref<Set<string>>(new Set())
+const vpsSupportsMods = computed(
+    () =>
+        !vpsInstance.value ||
+        ['fabric', 'forge', 'neoforge', 'quilt'].includes(
+            vpsInstance.value.serverType.toLowerCase(),
+        ),
+)
+const vpsAllowedProjectTypes = computed(() =>
+    vpsSupportsMods.value
+        ? VPS_ALLOWED_PROJECT_TYPES
+        : new Set<string>(['datapack', WORLD_BROWSE_PROJECT_TYPE]),
+)
 const instanceSelector = ref()
 const pendingRouteInstanceSwitch = ref<GameInstance | null>(null)
-const activeInstance = computed(() => contentSelection.targetInstance.value ?? instance.value)
+const activeInstance = computed(() =>
+    isVpsBrowse.value ? null : (contentSelection.targetInstance.value ?? instance.value),
+)
 const mcArchiveAvailable = computed(() => {
     const gameVersion = activeInstance.value?.game_version
     if (!gameVersion) return false
@@ -432,6 +474,11 @@ const isServerInstance = ref(false)
 if (isFromWorlds.value && route.params.projectType !== 'server') {
     router.replace({
         path: '/browse/server',
+        query: route.query,
+    })
+} else if (isVpsBrowse.value && !VPS_ALLOWED_PROJECT_TYPES.has(String(route.params.projectType))) {
+    router.replace({
+        path: '/browse/mod',
         query: route.query,
     })
 }
@@ -559,15 +606,58 @@ async function initInstanceContext() {
     initialInstanceFilterPromise = Promise.resolve()
     initialInstalledProjectsPromise = Promise.resolve(false)
     const requestedInstanceId = route.query.i
+    const requestedVpsId = vpsInstanceId.value
     const isCurrent = () =>
-        !isUnmounted && version === instanceContextVersion && route.query.i === requestedInstanceId
+        !isUnmounted &&
+        version === instanceContextVersion &&
+        route.query.i === requestedInstanceId &&
+        vpsInstanceId.value === requestedVpsId
 
     debugLog('initInstanceContext', {
         queryI: route.query.i,
+        queryVps: requestedVpsId,
         queryAi: route.query.ai,
         queryFrom: route.query.from,
     })
     if (!isCurrent()) return
+
+    if (requestedVpsId) {
+        instance.value = null
+        isServerInstance.value = false
+        if (vpsInstance.value?.id !== requestedVpsId) {
+            vpsInstance.value = null
+            vpsInstalledIds.value = new Set()
+        }
+        vpsContextLoading.value = true
+        try {
+            const fetched = await vpsApi.getInstance(requestedVpsId)
+            if (!isCurrent()) return
+            if (vpsInstance.value?.id !== fetched.id) {
+                vpsInstalledIds.value = new Set()
+            }
+            vpsInstance.value = fetched
+            if (!vpsAllowedProjectTypes.value.has(String(route.params.projectType))) {
+                void router.replace({
+                    path: vpsSupportsMods.value ? '/browse/mod' : '/browse/datapack',
+                    query: route.query,
+                })
+            }
+        } catch (error) {
+            if (!isCurrent()) return
+            vpsInstance.value = null
+            vpsInstalledIds.value = new Set()
+            handleError(error)
+        } finally {
+            if (isCurrent()) {
+                vpsContextLoading.value = false
+            }
+        }
+        return
+    }
+
+    vpsInstance.value = null
+    vpsInstalledIds.value = new Set()
+    vpsContextLoading.value = false
     await contentSelection.refreshInstances(
         (requestedInstanceId as string | undefined) ?? undefined,
         isCurrent,
@@ -644,6 +734,19 @@ async function initInstanceContext() {
 
 const instanceFilters = computed(() => {
     const filters = []
+    const supportedModLoaders = ['fabric', 'forge', 'quilt', 'neoforge']
+
+    if (vpsInstance.value) {
+        const gameVersion = vpsInstance.value.gameVersion
+        if (gameVersion && usesTargetGameVersion(projectType.value)) {
+            filters.push({ type: 'game_version', option: gameVersion })
+        }
+        const platform = vpsInstance.value.serverType
+        if (platform && projectType.value === 'mod' && supportedModLoaders.includes(platform)) {
+            filters.push({ type: 'mod_loader', option: platform })
+        }
+        return filters
+    }
 
     if (activeInstance.value) {
         const gameVersion = activeInstance.value.game_version
@@ -652,7 +755,6 @@ const instanceFilters = computed(() => {
         }
 
         const platform = activeInstance.value.loader
-        const supportedModLoaders = ['fabric', 'forge', 'quilt', 'neoforge']
 
         if (platform && projectType.value === 'mod' && supportedModLoaders.includes(platform)) {
             filters.push({ type: 'mod_loader', option: platform })
@@ -678,6 +780,9 @@ function isProjectInstalled(project: {
     provider_project_id?: string
     slug?: string | null
 }): boolean {
+    if (vpsInstance.value) {
+        return vpsInstalledIds.value.has(project.project_id)
+    }
     const provider = project.provider
     return (
         !!activeInstance.value &&
@@ -824,6 +929,10 @@ const messages = defineMessages({
         id: 'app.browse.maps-unavailable-description',
         defaultMessage: 'Configure a CurseForge API key to browse and install maps.',
     },
+    mapsUnavailableSettings: {
+        id: 'app.browse.maps-unavailable-settings',
+        defaultMessage: 'Open settings',
+    },
 
     fuzzySearchPrefix: {
         id: 'app.browse.fuzzy-search.prefix',
@@ -852,6 +961,53 @@ const messages = defineMessages({
     backToInstance: {
         id: 'app.browse.back-to-instance',
         defaultMessage: 'Back to instance',
+    },
+    backToServer: {
+        id: 'app.vps.browse.back-to-server',
+        defaultMessage: 'Back to remote server',
+    },
+    installingToRemoteServer: {
+        id: 'app.vps.browse.installing-heading',
+        defaultMessage: 'Installing content to remote server',
+    },
+    vpsModInstalledTitle: {
+        id: 'app.vps.browse.installed-mod',
+        defaultMessage: 'Installed mod "{title}" to remote server',
+    },
+    vpsDatapackInstalledTitle: {
+        id: 'app.vps.browse.installed-datapack',
+        defaultMessage: 'Installed data pack "{title}" to world "{world}"',
+    },
+    vpsWorldInstalledTitle: {
+        id: 'app.vps.browse.installed-world',
+        defaultMessage: 'Installed world "{title}" as "{world}"',
+    },
+    vpsRestartHint: {
+        id: 'app.vps.browse.restart-hint',
+        defaultMessage: 'Restart the remote server for the new content to take effect.',
+    },
+    vpsDatapackReloadHint: {
+        id: 'app.vps.browse.datapack-reload-hint',
+        defaultMessage: 'Run /reload in the console or restart the server to load the data pack.',
+    },
+    vpsWorldActivatedHint: {
+        id: 'app.vps.browse.world-activated-hint',
+        defaultMessage:
+            'Updated level-name in server.properties (existing saves were preserved). Restart the server to load the new world.',
+    },
+    vpsWorldActivationFailedHint: {
+        id: 'app.vps.browse.world-activation-failed-hint',
+        defaultMessage:
+            'The world was saved, but automatic activation failed. Select it in Worlds before restarting the server.',
+    },
+    vpsManualDownloadTitle: {
+        id: 'app.vps.browse.manual-download-title',
+        defaultMessage: 'Manual download required',
+    },
+    vpsManualDownloadBody: {
+        id: 'app.vps.browse.manual-download-body',
+        defaultMessage:
+            'The author disabled third-party downloads for "{title}". Opened the download page in your browser.',
     },
     serverInstanceContentWarning: {
         id: 'app.browse.server-instance-content-warning',
@@ -989,7 +1145,7 @@ const sourceOptions = computed(() =>
                         },
                     ]
                   : []),
-              ...(projectType.value === 'mod' && mcArchiveAvailable.value
+              ...(!isVpsBrowse.value && projectType.value === 'mod' && mcArchiveAvailable.value
                   ? [
                         {
                             id: 'mcarchive' as const,
@@ -998,7 +1154,9 @@ const sourceOptions = computed(() =>
                         },
                     ]
                   : []),
-              ...(projectType.value === 'mod' && planetMinecraftAvailable.value
+              ...(!isVpsBrowse.value &&
+              projectType.value === 'mod' &&
+              planetMinecraftAvailable.value
                   ? [
                         {
                             id: 'planet_minecraft' as const,
@@ -1033,9 +1191,17 @@ watch(
     { immediate: true },
 )
 watch(
-    instance,
+    [instance, vpsInstance],
     () => {
-        if (instance.value) {
+        if (vpsInstance.value) {
+            const vpsLink = `/multiplayer/remote/nodes/${encodeURIComponent(vpsInstance.value.nodeId)}/instances/${encodeURIComponent(vpsInstance.value.id)}`
+            const vpsIcon = getDisplayInstanceIcon(null, vpsInstance.value.serverType).url
+            breadcrumbs.setContext({
+                name: vpsInstance.value.name,
+                link: vpsLink,
+                iconUrl: vpsIcon,
+            })
+        } else if (instance.value) {
             const instanceLink = `/instance/${encodeURIComponent(instance.value.id)}`
             const instanceIcon = getDisplayInstanceIcon(
                 instance.value.icon_path,
@@ -1100,11 +1266,39 @@ watch(
     () => route.params.projectType as ProjectType,
     async (newType) => {
         if (!newType || newType === projectType.value) return
+        if (isVpsBrowse.value && !vpsAllowedProjectTypes.value.has(newType)) {
+            await router.replace({
+                path: vpsSupportsMods.value ? '/browse/mod' : '/browse/datapack',
+                query: route.query,
+            })
+            return
+        }
 
         debugLog('projectType route param changed', { from: projectType.value, to: newType })
         projectType.value = newType
         // SPA tab switch reuses this instance; remount used to reset scroll.
         document.querySelector('.app-viewport')?.scrollTo({ top: 0 })
+    },
+)
+
+watch(
+    () => vpsInstanceId.value,
+    async (nextVpsId, prevVpsId) => {
+        if (nextVpsId === prevVpsId || !route.path.startsWith('/browse')) return
+        // Immediately drop stale VPS target and installed state on ?vps= change.
+        vpsInstance.value = null
+        vpsInstalledIds.value = new Set()
+        if (!nextVpsId) {
+            vpsContextLoading.value = false
+            return
+        }
+        vpsContextLoading.value = true
+        await initInstanceContext()
+        if (isUnmounted || vpsInstanceId.value !== nextVpsId) return
+        if (browseInitialized.value) {
+            searchState.initializeFilters()
+            await searchState.refreshSearch()
+        }
     },
 )
 
@@ -1121,6 +1315,7 @@ const selectableProjectTypes = computed(() => {
     const params: LocationQuery = {}
 
     if (route.query.i) params.i = route.query.i
+    if (route.query.vps) params.vps = route.query.vps
     if (route.query.ai) params.ai = route.query.ai
     if (route.query.from) params.from = route.query.from
 
@@ -1158,11 +1353,28 @@ const selectableProjectTypes = computed(() => {
             instance: activeInstance.value,
             hasInstanceContext: !!instance.value,
             isServerInstance: isServerInstance.value,
+            isVpsServer: isVpsBrowse.value,
+            vpsServerSupportsMods: vpsSupportsMods.value,
         }),
     )
 })
 
 const installContext = computed(() => {
+    if (vpsInstance.value) {
+        const target = vpsInstance.value
+        const displayIcon = getDisplayInstanceIcon(null, target.serverType)
+        return {
+            showInstallHeader: true,
+            name: target.name,
+            loader: target.serverType,
+            gameVersion: target.gameVersion,
+            iconSrc: displayIcon.url,
+            iconFrameless: displayIcon.frameless,
+            backUrl: `/multiplayer/remote/nodes/${encodeURIComponent(target.nodeId)}/instances/${encodeURIComponent(target.id)}`,
+            backLabel: formatMessage(messages.backToServer),
+            heading: formatMessage(messages.installingToRemoteServer),
+        }
+    }
     if (activeInstance.value) {
         const target = activeInstance.value
         const displayIcon = getDisplayInstanceIcon(target.icon_path, target.loader)
@@ -1217,7 +1429,7 @@ const installingProjectIds = ref<Set<string>>(new Set())
 const CART_CONTENT_TYPES = new Set(['mod', 'resourcepack', 'datapack', 'shader', 'world'])
 
 function projectInstallingKey(projectId: string, instanceId?: string | null) {
-    return `${instanceId ?? activeInstance.value?.id ?? ''}\0${projectId}`
+    return `${instanceId ?? vpsInstance.value?.id ?? activeInstance.value?.id ?? ''}\0${projectId}`
 }
 
 function setProjectInstalling(projectId: string, installing: boolean, instanceId?: string | null) {
@@ -1443,6 +1655,117 @@ function getPrimaryCardActions(
 
     const isModpack =
         projectResult.project_types?.includes('modpack') || projectResult.project_type === 'modpack'
+    if (isVpsBrowse.value && vpsAllowedProjectTypes.value.has(currentProjectType)) {
+        if (
+            currentProjectType === WORLD_BROWSE_PROJECT_TYPE &&
+            projectResult.provider !== 'curseforge'
+        ) {
+            return []
+        }
+        const targetVps = vpsInstance.value
+        const vpsReady =
+            !vpsContextLoading.value && targetVps !== null && targetVps.id === vpsInstanceId.value
+        const vpsContentKind = currentProjectType as VpsContentKind
+        return [
+            {
+                key: 'install',
+                label: formatMessage(
+                    isInstalling
+                        ? commonMessages.installingLabel
+                        : isInstalled
+                          ? commonMessages.installedLabel
+                          : commonMessages.installButton,
+                ),
+                icon: isInstalling ? SpinnerIcon : isInstalled ? CheckIcon : PlusIcon,
+                iconClass: isInstalling ? 'animate-spin' : undefined,
+                disabled: !vpsReady || isInstalled || isInstalling,
+                color: 'brand',
+                type: 'outlined',
+                onClick: async () => {
+                    if (
+                        !vpsReady ||
+                        !targetVps ||
+                        targetVps.id !== vpsInstanceId.value ||
+                        (projectResult.provider !== 'modrinth' &&
+                            projectResult.provider !== 'curseforge')
+                    ) {
+                        return
+                    }
+                    setProjectInstalling(projectResult.project_id, true, targetVps.id)
+                    try {
+                        const outcome = await installCommunityContentToVps({
+                            vpsInstance: targetVps,
+                            project: {
+                                provider: projectResult.provider,
+                                projectId: providerProjectId,
+                                title: projectResult.title,
+                                iconUrl: projectResult.icon_url,
+                                kind: vpsContentKind,
+                            },
+                            preferences: getCurrentSelectedInstallPreferences(currentProjectType),
+                            downloadManager,
+                        })
+                        if (outcome.status === 'installed') {
+                            if (vpsInstance.value?.id === targetVps.id) {
+                                const nextInstalled = new Set(vpsInstalledIds.value)
+                                nextInstalled.add(projectResult.project_id)
+                                vpsInstalledIds.value = nextInstalled
+                            }
+                            if (vpsContentKind === 'mod') {
+                                addNotification({
+                                    type: 'success',
+                                    title: formatMessage(messages.vpsModInstalledTitle, {
+                                        title: projectResult.title,
+                                    }),
+                                    text: formatMessage(messages.vpsRestartHint),
+                                })
+                            } else if (vpsContentKind === 'datapack') {
+                                addNotification({
+                                    type: 'success',
+                                    title: formatMessage(messages.vpsDatapackInstalledTitle, {
+                                        title: projectResult.title,
+                                        world: outcome.result.worldName ?? 'world',
+                                    }),
+                                    text: formatMessage(messages.vpsDatapackReloadHint),
+                                })
+                            } else {
+                                addNotification({
+                                    type: outcome.result.activatedWorld ? 'success' : 'warning',
+                                    title: formatMessage(messages.vpsWorldInstalledTitle, {
+                                        title: projectResult.title,
+                                        world: outcome.result.worldName ?? outcome.result.fileName,
+                                    }),
+                                    text: formatMessage(
+                                        outcome.result.activatedWorld
+                                            ? messages.vpsWorldActivatedHint
+                                            : messages.vpsWorldActivationFailedHint,
+                                    ),
+                                })
+                            }
+                        } else if (outcome.status === 'manual_download') {
+                            addNotification({
+                                type: 'warning',
+                                title: formatMessage(messages.vpsManualDownloadTitle),
+                                text: formatMessage(messages.vpsManualDownloadBody, {
+                                    title: projectResult.title,
+                                }),
+                            })
+                            void openUrl(outcome.pageUrl)
+                        } else {
+                            addNotification({
+                                type: 'warning',
+                                title: formatMessage(messages.noCompatibleVersion),
+                            })
+                        }
+                    } catch (error) {
+                        handleError(error)
+                    } finally {
+                        setProjectInstalling(projectResult.project_id, false, targetVps.id)
+                    }
+                },
+            },
+        ]
+    }
     if (CART_CONTENT_TYPES.has(currentProjectType)) {
         if (
             currentProjectType === WORLD_BROWSE_PROJECT_TYPE &&
@@ -1692,6 +2015,15 @@ const resourceSearchNotice = computed(
 const resourceSearchPages = new ResourceSearchPages(resourceSearch)
 
 async function search(requestParams: string, signal: AbortSignal) {
+    if (isWorldMapBrowse.value && !curseForgeCapability.value.configured) {
+        return {
+            projectHits: [],
+            serverHits: [],
+            total_hits: 0,
+            per_page: 20,
+            resourceNotice: '',
+        }
+    }
     const params = new URLSearchParams(requestParams)
     if (projectType.value === 'server') {
         const requestId = crypto.randomUUID()
@@ -1879,7 +2211,7 @@ async function search(requestParams: string, signal: AbortSignal) {
     }
 }
 
-const isServerFilterContext = isServerInstance
+const isServerFilterContext = computed(() => isServerInstance.value || !!vpsInstance.value)
 
 const lockedFilterMessages = computed(() => ({
     gameVersion: formatMessage(
@@ -1958,7 +2290,7 @@ const searchState = useBrowseSearch({
         signal.throwIfAborted()
         return response
     },
-    persistentQueryParams: ['i', 'ai', 'from', 'source'],
+    persistentQueryParams: ['i', 'vps', 'ai', 'from', 'source'],
     getExtraQueryParams: () => ({
         ai: instanceHideInstalled.value ? 'true' : undefined,
         source:
@@ -1970,7 +2302,13 @@ const searchState = useBrowseSearch({
 })
 
 const browseContextKey = computed(() =>
-    JSON.stringify([route.params.projectType, route.query.i, route.query.from, route.query.source]),
+    JSON.stringify([
+        route.params.projectType,
+        route.query.i,
+        route.query.vps,
+        route.query.from,
+        route.query.source,
+    ]),
 )
 const initialSearchDraft = ref<string | null>(null)
 watch(
@@ -1999,6 +2337,7 @@ function restoreBrowseReturnPage() {
 
 const NON_FILTER_BROWSE_QUERY_PARAMS = new Set([
     'i',
+    'vps',
     'ai',
     'shi',
     'sid',
@@ -2201,8 +2540,12 @@ function selectContentSource(source: string) {
         source === 'all' ||
         source === 'modrinth' ||
         source === 'curseforge' ||
-        (source === 'mcarchive' && projectType.value === 'mod' && mcArchiveAvailable.value) ||
-        (source === 'planet_minecraft' &&
+        (!isVpsBrowse.value &&
+            source === 'mcarchive' &&
+            projectType.value === 'mod' &&
+            mcArchiveAvailable.value) ||
+        (!isVpsBrowse.value &&
+            source === 'planet_minecraft' &&
             projectType.value === 'mod' &&
             planetMinecraftAvailable.value)
     ) {
@@ -2289,6 +2632,7 @@ async function initializeBrowse() {
                 hasExplicitFilterQuery() ||
                 !!memory?.filters.length ||
                 !!activeInstance.value ||
+                !!vpsInstance.value ||
                 projectType.value === 'server'
             if (requiresFilterMetadata) await metadataRequest
             else void metadataRequest.catch(() => {})
@@ -2534,16 +2878,25 @@ provideBrowseManager({
     displayModeTooltip,
     setDisplayMode,
 })
+
+const mapsUnavailable = computed(
+    () => filtersReady.value && isWorldMapBrowse.value && !curseForgeCapability.value.configured,
+)
+
+function openCurseForgeSettings() {
+    void router.push({ path: '/settings', hash: '#content-downloads' })
+}
 </script>
 
 <template>
     <div class="flex flex-col gap-3 p-6">
         <BrowsePageLayout
-            v-if="!filtersReady || !isWorldMapBrowse || curseForgeCapability.configured"
             :reserve-scroll-to-top-space="themeStore.showScrollTop"
+            :unavailable="mapsUnavailable"
         >
             <template #nav-tabs-actions>
                 <Button
+                    v-if="!mapsUnavailable"
                     type="quiet"
                     size="xl"
                     :disabled="translationLoading"
@@ -2563,7 +2916,7 @@ provideBrowseManager({
             </template>
             <template #search-bar-actions>
                 <Button
-                    v-if="projectType !== 'server' && projectType !== 'modpack'"
+                    v-if="!isVpsBrowse && projectType !== 'server' && projectType !== 'modpack'"
                     size="md"
                     class="flex min-w-0 items-center gap-2"
                     @click="instanceSelector?.show()"
@@ -2631,13 +2984,20 @@ provideBrowseManager({
                     {{ resourceSearchNotice }}
                 </div>
             </template>
+            <template #unavailable>
+                <EmptyState
+                    type="empty-inbox"
+                    :heading="formatMessage(messages.mapsUnavailable)"
+                    :description="formatMessage(messages.mapsUnavailableDescription)"
+                >
+                    <template #actions>
+                        <Button type="colored" color="brand" @click="openCurseForgeSettings">
+                            {{ formatMessage(messages.mapsUnavailableSettings) }}
+                        </Button>
+                    </template>
+                </EmptyState>
+            </template>
         </BrowsePageLayout>
-        <EmptyState
-            v-else
-            type="empty-inbox"
-            :heading="formatMessage(messages.mapsUnavailable)"
-            :description="formatMessage(messages.mapsUnavailableDescription)"
-        />
         <BrowseInstanceSelector
             ref="instanceSelector"
             :instances="contentSelection.instances.value"
@@ -2649,7 +3009,7 @@ provideBrowseManager({
             @cancel-switch="cancelTargetInstanceSwitch"
         />
         <Teleport to="#sidebar-teleport-target">
-            <BrowseSidebar />
+            <BrowseSidebar v-if="!mapsUnavailable" />
         </Teleport>
     </div>
 </template>

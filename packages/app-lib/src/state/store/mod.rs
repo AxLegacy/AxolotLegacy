@@ -111,6 +111,7 @@ pub(crate) mod translation_cache;
 
 #[cfg(test)]
 pub(crate) mod tests;
+pub(crate) mod vps;
 
 use std::collections::BTreeSet;
 

@@ -6,6 +6,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
+import { createVpsCreateServerFlowContext } from '@/components/multiplayer/remote/create-vps-server-flow'
 import { getServerInstallStrategy } from '@/composables/server-install'
 import { resumeModpackInstall } from '@/composables/useServerInstalls'
 import { useServerLifecycle } from '@/composables/useServerLifecycle'
@@ -26,6 +27,7 @@ import TypeStage from './stages/TypeStage.vue'
 
 const api = vi.hoisted(() => ({
     loaders: vi.fn(),
+    resolveInstaller: vi.fn(),
     install: vi.fn().mockResolvedValue(undefined),
     create: vi.fn().mockResolvedValue({ id: 'neo-server' }),
     write: vi.fn().mockResolvedValue(undefined),
@@ -50,6 +52,7 @@ vi.mock('@/helpers/jre', () => ({
 }))
 vi.mock('@/helpers/servers', () => ({
     servers: {
+        resolveInstaller: api.resolveInstaller,
         installNeoForge: api.install,
         create: api.create,
         writeFile: api.write,
@@ -114,6 +117,64 @@ async function wizard() {
 function manifest(game: string, loaders: { id: string; stable: boolean }[]) {
     return { gameVersions: [{ id: game, loaders }] }
 }
+
+it.each([
+    ['forge', '1.7.10', '10.13.4.1614'],
+    ['neoforge', '1.21.1', '21.1.172'],
+] as const)(
+    'keeps the dropped %s build through VPS setup and retry',
+    async (serverType, gameVersion, loaderVersion) => {
+        let flow!: ReturnType<typeof createVpsCreateServerFlowContext>
+        api.resolveInstaller.mockRejectedValue(new Error('Stop before download'))
+        wrapper = await mountThemed(
+            defineComponent({
+                setup() {
+                    flow = createVpsCreateServerFlowContext({
+                        modal: ref(null),
+                        nodeId: ref('test'),
+                        runtimes: ref([]),
+                        hostMaxMemoryMb: ref(undefined),
+                        onRuntimesUpdated: vi.fn(),
+                        confirmLocalDownload: vi.fn(),
+                        pack: {
+                            path: 'pack.mrpack',
+                            name: 'Test',
+                            serverType,
+                            gameVersion,
+                            loaderVersion,
+                        },
+                    })
+                    flow.reset()
+                    return () => null
+                },
+            }),
+            {},
+            'dark',
+            {
+                global: {
+                    provide: {
+                        [I18N_INJECTION_KEY as symbol]: {
+                            locale: ref('en-US'),
+                            t: (key: string) => key,
+                            setLocale: () => {},
+                        },
+                    },
+                },
+            },
+        )
+        await flushPromises()
+        expect(flow.selectedGameVersion.value).toBe(gameVersion)
+        expect(flow.selectedLoaderVersion.value).toBe(loaderVersion)
+        expect(api.loaders).not.toHaveBeenCalled()
+        flow.selectedJava.value = { path: '/usr/bin/java', version: '21' }
+        await flow.beginInstall()
+        await flow.retryInstall()
+        expect(api.resolveInstaller.mock.calls).toEqual([
+            [serverType, gameVersion, loaderVersion],
+            [serverType, gameVersion, loaderVersion],
+        ])
+    },
+)
 
 it('offers NeoForge, loads its game-scoped catalog and installs the selected version', async () => {
     api.loaders.mockResolvedValue(
@@ -213,67 +274,74 @@ it('uses an installer strategy for NeoForge and rejects an absent selection', as
     expect(resolveModpackLoader(['neoforge'])).toEqual({ type: 'neoforge', label: 'NeoForge' })
 })
 
-it('dispatches NeoForge modpacks and retries without resolving a latest loader', async () => {
-    api.loaders.mockRejectedValue(new Error('Catalog unavailable'))
-    const packVersion = {
-        id: 'pack-version',
-        version_number: '1.0',
-        game_versions: ['1.21.1'],
-        files: [{ primary: true, url: 'https://example.com/pack.mrpack', hashes: { sha1: 'abc' } }],
-    }
-    api.version.mockResolvedValue(packVersion)
-    let pack!: ReturnType<typeof createModpackServerFlowContext>
-    wrapper = await mountThemed(
-        defineComponent({
-            setup() {
-                pack = createModpackServerFlowContext(ref(null))
-                return () => null
-            },
-        }),
-        {},
-        'dark',
-        {
-            global: {
-                provide: {
-                    [I18N_INJECTION_KEY as symbol]: {
-                        locale: ref('en-US'),
-                        t: (key: string) => key,
-                        setLocale: () => {},
+it.each(['forge', 'neoforge'] as const)(
+    'dispatches %s modpacks and retries without resolving a latest loader',
+    async (loader) => {
+        api.loaders.mockRejectedValue(new Error('Catalog unavailable'))
+        const packVersion = {
+            id: 'pack-version',
+            version_number: '1.0',
+            loaders: [loader],
+            game_versions: ['1.21.1'],
+            files: [
+                { primary: true, url: 'https://example.com/pack.mrpack', hashes: { sha1: 'abc' } },
+            ],
+        }
+        api.version.mockResolvedValue(packVersion)
+        let pack!: ReturnType<typeof createModpackServerFlowContext>
+        wrapper = await mountThemed(
+            defineComponent({
+                setup() {
+                    pack = createModpackServerFlowContext(ref(null))
+                    return () => null
+                },
+            }),
+            {},
+            'dark',
+            {
+                global: {
+                    provide: {
+                        [I18N_INJECTION_KEY as symbol]: {
+                            locale: ref('en-US'),
+                            t: (key: string) => key,
+                            setLocale: () => {},
+                        },
                     },
                 },
             },
-        },
-    )
-    pack.setPack(
-        {
-            id: 'project',
-            title: 'Neo pack',
-            loaders: ['neoforge'],
-            game_versions: ['1.21.1'],
-        } as Parameters<typeof pack.setPack>[0],
-        packVersion as Parameters<typeof pack.setPack>[1],
-    )
-    pack.selectedJava.value = { path: 'java', version: '21' }
-    await pack.beginInstall()
-    expect(pack.installPhase.value).toBe('done')
-    expect(api.packInstall).toHaveBeenCalledWith(
-        'neo-server',
-        expect.objectContaining({
-            mrpackUrl: 'https://example.com/pack.mrpack',
-            jarUrl: undefined,
-            jarFilename: undefined,
-        }),
-    )
-    await resumeModpackInstall({
-        id: 'neo-server',
-        serverType: 'neoforge',
-        gameVersion: '1.21.1',
-        loaderVersion: '21.1.172',
-        modpack: { projectId: 'project', versionId: 'pack-version', title: 'Neo pack' },
-    } as ServerInfoData)
-    expect(api.packInstall).toHaveBeenCalledTimes(2)
-    expect(api.loaders).not.toHaveBeenCalled()
-})
+        )
+        pack.setPack(
+            {
+                id: 'project',
+                title: 'Neo pack',
+                loaders: ['fabric', loader],
+                game_versions: ['1.21.1'],
+            } as Parameters<typeof pack.setPack>[0],
+            packVersion as Parameters<typeof pack.setPack>[1],
+        )
+        expect(pack.serverType.value).toBe(loader)
+        pack.selectedJava.value = { path: 'java', version: '21' }
+        await pack.beginInstall()
+        expect(pack.installPhase.value).toBe('done')
+        expect(api.packInstall).toHaveBeenCalledWith(
+            'neo-server',
+            expect.objectContaining({
+                mrpackUrl: 'https://example.com/pack.mrpack',
+                jarUrl: undefined,
+                jarFilename: undefined,
+            }),
+        )
+        await resumeModpackInstall({
+            id: 'neo-server',
+            serverType: loader,
+            gameVersion: '1.21.1',
+            loaderVersion: loader === 'forge' ? '52.0.1' : '21.1.172',
+            modpack: { projectId: 'project', versionId: 'pack-version', title: 'Neo pack' },
+        } as ServerInfoData)
+        expect(api.packInstall).toHaveBeenCalledTimes(2)
+        expect(api.loaders).not.toHaveBeenCalled()
+    },
+)
 
 it('retries an interrupted standalone NeoForge install using its recorded loader and Java', async () => {
     let lifecycle!: ReturnType<typeof useServerLifecycle>

@@ -40,6 +40,7 @@ pub mod third_party_accounts;
 pub(crate) mod tools;
 pub mod translation;
 pub mod utils;
+pub mod vps;
 
 pub mod cache;
 pub mod content_search;

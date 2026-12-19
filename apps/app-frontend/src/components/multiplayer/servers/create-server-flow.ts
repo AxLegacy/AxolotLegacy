@@ -68,6 +68,7 @@ export interface CreateServerFlowContext<TCtx extends CreateServerFlowContext<TC
 
     installPhase: Ref<InstallPhase>
     downloadProgress: Ref<{ downloaded: number; total: number | null } | null>
+    showLiveInstallLog?: boolean
     installLog: Ref<string[]>
     installError: Ref<string | null>
     eulaText: Ref<string>
@@ -94,41 +95,28 @@ export type CreateServerFlowContextValue = CreateServerFlowContext<CreateServerF
 export const [injectCreateServerFlow, provideCreateServerFlow] =
     createContext<CreateServerFlowContextValue>('CreateServerFlow')
 
-export function createCreateServerFlowContext(
-    modal: Ref<ComponentExposed<typeof MultiStageModal> | null>,
-): CreateServerFlowContextValue {
-    const { formatMessage } = useVIntl()
+export interface ServerVersionSelection {
+    serverType: Ref<ServerTypeId>
+    availableGameVersions: Ref<string[]>
+    selectedGameVersion: Ref<string>
+    showSnapshots: Ref<boolean>
+    loaderVersions: Ref<LoaderVersionOption[]>
+    selectedLoaderVersion: Ref<string>
+    isVersionsLoading: Ref<boolean>
+    versionsError: Ref<string | null>
+    needsLoaderVersion: Ref<boolean>
+    typeSupported: Ref<boolean>
+    canContinueFromType: Ref<boolean>
+    loadVersions: () => Promise<void>
+    loadLoaderVersions: () => Promise<void>
+    resetVersions: () => void
+}
 
-    // [SERVER-DOWNLOAD-BRIDGE] Capture the download manager once during Vue
-    // setup context.  Vue's inject() only works in the synchronous setup
-    // scope — after any `await` the injection context is lost.  We store the
-    // reference here and pass it explicitly to the shared download bridge so
-    // the vanilla server download appears in the sidebar like the modpack flow.
-    let downloadManager: ReturnType<typeof injectDownloadManager> | null = null
-    try {
-        downloadManager = injectDownloadManager()
-    } catch {
-        // Not inside a provider tree — server downloads will not appear in sidebar.
-    }
-
-    const wizardMessages = defineMessages({
-        typeStageTitle: { id: 'app.servers.wizard.type-title', defaultMessage: 'Server type' },
-        setupStageTitle: { id: 'app.servers.wizard.setup-title', defaultMessage: 'Setup' },
-        installStageTitle: { id: 'app.servers.wizard.install-title', defaultMessage: 'Install' },
-        configureStageTitle: {
-            id: 'app.servers.wizard.configure-title',
-            defaultMessage: 'Configure',
-        },
-        next: { id: 'app.servers.wizard.next', defaultMessage: 'Next' },
-        retry: { id: 'app.servers.wizard.retry', defaultMessage: 'Retry' },
-        finish: { id: 'app.servers.wizard.finish', defaultMessage: 'Finish' },
-        javaTooOld: {
-            id: 'app.servers.wizard.java-too-old',
-            defaultMessage:
-                'Java {selected} cannot run this game version; Java {required} or newer is required.',
-        },
-    })
-
+/**
+ * Shared server-core, Minecraft version, and loader-version state used by both
+ * the local server wizard and the remote VPS server wizard (`TypeStage.vue`).
+ */
+export function createServerVersionSelection(): ServerVersionSelection {
     const serverType = ref<ServerTypeId>('vanilla')
     const availableGameVersions = ref<string[]>([])
     const selectedGameVersion = ref('')
@@ -137,19 +125,6 @@ export function createCreateServerFlowContext(
     const selectedLoaderVersion = ref('')
     const isVersionsLoading = ref(false)
     const versionsError = ref<string | null>(null)
-
-    const name = ref('')
-    const selectedJava = ref<JavaSelection>({ path: '', version: '' })
-    const memoryMb = ref(2048)
-    const maxMemoryMb = ref(8192)
-
-    const installPhase = ref<InstallPhase>('idle')
-    const downloadProgress = ref<{ downloaded: number; total: number | null } | null>(null)
-    const installLog = ref<string[]>([])
-    const installError = ref<string | null>(null)
-    const eulaText = ref('')
-    const createdServer = ref<ServerManifestData | null>(null)
-    const showEulaModal = ref(false)
     let loaderRequest = 0
 
     const needsLoaderVersion = computed(
@@ -174,7 +149,7 @@ export function createCreateServerFlowContext(
                     manifest.latest.release &&
                     availableGameVersions.value.includes(manifest.latest.release)
                         ? manifest.latest.release
-                        : availableGameVersions.value[0]
+                        : (availableGameVersions.value[0] ?? '')
             }
             await loadLoaderVersions()
         } catch (error) {
@@ -222,6 +197,106 @@ export function createCreateServerFlowContext(
             if (request === loaderRequest) isVersionsLoading.value = false
         }
     }
+
+    function resetVersions() {
+        loaderRequest++
+        serverType.value = 'vanilla'
+        selectedGameVersion.value = ''
+        selectedLoaderVersion.value = ''
+        loaderVersions.value = []
+        versionsError.value = null
+        void loadVersions()
+    }
+
+    const canContinueFromType = computed(
+        () =>
+            typeSupported.value &&
+            selectedGameVersion.value !== '' &&
+            (!needsLoaderVersion.value || selectedLoaderVersion.value !== ''),
+    )
+
+    return {
+        serverType,
+        availableGameVersions,
+        selectedGameVersion,
+        showSnapshots,
+        loaderVersions,
+        selectedLoaderVersion,
+        isVersionsLoading,
+        versionsError,
+        needsLoaderVersion,
+        typeSupported,
+        canContinueFromType,
+        loadVersions,
+        loadLoaderVersions,
+        resetVersions,
+    }
+}
+
+export function createCreateServerFlowContext(
+    modal: Ref<ComponentExposed<typeof MultiStageModal> | null>,
+): CreateServerFlowContextValue {
+    const { formatMessage } = useVIntl()
+
+    // [SERVER-DOWNLOAD-BRIDGE] Capture the download manager once during Vue
+    // setup context.  Vue's inject() only works in the synchronous setup
+    // scope — after any `await` the injection context is lost.  We store the
+    // reference here and pass it explicitly to the shared download bridge so
+    // the vanilla server download appears in the sidebar like the modpack flow.
+    let downloadManager: ReturnType<typeof injectDownloadManager> | null = null
+    try {
+        downloadManager = injectDownloadManager()
+    } catch {
+        // Not inside a provider tree — server downloads will not appear in sidebar.
+    }
+
+    const wizardMessages = defineMessages({
+        typeStageTitle: { id: 'app.servers.wizard.type-title', defaultMessage: 'Server type' },
+        setupStageTitle: { id: 'app.servers.wizard.setup-title', defaultMessage: 'Setup' },
+        installStageTitle: { id: 'app.servers.wizard.install-title', defaultMessage: 'Install' },
+        configureStageTitle: {
+            id: 'app.servers.wizard.configure-title',
+            defaultMessage: 'Configure',
+        },
+        next: { id: 'app.servers.wizard.next', defaultMessage: 'Next' },
+        retry: { id: 'app.servers.wizard.retry', defaultMessage: 'Retry' },
+        finish: { id: 'app.servers.wizard.finish', defaultMessage: 'Finish' },
+        javaTooOld: {
+            id: 'app.servers.wizard.java-too-old',
+            defaultMessage:
+                'Java {selected} cannot run this game version; Java {required} or newer is required.',
+        },
+    })
+
+    const {
+        serverType,
+        availableGameVersions,
+        selectedGameVersion,
+        showSnapshots,
+        loaderVersions,
+        selectedLoaderVersion,
+        isVersionsLoading,
+        versionsError,
+        needsLoaderVersion,
+        typeSupported,
+        canContinueFromType,
+        loadVersions,
+        loadLoaderVersions,
+        resetVersions,
+    } = createServerVersionSelection()
+
+    const name = ref('')
+    const selectedJava = ref<JavaSelection>({ path: '', version: '' })
+    const memoryMb = ref(2048)
+    const maxMemoryMb = ref(8192)
+
+    const installPhase = ref<InstallPhase>('idle')
+    const downloadProgress = ref<{ downloaded: number; total: number | null } | null>(null)
+    const installLog = ref<string[]>([])
+    const installError = ref<string | null>(null)
+    const eulaText = ref('')
+    const createdServer = ref<ServerManifestData | null>(null)
+    const showEulaModal = ref(false)
 
     /** Prefills the Java path from the instance-level defaults, falling back to a scan. */
     async function loadDefaultJava() {
@@ -363,11 +438,7 @@ export function createCreateServerFlowContext(
     }
 
     function reset() {
-        loaderRequest++
-        serverType.value = 'vanilla'
-        selectedGameVersion.value = ''
-        selectedLoaderVersion.value = ''
-        loaderVersions.value = []
+        resetVersions()
         name.value = ''
         selectedJava.value = { path: '', version: '' }
         memoryMb.value = 2048
@@ -378,16 +449,8 @@ export function createCreateServerFlowContext(
         eulaText.value = ''
         createdServer.value = null
         showEulaModal.value = false
-        void loadVersions()
         void loadMaxMemory()
     }
-
-    const canContinueFromType = computed(
-        () =>
-            typeSupported.value &&
-            selectedGameVersion.value !== '' &&
-            (!needsLoaderVersion.value || selectedLoaderVersion.value !== ''),
-    )
 
     const stageConfigs: StageConfigInput<CreateServerFlowContextValue>[] = [
         {

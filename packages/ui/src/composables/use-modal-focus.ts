@@ -100,7 +100,10 @@ export function useModalFocus(
             return
         }
         const focusable = getFocusableElements()
-        const target = focusable[0] ?? container.value
+        const target =
+            focusable.find((el) => !el.hasAttribute('data-modal-close')) ??
+            focusable[0] ??
+            container.value
         if (!target) return
         target.focus()
         // The opening transition starts with the body hidden, which makes the

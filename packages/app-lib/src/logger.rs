@@ -47,8 +47,14 @@ pub const DEFAULT_LOG_LEVEL: &str = "info";
 
 /// Dependency directives that stay pinned regardless of the user level, so
 /// noisy third-party crates never drown out launcher logs.
-const THIRD_PARTY_LOG_DIRECTIVES: [&str; 4] =
-    ["h2=info", "hyper=info", "hyper_util=info", "sqlx=warn"];
+const THIRD_PARTY_LOG_DIRECTIVES: [&str; 6] = [
+    "h2=info",
+    "hyper=info",
+    "hyper_util=info",
+    "sqlx=warn",
+    "russh=warn",
+    "russh_sftp=warn",
+];
 
 type LogFilterReloadHandle = tracing_subscriber::reload::Handle<
     tracing_subscriber::EnvFilter,

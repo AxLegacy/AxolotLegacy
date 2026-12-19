@@ -49,6 +49,25 @@
                     </Button>
                 </div>
             </div>
+            <slot name="banner" />
+            <Admonition
+                v-if="showConnectionBanner"
+                :type="resolvedConnectionState === 'disconnected' ? 'critical' : 'warning'"
+                :header="connectionBannerHeader"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span v-if="resolvedConnectionMessage">{{ resolvedConnectionMessage }}</span>
+                    <Button
+                        v-if="ctx.onReconnect && resolvedConnectionState === 'disconnected'"
+                        type="outlined"
+                        size="sm"
+                        :loading="reconnecting"
+                        @click="handleReconnect"
+                    >
+                        {{ formatMessage(consoleMessages.reconnectButton) }}
+                    </Button>
+                </div>
+            </Admonition>
             <div class="flex items-center gap-2">
                 <StyledInput
                     v-model="searchQuery"
@@ -67,9 +86,9 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <ConsoleFilterPills v-model="activeFilters" @toggle="handleFilterToggle" />
-                <div class="ml-auto flex items-center gap-2">
+                <div class="ml-auto flex flex-wrap items-center gap-2">
                     <Button
                         :type="wrapLines ? 'chip' : 'quiet'"
                         :color="wrapLines ? 'brand' : undefined"
@@ -123,6 +142,13 @@
                     :wrap="wrapLines"
                     :font-size="logFontSize"
                     :empty-state-type="ctx.emptyStateType"
+                    :has-more-history="resolvedHasMoreHistory"
+                    :loading-history="resolvedLoadingHistory"
+                    :viewing-history="resolvedViewingHistory"
+                    :history-page-number="resolvedHistoryPageNumber"
+                    @load-older="handleLoadOlderLogs"
+                    @load-newer="handleLoadNewerLogs"
+                    @return-to-live="handleReturnToLive"
                 />
                 <Transition name="terminal-loading-fade">
                     <div
@@ -135,19 +161,38 @@
                 </Transition>
             </div>
 
-            <StyledInput
-                v-if="showCommandInput"
-                v-model="commandInput"
-                v-tooltip="commandDisabled ? commandDisabledTooltip : undefined"
-                :icon="TerminalSquareIcon"
-                :placeholder="commandPlaceholder"
-                :disabled="commandDisabled"
-                wrapper-class="w-full"
-                input-class="!h-9"
-                autocomplete="off"
-                :spellcheck="false"
-                @keydown.enter="submitCommand"
-            />
+            <div v-if="showCommandInput" class="flex flex-col gap-2">
+                <div
+                    v-if="resolvedQuickCommands.length > 0"
+                    class="flex flex-wrap items-center gap-1.5"
+                >
+                    <Button
+                        v-for="item in resolvedQuickCommands"
+                        :key="item.command"
+                        type="quiet"
+                        size="sm"
+                        :color="item.color === 'red' ? 'red' : undefined"
+                        :disabled="commandDisabled"
+                        @click="sendQuickCommand(item.command)"
+                    >
+                        {{ item.label }}
+                    </Button>
+                </div>
+                <StyledInput
+                    v-model="commandInput"
+                    v-tooltip="commandDisabled ? commandDisabledTooltip : undefined"
+                    :icon="TerminalSquareIcon"
+                    :placeholder="commandPlaceholder"
+                    :disabled="commandDisabled"
+                    wrapper-class="w-full"
+                    input-class="!h-9"
+                    autocomplete="off"
+                    :spellcheck="false"
+                    @keydown.enter="submitCommand"
+                    @keydown.up.prevent="navigateHistory(-1)"
+                    @keydown.down.prevent="navigateHistory(1)"
+                />
+            </div>
         </div>
     </Teleport>
     <ShareModal
@@ -719,13 +764,43 @@ const resolvedShareDisabled = computed(() => {
 })
 
 const commandInput = ref('')
+const commandHistory = ref<string[]>([])
+const historyIndex = ref(-1)
+const historyDraft = ref('')
+const reconnecting = ref(false)
+
+const resolvedConnectionState = computed(() => unwrapMaybeRef(ctx.connectionState))
+const resolvedConnectionMessage = computed(() => unwrapMaybeRef(ctx.connectionMessage))
+const showConnectionBanner = computed(
+    () =>
+        resolvedConnectionState.value !== undefined &&
+        resolvedConnectionState.value !== 'connected',
+)
+const connectionBannerHeader = computed(() =>
+    resolvedConnectionState.value === 'disconnected'
+        ? formatMessage(consoleMessages.connectionDisconnected)
+        : formatMessage(consoleMessages.connectionReconnecting),
+)
+
+const resolvedHasMoreHistory = computed(() => unwrapMaybeRef(ctx.hasMoreHistory) ?? false)
+const resolvedLoadingHistory = computed(() => unwrapMaybeRef(ctx.loadingHistory) ?? false)
+const resolvedViewingHistory = computed(() => unwrapMaybeRef(ctx.viewingHistory) ?? false)
+const resolvedHistoryPageNumber = computed(() => unwrapMaybeRef(ctx.historyPageNumber) ?? 1)
+const resolvedQuickCommands = computed(() => unwrapMaybeRef(ctx.quickCommands) ?? [])
 
 const showCommandInput = computed(() => {
     if (!ctx.sendCommand) return false
-    return unwrapMaybeRef(ctx.showCommandInput) ?? false
+    const readonlyFlag = unwrapMaybeRef(ctx.readonly)
+    if (readonlyFlag === true) return false
+    return unwrapMaybeRef(ctx.showCommandInput) ?? readonlyFlag === false
 })
 
-const commandDisabled = computed(() => unwrapMaybeRef(ctx.disableCommandInput) ?? false)
+const commandDisabled = computed(
+    () =>
+        (unwrapMaybeRef(ctx.disableCommandInput) ?? false) ||
+        (resolvedConnectionState.value !== undefined &&
+            resolvedConnectionState.value !== 'connected'),
+)
 
 const commandDisabledTooltip = computed(() => unwrapMaybeRef(ctx.disableCommandInputTooltip))
 
@@ -741,10 +816,72 @@ const commandPlaceholder = computed(() => {
 function submitCommand() {
     const command = commandInput.value.trim()
     if (!command || commandDisabled.value || !ctx.sendCommand) return
+    if (commandHistory.value[commandHistory.value.length - 1] !== command) {
+        commandHistory.value.push(command)
+        if (commandHistory.value.length > 100) commandHistory.value.shift()
+    }
+    historyIndex.value = -1
+    historyDraft.value = ''
     ctx.sendCommand(command)
     commandInput.value = ''
+    if (resolvedViewingHistory.value) ctx.onReturnToLive?.()
     // The user just interacted with the console: pin the view to the bottom
     // so the command echo and its response are visible immediately.
+    viewportRef.value?.scrollToBottom()
+}
+
+function sendQuickCommand(command: string) {
+    if (!command.trim() || commandDisabled.value || !ctx.sendCommand) return
+    ctx.sendCommand(command.trim())
+    if (resolvedViewingHistory.value) ctx.onReturnToLive?.()
+    viewportRef.value?.scrollToBottom()
+}
+
+function navigateHistory(direction: -1 | 1) {
+    const list = commandHistory.value
+    if (list.length === 0) return
+    if (direction === -1) {
+        if (historyIndex.value === -1) {
+            historyDraft.value = commandInput.value
+            historyIndex.value = list.length - 1
+        } else if (historyIndex.value > 0) {
+            historyIndex.value -= 1
+        }
+        commandInput.value = list[historyIndex.value] ?? ''
+    } else {
+        if (historyIndex.value === -1) return
+        if (historyIndex.value < list.length - 1) {
+            historyIndex.value += 1
+            commandInput.value = list[historyIndex.value] ?? ''
+        } else {
+            historyIndex.value = -1
+            commandInput.value = historyDraft.value
+        }
+    }
+}
+
+async function handleReconnect() {
+    if (!ctx.onReconnect || reconnecting.value) return
+    reconnecting.value = true
+    try {
+        await ctx.onReconnect()
+    } finally {
+        reconnecting.value = false
+    }
+}
+
+async function handleLoadOlderLogs() {
+    if (!ctx.onLoadOlderLogs || resolvedLoadingHistory.value) return
+    await ctx.onLoadOlderLogs()
+}
+
+async function handleLoadNewerLogs() {
+    if (!ctx.onLoadNewerLogs || resolvedLoadingHistory.value) return
+    await ctx.onLoadNewerLogs()
+}
+
+function handleReturnToLive() {
+    ctx.onReturnToLive?.()
     viewportRef.value?.scrollToBottom()
 }
 
@@ -848,12 +985,16 @@ async function confirmDelete() {
 }
 
 async function handleShare() {
-    const predicate = buildCombinedPredicate()
-    const lines = predicate ? ctx.logLines.value.filter(predicate) : ctx.logLines.value
-    const content = lines.map((l) => l.text).join('\n')
-
     isSharing.value = true
     try {
+        let content: string
+        if (ctx.prepareShareContent) {
+            content = await ctx.prepareShareContent()
+        } else {
+            const predicate = buildCombinedPredicate()
+            const lines = predicate ? ctx.logLines.value.filter(predicate) : ctx.logLines.value
+            content = lines.map((l) => l.text).join('\n')
+        }
         const result = await shareLogs(client, content)
         if (result.truncated) {
             addNotification({

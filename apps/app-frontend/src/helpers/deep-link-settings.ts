@@ -124,6 +124,7 @@ const abilities: Record<string, SettingAbility> = {
     download_engine: text('download_engine'),
     minecraft_metadata_source: text('minecraft_metadata_source'),
     minecraft_file_source: text('minecraft_file_source'),
+    jdk_download_source: text('jdk_download_source'),
     modrinth_source: text('modrinth_source'),
     curseforge_source: text('curseforge_source'),
     mojang_auth_source: text('mojang_auth_source'),

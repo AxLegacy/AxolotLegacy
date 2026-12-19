@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 <script setup lang="ts">
-import { ServerIcon, UsersIcon } from '@modrinth/assets'
+import { GlobeIcon, ServerIcon, UsersIcon } from '@modrinth/assets'
 import { defineMessages, navigateSettled, NavTabs, useVIntl } from '@modrinth/ui'
 import { computed, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
@@ -13,15 +13,20 @@ const router = useRouter()
 
 const messages = defineMessages({
     title: { id: 'app.multiplayer.title', defaultMessage: 'Multiplayer' },
-    serversTab: { id: 'app.multiplayer.tab.servers', defaultMessage: 'Servers' },
+    serversTab: { id: 'app.multiplayer.tab.servers', defaultMessage: 'Local Servers' },
+    remoteTab: { id: 'app.multiplayer.tab.remote', defaultMessage: 'Remote Servers' },
     roomsTab: { id: 'app.multiplayer.tab.rooms', defaultMessage: 'Rooms' },
 })
 
-function tabForPath(path: string): 'rooms' | 'servers' {
-    return path.startsWith('/multiplayer/rooms') ? 'rooms' : 'servers'
+type MultiplayerTab = 'rooms' | 'servers' | 'remote'
+
+function tabForPath(path: string): MultiplayerTab {
+    if (path.startsWith('/multiplayer/rooms')) return 'rooms'
+    if (path.startsWith('/multiplayer/remote')) return 'remote'
+    return 'servers'
 }
 
-const activeTab = ref<'rooms' | 'servers'>(tabForPath(route.path))
+const activeTab = ref<MultiplayerTab>(tabForPath(route.path))
 watch(
     () => route.path,
     (path) => {
@@ -31,12 +36,22 @@ watch(
 // 服务器详情页用固定高度布局：控制台内部滚动，命令输入框始终可见
 const isStudioMode = computed(() => route.name === 'MultiplayerServerFileStudio')
 const isFixedRender = computed(
-    () => route.name === 'MultiplayerServerDetail' || route.name === 'MultiplayerServerFileStudio',
+    () =>
+        route.name === 'MultiplayerServerDetail' ||
+        route.name === 'MultiplayerServerFileStudio' ||
+        route.name === 'MultiplayerRemoteInstanceDetail',
 )
 const tabLinks = computed(() => [
     { label: formatMessage(messages.roomsTab), href: '/multiplayer/rooms', icon: UsersIcon },
     { label: formatMessage(messages.serversTab), href: '/multiplayer/servers', icon: ServerIcon },
+    { label: formatMessage(messages.remoteTab), href: '/multiplayer/remote', icon: GlobeIcon },
 ])
+
+const activeTabIndex = computed(() => {
+    if (activeTab.value === 'rooms') return 0
+    if (activeTab.value === 'remote') return 2
+    return 1
+})
 
 async function handleTabClick(index: number) {
     const href = tabLinks.value[index]?.href ?? '/multiplayer/servers'
@@ -69,12 +84,28 @@ async function handleTabClick(index: number) {
             -->
             <NavTabs
                 mode="local"
-                :active-index="activeTab === 'rooms' ? 0 : 1"
+                :active-index="activeTabIndex"
                 :links="tabLinks"
                 @tab-click="handleTabClick"
             />
         </template>
 
-        <RouterView />
+        <RouterView :key="route.path" />
     </div>
 </template>
+
+<style>
+.app-viewport:has(.multiplayer-fixed-render) {
+    scrollbar-gutter: auto;
+}
+
+.app-viewport:has(.multiplayer-fixed-render) .page-transition-grid,
+.app-viewport:has(.multiplayer-fixed-render) .page-transition-layer {
+    height: 100%;
+    min-height: 0;
+}
+
+.app-viewport:has(.multiplayer-fixed-render) .page-transition-grid {
+    grid-template-rows: minmax(0, 1fr);
+}
+</style>

@@ -18,7 +18,12 @@ import { startModpackServerInstall } from '@/composables/useServerInstalls'
 import { refresh as refreshServerList } from '@/composables/useServers'
 import { find_filtered_jres, get_java_default_versions, get_max_memory } from '@/helpers/jre'
 import { get_loader_versions } from '@/helpers/metadata'
-import { serverEventListener, type ServerManifestData, servers } from '@/helpers/servers'
+import {
+    type LocalServerPack,
+    serverEventListener,
+    type ServerManifestData,
+    servers,
+} from '@/helpers/servers'
 import { injectDownloadManager } from '@/providers/download-manager'
 
 import type { CreateServerFlowContext, JavaSelection } from '../create-server-flow'
@@ -46,6 +51,7 @@ export interface ModpackServerFlowContext extends CreateServerFlowContext<Modpac
     loaderLabel: Ref<string>
     loaderSupported: Ref<boolean>
     gameVersionLabel: Ref<string>
+    setLocalPack: (pack: LocalServerPack) => void
     setPack: (project: Labrinth.Projects.v2.Project, version: Labrinth.Versions.v2.Version) => void
 }
 
@@ -150,6 +156,23 @@ export function createModpackServerFlowContext(
     const typeSupported = computed(() => loaderSupported.value)
     const canContinueFromType = computed(() => loaderSupported.value)
 
+    let localPack: LocalServerPack | undefined
+    function setLocalPack(pack: LocalServerPack) {
+        localPack = pack
+        project.value = null
+        version.value = null
+        modpackTitle.value = name.value = pack.name
+        modpackVersionNumber.value = ''
+        modpackIconUrl.value = undefined
+        serverType.value = pack.serverType
+        loaderLabel.value = MODPACK_SERVER_TYPES[pack.serverType]?.label ?? 'Vanilla'
+        gameVersionLabel.value = selectedGameVersion.value = pack.gameVersion
+        availableGameVersions.value = [pack.gameVersion]
+        selectedLoaderVersion.value = pack.loaderVersion ?? ''
+        loaderVersions.value = []
+        loaderSupported.value = SUPPORTED_MODPACK_LOADERS.includes(pack.serverType)
+    }
+
     function setPack(
         packProject: Labrinth.Projects.v2.Project,
         packVersion: Labrinth.Versions.v2.Version,
@@ -161,12 +184,8 @@ export function createModpackServerFlowContext(
         modpackIconUrl.value = packProject.icon_url ?? undefined
 
         const gameVersion = packVersion.game_versions?.[0] ?? packProject.game_versions?.[0] ?? ''
-        // Merge both the project-level and version-level loader declarations.
-        // Modpack versions frequently leave `version.loaders` empty (the project
-        // field is the reliable source); the authoritative source is the mrpack's
-        // `modrinth.index.json` dependencies, but that is only available after
-        // download. See resolveModpackLoader's fallback note.
-        const loaderCandidates = [...(packProject.loaders ?? []), ...(packVersion.loaders ?? [])]
+        // A project may publish separate releases for different loaders.
+        const loaderCandidates = [...(packVersion.loaders ?? []), ...(packProject.loaders ?? [])]
         const loader = resolveModpackLoader(loaderCandidates)
         serverType.value = loader.type
         loaderLabel.value = loader.label
@@ -249,7 +268,8 @@ export function createModpackServerFlowContext(
 
     async function beginInstall() {
         if (installPhase.value === 'downloading' || installPhase.value === 'first-run') return
-        if (!project.value || !version.value) return
+        const pack = localPack
+        if (!pack && (!project.value || !version.value)) return
         if (!loaderSupported.value) return
 
         // A closed wizard leaves its install promise running in the background.
@@ -263,7 +283,7 @@ export function createModpackServerFlowContext(
         installLog.value = []
         downloadProgress.value = null
         try {
-            await loadLoaderVersions()
+            if (!pack) await loadLoaderVersions()
             if (isStale()) return
 
             const requiredJava = requiredJavaMajorVersion(selectedGameVersion.value)
@@ -304,9 +324,9 @@ export function createModpackServerFlowContext(
                     name: finalName,
                     serverType: serverType.value,
                     gameVersion: selectedGameVersion.value,
-                    loaderVersion: needsLoaderVersion.value
-                        ? selectedLoaderVersion.value
-                        : undefined,
+                    loaderVersion:
+                        pack?.loaderVersion ??
+                        (needsLoaderVersion.value ? selectedLoaderVersion.value : undefined),
                     javaPath: selectedJava.value.path || undefined,
                     memoryMb: memoryMb.value,
                 })
@@ -339,23 +359,24 @@ export function createModpackServerFlowContext(
                 }
             })
             try {
-                const jar =
-                    serverType.value === 'neoforge'
-                        ? null
-                        : await resolveServerLauncher(
-                              serverType.value,
-                              selectedGameVersion.value,
-                              selectedLoaderVersion.value,
-                          )
-                if (!jar && serverType.value !== 'neoforge') {
+                const backendInstaller =
+                    serverType.value === 'neoforge' || serverType.value === 'forge'
+                const jar = backendInstaller
+                    ? null
+                    : await resolveServerLauncher(
+                          serverType.value,
+                          selectedGameVersion.value,
+                          selectedLoaderVersion.value,
+                      )
+                if (!jar && !backendInstaller) {
                     throw new Error(
                         `No server launcher available for ${loaderLabel.value} on ${selectedGameVersion.value}`,
                     )
                 }
 
                 const primaryFile =
-                    version.value.files.find((file) => file.primary) ?? version.value.files[0]
-                if (!primaryFile?.url) {
+                    version.value?.files.find((file) => file.primary) ?? version.value?.files[0]
+                if (!pack && !primaryFile?.url) {
                     throw new Error('Modpack has no downloadable file')
                 }
 
@@ -368,13 +389,14 @@ export function createModpackServerFlowContext(
                 await startModpackServerInstall(
                     serverId,
                     {
-                        mrpackUrl: primaryFile.url,
-                        mrpackSha1: primaryFile.hashes?.sha1,
+                        mrpackUrl: primaryFile?.url ?? '',
+                        localPath: pack?.path,
+                        mrpackSha1: primaryFile?.hashes?.sha1,
                         jarUrl: jar?.url,
                         jarFilename: jar?.filename,
                         jarSha1: jar?.sha1,
-                        modpackProjectId: project.value.id,
-                        modpackVersionId: version.value.id,
+                        modpackProjectId: project.value?.id,
+                        modpackVersionId: version.value?.id,
                         modpackTitle: `${modpackTitle.value} ${modpackVersionNumber.value}`.trim(),
                         modpackIconUrl: modpackIconUrl.value,
                     },
@@ -439,6 +461,7 @@ export function createModpackServerFlowContext(
     }
 
     function reset() {
+        localPack = undefined
         installSession++
         installPhase.value = 'idle'
         installLog.value = []
@@ -548,5 +571,6 @@ export function createModpackServerFlowContext(
         declineEula,
         reset,
         setPack,
+        setLocalPack,
     }
 }

@@ -43,16 +43,41 @@ export interface LocalCrashAnalysis {
     }>
 }
 
+export interface ConsoleQuickCommand {
+    label: string
+    command: string
+    color?: 'default' | 'red'
+}
+
+export type ConsoleConnectionState = 'connected' | 'connecting' | 'reconnecting' | 'disconnected'
+
 export interface ConsoleManagerContext {
     logLines: Ref<LogLine[]>
 
     logSources?: ComputedRef<LogSource[]>
     activeLogSourceIndex?: Ref<number>
 
+    /** When true (default), command input and quick actions are hidden. */
+    readonly?: boolean | Ref<boolean>
     sendCommand?: (cmd: string) => void
     showCommandInput?: boolean | Ref<boolean>
     disableCommandInput?: boolean | Ref<boolean>
     disableCommandInputTooltip?: string | Ref<string | undefined>
+    quickCommands?: ConsoleQuickCommand[] | Ref<ConsoleQuickCommand[]>
+
+    /** Optional remote connection banner (omitted for local instances). */
+    connectionState?: Ref<ConsoleConnectionState>
+    connectionMessage?: Ref<string | undefined>
+    onReconnect?: () => void | Promise<void>
+
+    /** Optional upward historical log pagination. */
+    hasMoreHistory?: Ref<boolean>
+    loadingHistory?: Ref<boolean>
+    onLoadOlderLogs?: () => Promise<void>
+    viewingHistory?: Ref<boolean>
+    historyPageNumber?: Ref<number>
+    onLoadNewerLogs?: () => Promise<void>
+    onReturnToLive?: () => void
 
     loading?: Ref<boolean>
 
@@ -65,6 +90,8 @@ export interface ConsoleManagerContext {
     deleteDisabledTooltip?: string | Ref<string | undefined>
 
     shareDisabled?: Ref<boolean>
+    /** Optional custom content builder for log sharing (e.g. sanitized VPS export). */
+    prepareShareContent?: () => Promise<string> | string
 
     emptyStateType?: 'server' | 'instance'
 
