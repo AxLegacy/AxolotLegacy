@@ -46,7 +46,7 @@ impl DiscordGuard {
     /// Initialize discord IPC client, and attempt to connect to it
     /// If it fails, it will still return a DiscordGuard, but the client will be unconnected
     pub fn init() -> crate::Result<DiscordGuard> {
-        let dipc = DiscordIpcClient::new("1533353147349864458");
+        let dipc = DiscordIpcClient::new("1584085013991915542");
 
         Ok(DiscordGuard {
             client: Arc::new(Mutex::new(dipc)),
@@ -145,8 +145,8 @@ impl DiscordGuard {
         self.run_ipc("set activity", true, move |client| {
             let activity = Activity::new().state(&msg).assets(
                 Assets::new()
-                    .large_image("modrinth_simple")
-                    .large_text("Modrinth Logo"),
+                    .large_image("axolotl_legacy")
+                    .large_text("Axolotl Legacy"),
             );
             let result = client.set_activity(activity.clone());
 

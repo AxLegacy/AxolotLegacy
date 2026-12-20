@@ -15,14 +15,23 @@ use crate::State;
 use crate::state::Settings;
 use crate::state::telemetry_state::TelemetryState;
 
-const ENDPOINT: &str = "https://telemetry.axlmc.org/v1/batch";
 const MAX_BATCH_EVENTS: usize = 10;
 const MAX_BATCH_BYTES: usize = 60 * 1024;
 
 static STARTED: AtomicBool = AtomicBool::new(false);
 static WAKE_TX: OnceLock<tokio::sync::mpsc::Sender<()>> = OnceLock::new();
 
+fn configured_endpoint() -> Option<String> {
+    std::env::var("THESEUS_TELEMETRY_ENDPOINT")
+        .ok()
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty())
+}
+
 pub(crate) fn start(state: Arc<State>) {
+    if configured_endpoint().is_none() {
+        return;
+    }
     if STARTED.swap(true, Ordering::AcqRel) {
         return;
     }
@@ -59,7 +68,7 @@ pub(crate) fn start(state: Arc<State>) {
 pub async fn set_enabled(state: &State, enabled: bool) -> crate::Result<()> {
     let telemetry = TelemetryState::new(&state.persistence);
     telemetry.clear().await?;
-    if enabled {
+    if enabled && configured_endpoint().is_some() {
         ensure_identity(state).await?;
         enqueue_heartbeat(state).await?;
         wake();
@@ -168,8 +177,9 @@ async fn upload_next_batch(
         },
         "events": events,
     });
-    let endpoint = std::env::var("THESEUS_TELEMETRY_ENDPOINT")
-        .unwrap_or_else(|_| ENDPOINT.to_string());
+    let Some(endpoint) = configured_endpoint() else {
+        return Ok(());
+    };
     let response = client.post(endpoint).json(&body).send().await;
     match response {
         Ok(response) if response.status().is_success() => {

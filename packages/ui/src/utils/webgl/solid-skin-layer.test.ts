@@ -32,89 +32,23 @@ function geometryFor(
     return createSolidSkinLayerGeometry(mesh, pixels(...entries), definition)!
 }
 
-function insetStart(value: number): number {
-    return (value + 1 / 64) / 64
-}
-
-function insetEnd(value: number): number {
-    return (value - 1 / 64) / 64
-}
-
-function assertUv(
-    attribute: THREE.BufferAttribute,
-    index: number,
-    expected: readonly [number, number],
-): void {
-    assert.ok(Math.abs(attribute.getX(index) - expected[0]) < 1e-7)
-    assert.ok(Math.abs(attribute.getY(index) - expected[1]) < 1e-7)
-}
-
-test('uses the canonical Java outer-layer UV regions on all six faces', () => {
-    const representativePixels: Array<[number, number, number]> = [
-        [43, 3, 255],
-        [51, 3, 255],
-        [43, 11, 255],
-        [59, 11, 255],
-        [35, 11, 255],
-        [51, 11, 255],
+test('maps all six Java atlas faces to the authored GLTF axes', () => {
+    // Use off-center pixels to detect reversed U or V, including the back.
+    const samples = [
+        [42, 3, 5, 7, 4],
+        [50, 3, 5, 0, 4],
+        [42, 11, 5, 4, 0],
+        [58, 11, 2, 4, 7],
+        [34, 11, 7, 4, 5],
+        [50, 11, 0, 4, 2],
     ]
-
-    for (const representativePixel of representativePixels) {
-        const geometry = geometryFor([representativePixel])
-        assert.ok(geometry.getAttribute('position').count > 36)
-    }
-})
-
-test('matches the authored GLTF UV orientation and edge inset on all six surfaces', () => {
-    const geometry = geometryFor([])
-    const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
-    const faceCorners = [
-        [
-            [insetStart(40), insetEnd(16)],
-            [insetEnd(48), insetEnd(16)],
-            [insetEnd(48), insetStart(8)],
-            [insetStart(40), insetStart(8)],
-        ],
-        [
-            [insetStart(56), insetEnd(16)],
-            [insetEnd(64), insetEnd(16)],
-            [insetEnd(64), insetStart(8)],
-            [insetStart(56), insetStart(8)],
-        ],
-        [
-            [insetEnd(56), insetEnd(8)],
-            [insetStart(48), insetEnd(8)],
-            [insetStart(48), insetStart(0)],
-            [insetEnd(56), insetStart(0)],
-        ],
-        [
-            [insetEnd(48), insetStart(0)],
-            [insetStart(40), insetStart(0)],
-            [insetStart(40), insetEnd(8)],
-            [insetEnd(48), insetEnd(8)],
-        ],
-        [
-            [insetStart(48), insetEnd(16)],
-            [insetEnd(56), insetEnd(16)],
-            [insetEnd(56), insetStart(8)],
-            [insetStart(48), insetStart(8)],
-        ],
-        [
-            [insetStart(32), insetEnd(16)],
-            [insetEnd(40), insetEnd(16)],
-            [insetEnd(40), insetStart(8)],
-            [insetStart(32), insetStart(8)],
-        ],
-    ] as const
-    const triangleIndices = [0, 1, 2, 0, 2, 3]
-
-    for (let faceIndex = 0; faceIndex < faceCorners.length; faceIndex++) {
-        for (let vertexIndex = 0; vertexIndex < triangleIndices.length; vertexIndex++) {
-            assertUv(
-                uv,
-                faceIndex * triangleIndices.length + vertexIndex,
-                faceCorners[faceIndex][triangleIndices[vertexIndex]],
-            )
+    for (const [u, v, x, y, z] of samples) {
+        const geometry = geometryFor([[u, v, 255]])
+        assert.equal(geometry.getAttribute('position').count, 36)
+        const center = geometry.boundingBox!.getCenter(new THREE.Vector3())
+        for (const [axis, expected] of [x, y, z].entries()) {
+            const distance = center.getComponent(axis) - HAT.centerOffset[axis]
+            assert.equal(Math.floor((distance * 16) / HAT.pixelScale[axis] + 4), expected)
         }
     }
 })
@@ -140,12 +74,15 @@ test('uses the canonical three-pixel-wide UV regions for slim arms', () => {
 
     for (const representativePixel of representativePixels) {
         const geometry = geometryFor([representativePixel], slimArm)
-        assert.ok(geometry.getAttribute('position').count > 36)
+        assert.equal(geometry.getAttribute('position').count, 36)
     }
 })
 
 test('matches the mod default head voxel scale instead of the authored shell size', () => {
-    const geometry = geometryFor([])
+    const geometry = geometryFor([
+        [40, 8, 255],
+        [56, 15, 255],
+    ])
     const size = geometry.boundingBox!.getSize(new THREE.Vector3())
 
     assert.ok(Math.abs(size.x - 8 * 1.18 * (1 / 16)) < 1e-6)
@@ -157,7 +94,7 @@ test('samples every extrusion face from the center of its source texel', () => {
     const geometry = geometryFor([[43, 11, 255]])
     const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
 
-    for (let index = 36; index < uv.count; index++) {
+    for (let index = 0; index < uv.count; index++) {
         assert.ok(Math.abs(uv.getX(index) - 43.5 / 64) < 1e-7)
         assert.ok(Math.abs(uv.getY(index) - 11.5 / 64) < 1e-7)
     }
@@ -177,4 +114,65 @@ test('keeps the opaque side facing a translucent neighbour', () => {
         translucentPair.getAttribute('position').count,
         opaquePair.getAttribute('position').count + 6,
     )
+})
+
+test('transparent regions produce no shell and opaque neighbors have no internal faces', () => {
+    assert.equal(geometryFor([]).getAttribute('position').count, 0)
+    const geometry = geometryFor([
+        [42, 10, 255],
+        [43, 10, 255],
+    ])
+    assert.equal(geometry.getAttribute('position').count, 10 * 6)
+    for (const attribute of Object.values(geometry.attributes)) {
+        assert.ok(attribute.array.every(Number.isFinite))
+    }
+    const depth = geometry.boundingBox!.getSize(new THREE.Vector3()).z
+    assert.ok(Math.abs(depth * 16 - 1.23) < 1e-6)
+})
+
+test('three atlas faces paint one corner voxel without overlapping surfaces', () => {
+    const geometry = geometryFor([
+        [40, 8, 255],
+        [39, 8, 255],
+        [40, 7, 255],
+    ])
+    const normal = geometry.getAttribute('normal')
+    const uv = geometry.getAttribute('uv')
+    assert.equal(normal.count, 36)
+    for (let i = 0; i < normal.count; i++) {
+        const u = normal.getX(i) === 1 ? 39 : 40
+        const v = normal.getZ(i) === -1 || normal.getX(i) === 1 ? 8 : 7
+        assert.equal(uv.getX(i), (u + 0.5) / 64)
+        assert.equal(uv.getY(i), (v + 0.5) / 64)
+    }
+})
+
+test('an opaque stepped corner has exactly two oppositely wound triangles per edge', () => {
+    const geometry = geometryFor([
+        [40, 8, 255],
+        [41, 8, 255],
+        [40, 9, 255],
+        [38, 8, 255],
+    ])
+    const positions = geometry.getAttribute('position')
+    const edges = new Map<string, number>()
+    const vertex = (i: number) => new THREE.Vector3().fromBufferAttribute(positions, i)
+    for (let i = 0; i < positions.count; i += 3) {
+        const triangle = [vertex(i), vertex(i + 1), vertex(i + 2)]
+        const normal = new THREE.Triangle(...triangle).getNormal(new THREE.Vector3())
+        assert.ok(
+            normal.dot(
+                new THREE.Vector3().fromBufferAttribute(geometry.getAttribute('normal'), i),
+            ) > 0.999,
+        )
+        for (let j = 0; j < 3; j++) {
+            const edge = [triangle[j].toArray(), triangle[(j + 1) % 3].toArray()].join('/')
+            edges.set(edge, (edges.get(edge) ?? 0) + 1)
+        }
+    }
+    assert.ok(edges.size > 0)
+    for (const [edge, count] of edges) {
+        assert.equal(count, 1)
+        assert.equal(edges.get(edge.split('/').reverse().join('/')), 1)
+    }
 })

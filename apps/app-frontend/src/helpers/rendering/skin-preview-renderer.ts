@@ -27,6 +27,7 @@ class BatchSkinRenderer {
     private scene: THREE.Scene | null = null
     private camera: THREE.PerspectiveCamera | null = null
     private currentModel: THREE.Group | null = null
+    private readonly output = document.createElement('canvas')
     private readonly width: number
     private readonly height: number
 
@@ -37,6 +38,8 @@ class BatchSkinRenderer {
     ) {
         this.width = width
         this.height = height
+        this.output.width = width
+        this.output.height = height
     }
 
     private initializeRenderer(): void {
@@ -54,7 +57,8 @@ class BatchSkinRenderer {
         })
 
         this.renderer.outputColorSpace = THREE.SRGBColorSpace
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+        // Supersample at a fixed resolution regardless of the current display.
+        this.renderer.setPixelRatio(2)
         this.renderer.shadowMap.enabled = false
         this.renderer.toneMapping = THREE.NoToneMapping
         this.renderer.toneMappingExposure = 10.0
@@ -113,8 +117,14 @@ class BatchSkinRenderer {
 
         this.renderer.render(this.scene, this.camera)
 
+        const ctx = this.output.getContext('2d')
+        if (!ctx) throw new Error('Could not get a skin preview canvas context')
+        ctx.imageSmoothingQuality = 'high'
+        ctx.clearRect(0, 0, this.width, this.height)
+        ctx.drawImage(this.renderer.domElement, 0, 0, this.width, this.height)
+
         return await new Promise<Blob>((resolve, reject) => {
-            this.renderer!.domElement.toBlob(
+            this.output.toBlob(
                 (blob) => {
                     if (blob) {
                         resolve(blob)
@@ -158,7 +168,11 @@ class BatchSkinRenderer {
 
         this.currentModel.traverse((object) => {
             const mesh = object as THREE.Mesh
-            if (mesh.isMesh && mesh.userData.threeDSkinLayersApplied) {
+            if (!mesh.isMesh || !mesh.name.endsWith('_Layer')) return
+            const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+            for (const material of materials) material.dispose()
+            if (mesh.userData.threeDSkinLayersApplied) {
+                mesh.userData.skinLayerSourceGeometry?.dispose()
                 mesh.geometry.dispose()
             }
         })
@@ -172,6 +186,7 @@ class BatchSkinRenderer {
 
         if (this.renderer) {
             this.renderer.dispose()
+            this.renderer.forceContextLoss()
         }
 
         this.renderer = null

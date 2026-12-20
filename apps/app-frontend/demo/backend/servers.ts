@@ -18,7 +18,7 @@ import type { Handlers } from './types'
 import { isRecordedRemoteServer, pinRemoteServers } from './worlds'
 
 /** Where app-lib keeps managed servers on macOS (packages/app-lib/src/state/dirs.rs). */
-const SERVERS_DIR = '/Users/steve/Library/Application Support/red.ghs.axolotl/servers'
+const SERVERS_DIR = '/Users/steve/Library/Application Support/io.github.axlegacy.launcher/servers'
 const JAVA = '/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home/bin/java'
 
 type Line = { t: number; line: string }

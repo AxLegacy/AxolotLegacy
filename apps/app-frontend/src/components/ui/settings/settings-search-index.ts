@@ -124,7 +124,7 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
         label: message('app.appearance-settings.color-theme.title', 'Color theme'),
         description: message(
             'app.appearance-settings.color-theme.description',
-            'Select your preferred color theme for Axolotl Launcher.',
+            'Select your preferred color theme for Axolotl Legacy.',
         ),
     },
     {
@@ -468,7 +468,7 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
         targetId: 'settings-target-appearance-close-behavior',
         label: message(
             'app.appearance-settings.close-behavior.title',
-            'Choose how to close Axolotl Launcher',
+            'Choose how to close Axolotl Legacy',
         ),
         keywords: [
             message('app.appearance-settings.close-behavior.close', 'Close directly'),
@@ -616,12 +616,6 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
         ],
     },
     {
-        id: 'privacy-telemetry',
-        categoryId: 'privacy-data',
-        targetId: 'settings-target-privacy-telemetry',
-        label: message('app.settings.privacy.telemetry', 'Telemetry'),
-    },
-    {
         id: 'privacy-section',
         categoryId: 'privacy-data',
         targetId: 'settings-target-privacy',
@@ -640,7 +634,7 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
         label: message('app.settings.privacy.external-scheme', 'Allow external links'),
         description: message(
             'app.settings.privacy.external-scheme-description',
-            'Respond to axolotl:// links from browsers and other apps.',
+            'Respond to axlegacy:// links from browsers and other apps.',
         ),
     },
     {
@@ -650,7 +644,7 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
         label: message('app.settings.privacy.privileged-scheme', 'Allow privileged link actions'),
         description: message(
             'app.settings.privacy.privileged-scheme-description',
-            'Let axolotl:// links change settings and stop game processes.',
+            'Let axlegacy:// links change settings and stop game processes.',
         ),
     },
     // The instance-sync category had no entries at all, so none of its rows

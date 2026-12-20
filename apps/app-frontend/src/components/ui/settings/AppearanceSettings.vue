@@ -95,7 +95,7 @@ const messages = defineMessages({
     },
     colorThemeDescription: {
         id: 'app.appearance-settings.color-theme.description',
-        defaultMessage: 'Select your preferred color theme for Axolotl Launcher.',
+        defaultMessage: 'Select your preferred color theme for Axolotl Legacy.',
     },
     themeSuiteTitle: {
         id: 'app.appearance-settings.theme-suite.title',
@@ -117,6 +117,10 @@ const messages = defineMessages({
     accentColorDescription: {
         id: 'app.appearance-settings.accent-color.description',
         defaultMessage: 'Choose the color used for buttons, selections, and highlights.',
+    },
+    accentColorGold: {
+        id: 'app.appearance-settings.accent-color.gold',
+        defaultMessage: 'Legacy Gold',
     },
     accentColorPink: {
         id: 'app.appearance-settings.accent-color.pink',
@@ -262,7 +266,7 @@ const messages = defineMessages({
     },
     closeBehaviorTitle: {
         id: 'app.appearance-settings.close-behavior.title',
-        defaultMessage: 'Choose how to close Axolotl Launcher',
+        defaultMessage: 'Choose how to close Axolotl Legacy',
     },
     closeBehaviorDescription: {
         id: 'app.appearance-settings.close-behavior.description',
@@ -573,6 +577,7 @@ const accentColorOptions: Array<{
     color: string
     label: MessageDescriptor
 }> = [
+    { value: 'gold', color: 'var(--color-gold)', label: messages.accentColorGold },
     { value: 'pink', color: 'var(--color-pink)', label: messages.accentColorPink },
     { value: 'orange', color: 'var(--color-orange)', label: messages.accentColorOrange },
     { value: 'green', color: 'var(--color-green)', label: messages.accentColorGreen },
@@ -862,7 +867,7 @@ watch(
                         "
                         :disabled="themeStore.systemAccentSupported !== true"
                         :selected="isSystemAccent"
-                        :background="themeStore.systemAccentColor ?? 'var(--color-pink)'"
+                        :background="themeStore.systemAccentColor ?? 'var(--color-gold)'"
                         class="basis-[8.25rem]"
                         @click="
                             () => {

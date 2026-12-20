@@ -103,7 +103,7 @@ jobs:
           release_args=(
             --draft
             --notes-file "$release_notes"
-            --title "Axolotl Launcher ${RELEASE_TAG}"
+            --title "Axolotl Legacy ${RELEASE_TAG}"
           )
           if [[ "${RELEASE_TAG}" == *-* ]]; then
             release_args+=(--prerelease)
@@ -253,7 +253,7 @@ jobs:
           name: macos-${{ matrix.target }}
           overwrite: true
           path: |
-            target/${{ matrix.target }}/release/Axolotl Launcher
+            target/${{ matrix.target }}/release/Axolotl Legacy
             target/${{ matrix.target }}/release/axolotl-build.json
           retention-days: 7
           if-no-files-found: error
@@ -374,6 +374,7 @@ jobs:
           node scripts/axolotl/finalize-github-release.mjs "$RELEASE_TAG" release-check "${args[@]}"
 
       - name: Build Update Server artifact catalog
+        if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' }}
         run: |
           node scripts/axolotl/create-update-server-catalog.mjs \
             release-check/release.json \
@@ -393,7 +394,7 @@ jobs:
   notify-discord:
     name: Notify Discord
     needs: [verify-and-publish, notify-update-server]
-    if: ${{ !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'discord') }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'discord') }}
     permissions:
       contents: read
     uses: ./.github/workflows/discord-release.yml
@@ -406,7 +407,7 @@ jobs:
     name: Notify Update Server
     needs: verify-and-publish
     timeout-minutes: 45
-    if: ${{ !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'update-server') }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'update-server') }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
@@ -436,7 +437,7 @@ jobs:
   sync-website-release-data:
     name: Sync release data to the website repository
     needs: [verify-and-publish]
-    if: ${{ !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'website') }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'website') }}
     uses: ./.github/workflows/sync-website-release-data.yml
     with:
       tag: ${{ inputs.tag || github.ref_name }}
@@ -449,7 +450,7 @@ jobs:
   mirror-cnb:
     name: Mirror release to CNB
     needs: verify-and-publish
-    if: ${{ !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'cnb') }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'cnb') }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
@@ -479,7 +480,7 @@ jobs:
             exit 1
           fi
 
-          cnb_url="${CNB_REPO_URL_HTTPS:-https://cnb.cool/axlmc/Axolotl.git}"
+          cnb_url="${CNB_REPO_URL_HTTPS:?Set the Legacy CNB repository explicitly}"
           token_user="${CNB_TOKEN_USER_NAME:-cnb}"
           auth="$(printf '%s:%s' "$token_user" "$CNB_TOKEN" | base64 -w0)"
           git_cnb() {
@@ -498,7 +499,7 @@ jobs:
   mirror-aliyunoss:
     name: Mirror release to Aliyun OSS
     needs: verify-and-publish
-    if: ${{ !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'aliyunoss') }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'aliyunoss') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -538,7 +539,7 @@ jobs:
   mirror-gitlink:
     name: Mirror release to GitLink
     needs: verify-and-publish
-    if: ${{ !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'gitlink') }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'gitlink') }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code

@@ -183,7 +183,7 @@ pub async fn login<R: Runtime>(
             },
         )?),
     )
-    .title("Sign into Axolotl Launcher")
+    .title("Sign into Axolotl Legacy")
     .always_on_top(true)
     .center()
     .initialization_script(help_bar_script)
@@ -266,8 +266,10 @@ pub async fn browser_login<R: Runtime>(
     app: tauri::AppHandle<R>,
 ) -> Result<Option<Credentials>> {
     let (listen_socket_tx, listen_socket) = oneshot::channel();
-    let callback_address =
-        SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 53682);
+    let callback_address = SocketAddr::new(
+        IpAddr::V4(Ipv4Addr::LOCALHOST),
+        minecraft_auth::browser_auth_callback_port(),
+    );
     let auth_code = tokio::spawn(oauth_utils::auth_code_reply::listen_fixed(
         callback_address,
         listen_socket_tx,

@@ -12,7 +12,7 @@ interface StoredPreview {
 export class SkinPreviewStorage {
     // Changing the database name invalidates thumbnails rendered with an older
     // skin-layer renderer, so list thumbnails always match the live preview.
-    private dbName = 'skin-previews-v3'
+    private dbName = 'skin-previews-v6'
     private version = 1
     private db: IDBDatabase | null = null
 

@@ -14,7 +14,7 @@ let
   axolotl = callPackage ./axolotl.nix { inherit inputs; };
 in
 buildFHSEnv {
-  name = "axolotl-launcher";
+  name = "axolotl-legacy";
   targetPkgs =
     pkgs:
     builtins.concatLists [
@@ -63,6 +63,6 @@ buildFHSEnv {
     set +o allexport
   '';
   runScript = ''
-    "${axolotl}/bin/Axolotl Launcher"
+    "${axolotl}/bin/Axolotl Legacy"
   '';
 }

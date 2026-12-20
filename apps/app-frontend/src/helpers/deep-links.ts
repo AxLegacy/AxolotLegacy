@@ -21,7 +21,6 @@ const SETTINGS_TABS = new Set<string>(
 )
 
 const LAB_TOOLS = new Set([
-    'skin-editor',
     'gradient-text',
     'recipe-generator',
     'seed-map',

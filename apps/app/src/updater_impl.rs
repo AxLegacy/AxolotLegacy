@@ -27,12 +27,38 @@ use theseus::{
 use tokio::time::Instant;
 use url::Url;
 
-const UPDATE_SERVER_LATEST_URL: &str = "https://update.axlmc.org/latest";
-const UPDATE_SERVER_API: &str = "https://update.axlmc.org/api/versions";
-const UPDATE_ARTIFACT_BASE: &str = "https://dist.axlmc.org/";
+const DEFAULT_UPDATE_LATEST_URL: &str =
+    "https://github.com/AxLegacy/AxolotLegacy/releases/latest/download/latest.json";
+const DEFAULT_UPDATE_ARTIFACT_BASE: &str =
+    "https://github.com/AxLegacy/AxolotLegacy/";
 const GITHUB_RELEASE_BASE: &str =
-    "https://github.com/Axolotl-Launcher/Axolotl/releases/download/";
-const UPDATE_NODE_DNS: &str = "saas.sin.fan";
+    "https://github.com/AxLegacy/AxolotLegacy/releases/download/";
+
+fn update_server_latest_url() -> &'static str {
+    option_env!("AXLEGACY_UPDATE_SERVER_LATEST_URL")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or(DEFAULT_UPDATE_LATEST_URL)
+}
+
+fn update_server_api_url() -> Option<&'static str> {
+    option_env!("AXLEGACY_UPDATE_SERVER_API")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+}
+
+fn update_artifact_base_url() -> &'static str {
+    option_env!("AXLEGACY_UPDATE_ARTIFACT_BASE")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or(DEFAULT_UPDATE_ARTIFACT_BASE)
+}
+
+fn update_node_dns() -> Option<&'static str> {
+    option_env!("AXLEGACY_UPDATE_NODE_DNS")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+}
 const UPDATE_NODE_PROBE_TIMEOUT: Duration = Duration::from_secs(8);
 const UPDATE_NODE_PROBE_BYTES: u64 = 4 * 1024 * 1024;
 const UPDATE_NODE_PROBE_GRACE: Duration = Duration::from_secs(1);
@@ -110,7 +136,7 @@ impl PendingUpdate {
     pub fn install(self, restart: bool) -> std::result::Result<(), String> {
         match self {
             Self::Installer(_, _, UpdateMethod::Manual) => {
-                Err("This copy of Axolotl Launcher cannot update itself".into())
+                Err("This copy of Axolotl Legacy cannot update itself".into())
             }
             Self::Installer(update, data, method) => {
                 if let Some(installer) = method.package_installer() {
@@ -190,11 +216,16 @@ async fn fetch_update_artifact(
 }
 
 async fn fetch_update_release(version: &str) -> Result<VersionEntry> {
+    let api_url = update_server_api_url().ok_or_else(|| {
+        theseus::Error::from(theseus::ErrorKind::OtherError(
+            "Update catalog server is not configured in this build".to_string(),
+        ))
+    })?;
     let response = theseus::http_client_builder()
         .user_agent(launcher_user_agent())
         .timeout(UPDATE_DOWNLOAD_TIMEOUT)
         .build()?
-        .get(UPDATE_SERVER_API)
+        .get(api_url)
         .send()
         .await?;
 
@@ -322,7 +353,7 @@ fn select_portable_artifact(
         }
     };
     let expected =
-        format!("Axolotl_Launcher_{}_{suffix}_portable.zip", release.version);
+        format!("Axolotl_Legacy_{}_{suffix}_portable.zip", release.version);
     let mut matches = release.artifacts.iter().filter(|entry| {
         entry.kind == "portable"
             && entry.variant.as_deref() == Some("portable")
@@ -441,7 +472,7 @@ fn update_platform() -> Result<&'static str> {
 }
 
 fn update_endpoint() -> Result<Url> {
-    Url::parse(UPDATE_SERVER_LATEST_URL).map_err(|error| {
+    Url::parse(update_server_latest_url()).map_err(|error| {
         theseus::Error::from(theseus::ErrorKind::OtherError(error.to_string()))
             .into()
     })
@@ -455,13 +486,17 @@ fn update_artifact_url(relative_path: &str) -> Result<Url> {
             Error::Network("Invalid update artifact path".to_string()).into()
         );
     }
-    let base = Url::parse(UPDATE_ARTIFACT_BASE)
+    let base = Url::parse(update_artifact_base_url())
         .map_err(|error| Error::Network(error.to_string()))?;
+    let expected_prefix = format!(
+        "{}/dist/",
+        base.path().trim_end_matches('/')
+    );
     let url = base
         .join(relative_path)
         .map_err(|error| Error::Network(error.to_string()))?;
     if url.origin() != base.origin()
-        || !url.path().starts_with("/dist/")
+        || !url.path().starts_with(&expected_prefix)
         || url.query().is_some()
         || url.fragment().is_some()
     {
@@ -473,14 +508,16 @@ fn update_artifact_url(relative_path: &str) -> Result<Url> {
 }
 
 fn github_release_artifact_url(distribution: &Url) -> Option<Url> {
-    let origin = Url::parse(UPDATE_ARTIFACT_BASE).ok()?;
+    let origin = Url::parse(update_artifact_base_url()).ok()?;
     if distribution.origin() != origin.origin()
         || distribution.query().is_some()
         || distribution.fragment().is_some()
     {
         return None;
     }
-    let mut segments = distribution.path_segments()?;
+    let base_prefix = origin.path().trim_end_matches('/');
+    let rest = distribution.path().strip_prefix(base_prefix)?;
+    let mut segments = rest.trim_start_matches('/').split('/');
     if segments.next()? != "dist" {
         return None;
     }
@@ -637,6 +674,9 @@ pub async fn check_app_update<R: Runtime>(
     webview: Webview<R>,
     channel: String,
 ) -> Result<Option<UpdateMetadata>> {
+    if !crate::are_updates_enabled() {
+        return Ok(None);
+    }
     check_with_updater(&webview, &channel).await
 }
 
@@ -698,7 +738,10 @@ async fn select_update_nodes(
     asset: &UpdateArtifact,
     proxy: &theseus::ProxyConfig,
 ) -> Vec<(reqwest::Client, SocketAddr)> {
-    let origin = Url::parse(UPDATE_ARTIFACT_BASE)
+    let Some(node_dns) = update_node_dns() else {
+        return Vec::new();
+    };
+    let origin = Url::parse(update_artifact_base_url())
         .expect("the update distribution origin is a valid URL");
     if asset.url.origin() != origin.origin()
         || proxy.mode == theseus::ProxyMode::Custom
@@ -709,7 +752,7 @@ async fn select_update_nodes(
     let mut deadline = Instant::now() + UPDATE_NODE_PROBE_TIMEOUT;
     let Ok(Ok(addresses)) = tokio::time::timeout_at(
         deadline,
-        tokio::net::lookup_host((UPDATE_NODE_DNS, 443)),
+        tokio::net::lookup_host((node_dns, 443)),
     )
     .await
     else {
@@ -936,7 +979,7 @@ pub async fn enqueue_update_for_installation<R: Runtime>(
     let checked = webview.resources_table().get::<CheckedUpdate>(rid)?;
     if checked.install_method == UpdateMethod::Manual {
         return Err(catalog_error(
-            "This copy of Axolotl Launcher cannot update itself. Download the new version from the website or update it with your package manager.".into(),
+            "This copy of Axolotl Legacy cannot update itself. Download the new version from the website or update it with your package manager.".into(),
         ));
     }
     let update = &checked.update;
@@ -1068,8 +1111,8 @@ pub enum UpdateMethod {
 }
 
 /// Package name of the launcher in both the .deb and the .rpm: the Tauri
-/// bundler kebab-cases the product name ("Axolotl Launcher").
-const PACKAGE_NAME: &str = "axolotl-launcher";
+/// bundler kebab-cases the product name ("Axolotl Legacy").
+const PACKAGE_NAME: &str = "axolotl-legacy";
 
 /// The package manager command that installs an update package.
 pub struct PackageInstaller {
@@ -1374,11 +1417,11 @@ fn write_package_exclusively(
 #[cfg(test)]
 mod tests {
     use super::{
-        LinuxHost, UPDATE_SERVER_API, UpdateMethod, VersionEntry,
+        DEFAULT_UPDATE_LATEST_URL, LinuxHost, UpdateMethod, VersionEntry,
         dpkg_list_contains, github_release_artifact_url, linux_update_method,
         select_package_artifact, select_portable_artifact,
         select_update_artifact, update_artifact_url, update_endpoint,
-        verify_update_signature, with_staged_package,
+        update_server_api_url, verify_update_signature, with_staged_package,
         write_package_exclusively,
     };
     use base64::{Engine, engine::general_purpose::STANDARD};
@@ -1942,14 +1985,14 @@ mod tests {
         serde_json::from_value(serde_json::json!({
             "version": "1.10.5",
             "artifacts": [
-                artifact("installer", Some("rpm"), "x86_64", "Axolotl.Launcher-1.10.5-1.x86_64.rpm"),
-                artifact("installer", Some("appimage"), "x86_64", "Axolotl.Launcher_1.10.5_amd64.AppImage"),
-                artifact("updater", Some("tauri"), "x86_64", "Axolotl.Launcher_1.10.5_amd64.AppImage.tar.gz"),
-                artifact("installer", Some("deb"), "x86_64", "Axolotl.Launcher_1.10.5_amd64.deb"),
-                artifact("installer", Some("deb"), "aarch64", "Axolotl.Launcher_1.10.5_arm64.deb"),
-                artifact("signature", None, "", "Axolotl.Launcher-1.10.5-1.x86_64.rpm.sig"),
-                artifact("signature", None, "", "Axolotl.Launcher_1.10.5_amd64.AppImage.tar.gz.sig"),
-                artifact("signature", None, "", "Axolotl.Launcher_1.10.5_amd64.deb.sig"),
+                artifact("installer", Some("rpm"), "x86_64", "Axolotl.Legacy-1.10.5-1.x86_64.rpm"),
+                artifact("installer", Some("appimage"), "x86_64", "Axolotl.Legacy_1.10.5_amd64.AppImage"),
+                artifact("updater", Some("tauri"), "x86_64", "Axolotl.Legacy_1.10.5_amd64.AppImage.tar.gz"),
+                artifact("installer", Some("deb"), "x86_64", "Axolotl.Legacy_1.10.5_amd64.deb"),
+                artifact("installer", Some("deb"), "aarch64", "Axolotl.Legacy_1.10.5_arm64.deb"),
+                artifact("signature", None, "", "Axolotl.Legacy-1.10.5-1.x86_64.rpm.sig"),
+                artifact("signature", None, "", "Axolotl.Legacy_1.10.5_amd64.AppImage.tar.gz.sig"),
+                artifact("signature", None, "", "Axolotl.Legacy_1.10.5_amd64.deb.sig"),
             ]
         }))
         .unwrap()
@@ -1960,8 +2003,8 @@ mod tests {
         let mut release = linux_release();
         release.artifacts.retain(|entry| entry.kind != "signature");
         for (variant, filename) in [
-            ("deb", "Axolotl.Launcher_1.10.5_amd64.deb"),
-            ("rpm", "Axolotl.Launcher-1.10.5-1.x86_64.rpm"),
+            ("deb", "Axolotl.Legacy_1.10.5_amd64.deb"),
+            ("rpm", "Axolotl.Legacy-1.10.5-1.x86_64.rpm"),
         ] {
             let package =
                 select_package_artifact(&release, variant, "x86_64").unwrap();
@@ -2048,16 +2091,16 @@ mod tests {
         let list = "/.
 /usr
 /usr/bin
-/usr/bin/Axolotl Launcher
-                    /usr/share/applications/Axolotl Launcher.desktop
+/usr/bin/Axolotl Legacy
+                    /usr/share/applications/Axolotl Legacy.desktop
 ";
         assert!(dpkg_list_contains(
             list,
-            std::path::Path::new("/usr/bin/Axolotl Launcher")
+            std::path::Path::new("/usr/bin/Axolotl Legacy")
         ));
         assert!(!dpkg_list_contains(
             list,
-            std::path::Path::new("/home/me/Applications/Axolotl Launcher")
+            std::path::Path::new("/home/me/Applications/Axolotl Legacy")
         ));
         assert!(!dpkg_list_contains("", std::path::Path::new("/usr/bin/x")));
     }
@@ -2066,7 +2109,7 @@ mod tests {
     fn portable_selection_requires_its_own_exact_versioned_package() {
         let portable = serde_json::json!({
             "kind": "portable", "variant": "portable", "platform": "windows", "architecture": "x86_64",
-            "relative_path": "dist/1.11.0/Axolotl_Launcher_1.11.0_x64_portable.zip",
+            "relative_path": "dist/1.11.0/Axolotl_Legacy_1.11.0_x64_portable.zip",
             "sha256": "a".repeat(64), "size": 123, "signature": "portable signature"
         });
         let release = |entry| {
@@ -2090,7 +2133,7 @@ mod tests {
         let mut arm64 = portable.clone();
         arm64["architecture"] = serde_json::json!("aarch64");
         arm64["relative_path"] = serde_json::json!(
-            "dist/1.11.0/Axolotl_Launcher_1.11.0_arm64_portable.zip"
+            "dist/1.11.0/Axolotl_Legacy_1.11.0_arm64_portable.zip"
         );
         assert!(
             select_portable_artifact(&release(arm64.clone()), "aarch64")
@@ -2107,7 +2150,7 @@ mod tests {
             (
                 "relative_path",
                 serde_json::json!(
-                    "dist/1.10.0/Axolotl_Launcher_1.10.0_x64_portable.zip"
+                    "dist/1.10.0/Axolotl_Legacy_1.10.0_x64_portable.zip"
                 ),
             ),
         ] {
@@ -2169,12 +2212,12 @@ mod tests {
     }
 
     #[test]
-    fn metadata_endpoints_stay_on_update_server() {
+    fn metadata_endpoints_default_to_github_releases() {
         assert_eq!(
             update_endpoint().unwrap().as_str(),
-            "https://update.axlmc.org/latest"
+            DEFAULT_UPDATE_LATEST_URL
         );
-        assert_eq!(UPDATE_SERVER_API, "https://update.axlmc.org/api/versions");
+        assert_eq!(update_server_api_url(), None);
     }
 
     #[test]
@@ -2184,30 +2227,27 @@ mod tests {
             "/dist/1.10.0/Axolotl_x64-setup.nsis.zip",
         ] {
             let url = update_artifact_url(path).unwrap();
-            assert_eq!(url.host_str(), Some("dist.axlmc.org"));
+            assert_eq!(url.host_str(), Some("github.com"));
             assert_eq!(url.scheme(), "https");
-            assert_eq!(
-                url.path().trim_start_matches('/'),
-                path.trim_start_matches('/')
-            );
+            assert!(url.path().ends_with(path.trim_start_matches('/')));
         }
     }
 
     #[test]
     fn github_fallback_preserves_the_catalog_version_and_artifact_name() {
         let url = update_artifact_url(
-            "dist/1.11.2-beta.3/Axolotl%20Launcher.nsis.zip",
+            "dist/1.11.2-beta.3/Axolotl%20Legacy.nsis.zip",
         )
         .unwrap();
         assert_eq!(
             github_release_artifact_url(&url).unwrap().as_str(),
-            "https://github.com/Axolotl-Launcher/Axolotl/releases/download/v1.11.2-beta.3/Axolotl%20Launcher.nsis.zip",
+            "https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.11.2-beta.3/Axolotl%20Legacy.nsis.zip",
         );
         for value in [
             "https://example.test/dist/1.11.2/file.zip",
-            "https://dist.axlmc.org/dist/1.11.2/extra/file.zip",
-            "https://dist.axlmc.org/dist/unversioned/file.zip",
-            "https://dist.axlmc.org/dist/1.11.2/file.zip?key=value",
+            "https://github.com/AxLegacy/AxolotLegacy/dist/1.11.2/extra/file.zip",
+            "https://github.com/AxLegacy/AxolotLegacy/dist/unversioned/file.zip",
+            "https://github.com/AxLegacy/AxolotLegacy/dist/1.11.2/file.zip?key=value",
         ] {
             assert!(
                 github_release_artifact_url(&url::Url::parse(value).unwrap())
@@ -2219,12 +2259,12 @@ mod tests {
     #[test]
     fn manifest_paths_keep_their_encoding_on_distribution() {
         let manifest_url = url::Url::parse(
-            "https://update.axlmc.org/dist/1.10.0/Axolotl%20Launcher%25.zip",
+            "https://example.invalid/dist/1.10.0/Axolotl%20Legacy%25.zip",
         )
         .unwrap();
         assert_eq!(
             update_artifact_url(manifest_url.path()).unwrap().as_str(),
-            "https://dist.axlmc.org/dist/1.10.0/Axolotl%20Launcher%25.zip"
+            "https://github.com/AxLegacy/AxolotLegacy/dist/1.10.0/Axolotl%20Legacy%25.zip"
         );
     }
 

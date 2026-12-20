@@ -46,6 +46,7 @@ permissions:
 
 jobs:
     sync:
+        if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && vars.WEBSITE_REPOSITORY != '' }}
         name: Publish release data to the website repository
         runs-on: ubuntu-24.04
         timeout-minutes: 15
@@ -54,7 +55,7 @@ jobs:
             cancel-in-progress: false
         env:
             RELEASE_TAG: ${{ inputs.tag }}
-            WEBSITE_REPOSITORY: ${{ vars.WEBSITE_REPOSITORY || 'Axolotl-Launcher/Axolotl-Website' }}
+            WEBSITE_REPOSITORY: ${{ vars.WEBSITE_REPOSITORY }}
         steps:
             - name: Check website synchronization configuration
               id: config

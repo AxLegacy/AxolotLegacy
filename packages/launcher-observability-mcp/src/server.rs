@@ -213,7 +213,7 @@ impl ServerHandler for Handler {
     fn get_info(&self) -> ServerConfig {
         let mut info = ServerConfig::default();
         info.server_info = Implementation::new(
-            "axolotl-observability",
+            "axolotl-legacy-observability",
             self.shared.version.clone(),
         );
         info.capabilities =

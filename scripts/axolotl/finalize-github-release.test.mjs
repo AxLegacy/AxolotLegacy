@@ -17,7 +17,7 @@ const names = [
     'Axolotl_aarch64.AppImage.tar.gz',
     'Axolotl_amd64.AppImage.tar.gz',
     'Axolotl_x64-setup.nsis.zip',
-    'Axolotl_Launcher_1.11.0-beta.1_x64_portable.zip',
+    'Axolotl_Legacy_1.11.0-beta.1_x64_portable.zip',
 ]
 
 function fixture(t, releaseTag = tag) {
@@ -50,7 +50,7 @@ function fixture(t, releaseTag = tag) {
         assert.deepEqual(args.slice(2, 5), [
             releaseTag,
             '--repo',
-            process.env.GITHUB_REPOSITORY || 'Axolotl-Launcher/Axolotl',
+            process.env.GITHUB_REPOSITORY || 'AxLegacy/AxolotLegacy',
         ])
         if (args[1] === 'download') {
             const output = args[args.indexOf('--dir') + 1]
@@ -83,7 +83,7 @@ function fixture(t, releaseTag = tag) {
 
 test('publish draft assets, refresh public metadata and preserve the manifest on retry', (t) => {
     const { directory, state, run } = fixture(t)
-    const release = finalizeGithubRelease(tag, directory, { run })
+    const release = finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     assert.equal(release.draft, false)
     assert.equal(release.assets.length, 11)
     assert.equal(
@@ -98,16 +98,25 @@ test('publish draft assets, refresh public metadata and preserve the manifest on
     const mutationCount = () =>
         state.calls.filter((args) => ['upload', 'edit'].includes(args[1])).length
     assert.equal(mutationCount(), 2)
-    finalizeGithubRelease(tag, directory, { run, publishedOnly: true })
-    finalizeGithubRelease(tag, directory, { run })
+    finalizeGithubRelease(tag, directory, { run, publishedOnly: true, updaterEnabled: true })
+    finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     assert.equal(mutationCount(), 2)
     assert.equal(fs.readFileSync(path.join(directory, 'latest.json'), 'utf8'), original)
+})
+
+test('publish full packages without updater signatures when updater is disabled', (t) => {
+    const { directory, state, run } = fixture(t, 'v1.0.0')
+    state.release.assets = state.release.assets.filter((asset) => !asset.name.endsWith('.sig'))
+    const release = finalizeGithubRelease('v1.0.0', directory, { run, updaterEnabled: false })
+    assert.equal(release.draft, false)
+    assert.equal(state.manifest, undefined)
+    assert(!state.calls.some((args) => args[1] === 'download' || args[1] === 'upload'))
 })
 
 test('downstream-only recovery refuses a draft without mutating it', (t) => {
     const { directory, state, run } = fixture(t)
     assert.throws(
-        () => finalizeGithubRelease(tag, directory, { run, publishedOnly: true }),
+        () => finalizeGithubRelease(tag, directory, { run, publishedOnly: true, updaterEnabled: true }),
         /must be published/,
     )
     assert.equal(state.calls.length, 2)
@@ -116,24 +125,30 @@ test('downstream-only recovery refuses a draft without mutating it', (t) => {
 test('missing signatures stop publication before uploading a manifest', (t) => {
     const { directory, state, run } = fixture(t)
     state.omitSignature = true
-    assert.throws(() => finalizeGithubRelease(tag, directory, { run }), /Missing updater signature/)
+    assert.throws(
+        () => finalizeGithubRelease(tag, directory, { run, updaterEnabled: true }),
+        /Missing updater signature/,
+    )
     assert(!state.calls.some((args) => ['upload', 'edit'].includes(args[1])))
 })
 
 test('a damaged published manifest is not silently overwritten', (t) => {
     const { directory, state, run } = fixture(t)
-    finalizeGithubRelease(tag, directory, { run })
+    finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     const manifest = JSON.parse(state.manifest)
     manifest.platforms['darwin-aarch64'].signature = 'different signature'.repeat(4)
     state.manifest = JSON.stringify(manifest)
     state.calls.length = 0
-    assert.throws(() => finalizeGithubRelease(tag, directory, { run }), /does not match/)
+    assert.throws(
+        () => finalizeGithubRelease(tag, directory, { run, updaterEnabled: true }),
+        /does not match/,
+    )
     assert(!state.calls.some((args) => ['upload', 'edit'].includes(args[1])))
 })
 
 test('a published manifest without SHA-256 entries is preserved', (t) => {
     const { directory, state, run } = fixture(t)
-    finalizeGithubRelease(tag, directory, { run })
+    finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     const manifest = JSON.parse(state.manifest)
     for (const update of Object.values(manifest.platforms)) delete update.sha256
     state.manifest = JSON.stringify(manifest)
@@ -142,7 +157,7 @@ test('a published manifest without SHA-256 entries is preserved', (t) => {
     const log = console.log
     console.log = (message) => logs.push(String(message))
     try {
-        finalizeGithubRelease(tag, directory, { run })
+        finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     } finally {
         console.log = log
     }
@@ -154,58 +169,67 @@ test('a published manifest without SHA-256 entries is preserved', (t) => {
 
 test('a published manifest with a divergent SHA-256 is rejected', (t) => {
     const { directory, state, run } = fixture(t)
-    finalizeGithubRelease(tag, directory, { run })
+    finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     const manifest = JSON.parse(state.manifest)
     manifest.platforms['windows-x86_64'].sha256 = createHash('sha256').update('other').digest('hex')
     state.manifest = JSON.stringify(manifest)
     state.calls.length = 0
-    assert.throws(() => finalizeGithubRelease(tag, directory, { run }), /does not match/)
+    assert.throws(
+        () => finalizeGithubRelease(tag, directory, { run, updaterEnabled: true }),
+        /does not match/,
+    )
     assert(!state.calls.some((args) => ['upload', 'edit'].includes(args[1])))
 })
 
 test('a published manifest with a divergent portable artifact is rejected', (t) => {
     const { directory, state, run } = fixture(t)
-    finalizeGithubRelease(tag, directory, { run })
+    finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     const manifest = JSON.parse(state.manifest)
     assert.equal(manifest.artifacts.portable.name, names[4])
     manifest.artifacts.portable.sha256 = createHash('sha256').update('other').digest('hex')
     state.manifest = JSON.stringify(manifest)
     state.calls.length = 0
-    assert.throws(() => finalizeGithubRelease(tag, directory, { run }), /does not match/)
+    assert.throws(
+        () => finalizeGithubRelease(tag, directory, { run, updaterEnabled: true }),
+        /does not match/,
+    )
     assert(!state.calls.some((args) => ['upload', 'edit'].includes(args[1])))
 })
 
 test('a published portable signature or size cannot diverge from its own release asset', (t) => {
     for (const field of ['signature', 'size']) {
         const { directory, state, run } = fixture(t)
-        finalizeGithubRelease(tag, directory, { run })
+        finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
         const manifest = JSON.parse(state.manifest)
         manifest.artifacts.portable[field] = field === 'signature' ? 'different'.repeat(12) : 1235
         state.manifest = JSON.stringify(manifest)
-        assert.throws(() => finalizeGithubRelease(tag, directory, { run }), /does not match/)
+        assert.throws(
+            () => finalizeGithubRelease(tag, directory, { run, updaterEnabled: true }),
+            /does not match/,
+        )
     }
 })
 
 test('a release older than the artifact field keeps verifying without it', (t) => {
-    const { directory, state, run } = fixture(t, 'v1.10.4')
+    const { directory, state, run } = fixture(t, 'v0.9.0')
     state.release.assets = state.release.assets.filter((asset) => !asset.name.includes('portable'))
-    finalizeGithubRelease('v1.10.4', directory, { run })
+    finalizeGithubRelease('v0.9.0', directory, { run, updaterEnabled: true })
     assert.equal(JSON.parse(state.manifest).artifacts, undefined)
     state.calls.length = 0
-    finalizeGithubRelease('v1.10.4', directory, { run })
+    finalizeGithubRelease('v0.9.0', directory, { run, updaterEnabled: true })
     assert(!state.calls.some((args) => ['upload', 'edit'].includes(args[1])))
 })
 
 test('a release at or above the artifact field must publish it', (t) => {
     const { directory, state, run } = fixture(t)
-    finalizeGithubRelease(tag, directory, { run })
+    finalizeGithubRelease(tag, directory, { run, updaterEnabled: true })
     const published = JSON.parse(state.manifest)
     assert.ok(published.artifacts)
     delete published.artifacts
     state.manifest = JSON.stringify(published)
     state.calls.length = 0
     assert.throws(
-        () => finalizeGithubRelease(tag, directory, { run }),
+        () => finalizeGithubRelease(tag, directory, { run, updaterEnabled: true }),
         /is missing the portable artifact|does not match/,
     )
 })

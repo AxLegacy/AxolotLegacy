@@ -158,7 +158,7 @@ pub async fn install_import_instance(
     // after the import; a symlink into it would dangle immediately.
     if symlink
         && base_path
-            .starts_with(std::env::temp_dir().join("axolotl-launcher-import"))
+            .starts_with(std::env::temp_dir().join("axolotl-legacy-import"))
     {
         return Err(theseus::Error::from(theseus::ErrorKind::InputError(
             "Symbolic-link import is unavailable for extracted archives: \

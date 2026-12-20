@@ -59,8 +59,8 @@ function setup(label) {
     const target = path.join(directory, `${label} 中文 portable`)
     const stage = path.join(target, '.axolotl-update-fixture')
     fs.mkdirSync(path.join(stage, 'payload'), { recursive: true })
-    fs.mkdirSync(path.join(target, '.Axolotl'))
-    fs.writeFileSync(path.join(target, '.Axolotl/app.db'), 'keep database')
+    fs.mkdirSync(path.join(target, '.AxLegacy'))
+    fs.writeFileSync(path.join(target, '.AxLegacy/app.db'), 'keep database')
     fs.writeFileSync(path.join(target, 'user.txt'), 'keep user file')
     const marker = path.join(target, 'restarted')
     const next = path.join(directory, `${label}.exe`)
@@ -86,7 +86,7 @@ function setup(label) {
     fs.copyFileSync(helper, executable)
     const original = fs.readFileSync(executable)
     const files = [
-        ['Axolotl Launcher.exe', fs.readFileSync(next)],
+        ['Axolotl Legacy.exe', fs.readFileSync(next)],
         ['axolotl-updater.exe', fs.readFileSync(helper)],
         ['resources/blockbench-skin/index.html', Buffer.from('new resources')],
         ['resources/seed-map/axolotl-cubiomes.dll', Buffer.from('fixture native resource')],
@@ -145,7 +145,7 @@ for (const restart of [false, true]) {
                 if (restart) await until(() => fs.existsSync(fixture.marker))
                 else assert.equal(fs.existsSync(fixture.marker), false)
                 assert.equal(
-                    fs.readFileSync(path.join(fixture.target, '.Axolotl/app.db'), 'utf8'),
+                    fs.readFileSync(path.join(fixture.target, '.AxLegacy/app.db'), 'utf8'),
                     'keep database',
                 )
                 assert.equal(

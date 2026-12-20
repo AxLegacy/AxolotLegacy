@@ -2,6 +2,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 <script setup lang="ts">
+import { AxolotlBrandConfig } from '@/config'
+
 import { ExternalIcon, ShieldIcon, SpinnerIcon } from '@modrinth/assets'
 import {
     Button,
@@ -24,7 +26,6 @@ const CONSENT_VERSION = 1
 const { formatMessage } = useVIntl()
 const { handleError } = injectNotificationManager()
 const modal = ref<InstanceType<typeof NewModal>>()
-const telemetry = ref(true)
 const discordRpc = ref(true)
 const saving = ref(false)
 
@@ -36,16 +37,7 @@ const messages = defineMessages({
     intro: {
         id: 'app.privacy-consent.intro',
         defaultMessage:
-            'Choose what Axolotl may send or display. Nothing is sent until you confirm these choices.',
-    },
-    telemetry: {
-        id: 'app.privacy-consent.telemetry',
-        defaultMessage: 'Allow anonymous telemetry',
-    },
-    telemetryDescription: {
-        id: 'app.privacy-consent.telemetry-description',
-        defaultMessage:
-            'Helps count opted-in installations and daily active users. Full Minecraft logs and account credentials are never uploaded.',
+            'Choose what Axolotl Legacy may send or display. Nothing is sent until you confirm these choices.',
     },
     discordRpc: {
         id: 'app.privacy-consent.discord-rpc',
@@ -67,7 +59,6 @@ const messages = defineMessages({
 })
 
 function show(current: PrivacySettings) {
-    telemetry.value = true
     discordRpc.value = current.discord_rpc
     modal.value?.show()
 }
@@ -77,7 +68,7 @@ async function save() {
     saving.value = true
     try {
         const privacy = await savePrivacySettings({
-            telemetry: telemetry.value,
+            telemetry: false,
             discord_rpc: discordRpc.value,
             consent_version: CONSENT_VERSION,
         })
@@ -111,21 +102,6 @@ defineExpose({ show })
             <div class="flex items-center justify-between gap-5">
                 <div class="min-w-0">
                     <label
-                        for="consent-telemetry"
-                        class="font-semibold text-[var(--color-text-primary)]"
-                    >
-                        {{ formatMessage(messages.telemetry) }}
-                    </label>
-                    <p class="mb-0 mt-1 text-sm leading-relaxed text-[var(--color-text-tertiary)]">
-                        {{ formatMessage(messages.telemetryDescription) }}
-                    </p>
-                </div>
-                <Toggle id="consent-telemetry" v-model="telemetry" :disabled="saving" />
-            </div>
-
-            <div class="flex items-center justify-between gap-5">
-                <div class="min-w-0">
-                    <label
                         for="consent-discord-rpc"
                         class="font-semibold text-[var(--color-text-primary)]"
                     >
@@ -142,9 +118,10 @@ defineExpose({ show })
         <template #actions>
             <div class="flex items-center justify-between gap-4">
                 <Button
+                    v-if="AxolotlBrandConfig.privacyPolicyUrl"
                     type="quiet"
                     :disabled="saving"
-                    @click="openUrl('https://axlmc.org/privacy')"
+                    @click="openUrl(AxolotlBrandConfig.privacyPolicyUrl)"
                     ><ExternalIcon />
                     {{ formatMessage(messages.privacyPolicy) }}
                 </Button>

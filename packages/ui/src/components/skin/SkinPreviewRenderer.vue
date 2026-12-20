@@ -100,7 +100,10 @@
                 </TresMesh>
             </Suspense>
 
+            <SkinPreviewAntialias />
             <TresPerspectiveCamera
+                :near="0.1"
+                :far="Math.max(32, Math.abs(cameraConfig.position[2]) + 8)"
                 :make-default.camel="true"
                 :fov="cameraConfig.fov"
                 :position="cameraPositionVector"
@@ -154,6 +157,7 @@ import {
 import { useDynamicFontSize } from '../../composables'
 import ArmorPreviewControls from './ArmorPreviewControls.vue'
 import { createRadialSpotlightShader, syncDamageFlashShader } from './skin-preview-shader'
+import SkinPreviewAntialias from './SkinPreviewAntialias'
 
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
@@ -372,7 +376,7 @@ const {
     isModelLoaded,
 })
 
-const rendererDpr: [number, number] = [1, 2]
+const rendererDpr: [number, number] = [1.5, 2]
 const radialSpotlightShader = createRadialSpotlightShader(isDarkPreviewTheme.value)
 const isReady = computed(() => isModelLoaded.value && isTextureLoaded.value && hasResolvedFit.value)
 const { isPreviewVisible, showLoading } = useSkinPreviewLoading(isReady)

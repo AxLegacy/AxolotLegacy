@@ -57,7 +57,7 @@ impl Controller {
         let revision_base = self.revision_base;
         let token = if self.preferences.require_auth {
             let credential = keyring::Entry::new(
-                "Axolotl Launcher MCP",
+                "Axolotl Legacy MCP",
                 &app.config().identifier,
             )
             .map_err(|error| error.to_string())?;
@@ -86,7 +86,7 @@ impl Controller {
         self.server =
             Some(
                 Server::start_with_runtime(
-                    5219,
+                    5229,
                     token.clone().unwrap_or_default(),
                     self.preferences.full_access,
                     self.preferences.require_auth,

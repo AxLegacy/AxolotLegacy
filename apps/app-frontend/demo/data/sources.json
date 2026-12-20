@@ -34,7 +34,7 @@
   },
   "discover/*.json": {
     "fetchedAt": "2026-10-23T11:12:12+00:00",
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": [
       "https://api.modrinth.com/v2/search?limit=20&index=relevance&offset={0,20}&facets=[[\"project_type:{type}\"]]"
     ],
@@ -42,7 +42,7 @@
   },
   "projects/*.json": {
     "fetchedAt": "2026-10-23T11:12:12+00:00",
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": [
       "https://api.modrinth.com/v2/project/{id}",
       "https://api.modrinth.com/v2/project/{id}/version",
@@ -51,13 +51,13 @@
     "note": "keeps the newest 8 versions, cuts changelogs at 2000 characters and drops embedded dependencies; description images, gallery images and member avatars keep their original URLs and are not bundled"
   },
   "content-names.json": {
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": ["packages/app-lib/src/api/content_search/WikiEntries.txt (v1.10.0)"],
     "note": "MC 百科 entries for the recorded slugs: [wiki ID, Chinese name]"
   },
   "instance-content.json": {
     "fetchedAt": "2026-10-23T11:35:41+00:00",
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": [
       "modrinth.index.json of each pinned modpack version (data/modpacks.json)",
       "POST https://api.modrinth.com/v2/version_files (algorithm sha1)",
@@ -79,20 +79,20 @@
   },
   "default-skins.json": {
     "fetchedAt": "2026-10-23T12:21:16+00:00",
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": [
       "packages/app-lib/src/api/minecraft_skins/assets/default/default_skins.rs (DEFAULT_SKINS, in order)"
     ],
     "note": "textures decoded from the data URLs into assets/skins, numbered in that order"
   },
   "servers/*.json": {
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": ["each file's source: the server jar, Java and command it ran, and when"],
     "note": "console output of a first start, the listed commands and a stop, with the folder the run left behind; lines replay with their original timing"
   },
   "screenshots.json": {
     "fetchedAt": "2026-10-23T11:41:19+00:00",
-    "recorded": "from Axolotl-Launcher/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
+    "recorded": "from AxLegacy/Axolotl-Website src/components/launcher-preview/data at 03d6b368",
     "sources": ["https://api.modrinth.com/v2/project/{id} gallery[].raw_url"],
     "note": "gallery images of Fabulously Optimized, Cobblemon, Iris and Sodium, resized to WebP in assets/screenshots and shown as the instances' screenshots; each entry keeps its source_url",
     "additions": {

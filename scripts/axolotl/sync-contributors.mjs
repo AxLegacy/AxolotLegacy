@@ -5,7 +5,7 @@ import fs from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const REPOSITORY = 'Mystic-Stars/Axolotl'
+const REPOSITORY = 'AxLegacy/AxolotLegacy'
 const PER_PAGE = 100
 const MAX_PAGES = 10
 const OUTPUT_PATH = fileURLToPath(

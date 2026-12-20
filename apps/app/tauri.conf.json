@@ -13,15 +13,13 @@
     "targets": "all",
     "externalBin": [],
     "resources": {
-      "resources/blockbench-skin": "resources/blockbench-skin",
       "../../third-party/licenses/Hongshi-2.1-MIT.txt": "licenses/Hongshi-2.1-MIT.txt"
     },
     "icon": [
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
-      "icons/icon.ico",
-      "icons/AxolotlAssets.car"
+      "icons/icon.ico"
     ],
     "windows": {
       "nsis": {
@@ -54,31 +52,47 @@
     "shortDescription": "",
     "linux": {
       "deb": {
-        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0", "libayatana-appindicator3-1"]
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "libayatana-appindicator3-1"
+        ]
       }
     },
     "fileAssociations": [
       {
-        "ext": ["mrpack"],
-        "mimeType": "application/x-modrinth-modpack+zip"
+        "ext": [
+          "mrpack"
+        ],
+        "mimeType": "application/x-modrinth-modpack+zip",
+        "name": "AxLegacyModpack",
+        "description": "Minecraft modpack — Axolotl Legacy"
       },
       {
-        "ext": ["litematic", "schem", "schematic"],
-        "name": "AxolotlSchematic",
+        "ext": [
+          "litematic",
+          "schem",
+          "schematic"
+        ],
+        "name": "AxLegacySchematic",
         "description": "Minecraft schematic",
         "role": "Editor",
-        "mimeType": "application/x-axolotl-schematic"
+        "mimeType": "application/x-axlegacy-schematic"
       }
-    ]
+    ],
+    "publisher": "AxLegacy",
+    "homepage": "https://github.com/AxLegacy/AxolotLegacy"
   },
-  "productName": "Axolotl Launcher",
+  "productName": "Axolotl Legacy",
   "version": "../app-frontend/package.json",
-  "mainBinaryName": "Axolotl Launcher",
-  "identifier": "red.ghs.axolotl",
+  "mainBinaryName": "Axolotl Legacy",
+  "identifier": "io.github.axlegacy.launcher",
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["axolotl"]
+        "schemes": [
+          "axlegacy"
+        ]
       },
       "mobile": []
     }
@@ -93,7 +107,7 @@
         "fullscreen": false,
         "height": 800,
         "resizable": true,
-        "title": "Axolotl Launcher",
+        "title": "Axolotl Legacy",
         "label": "main",
         "width": 1280,
         "minHeight": 700,
@@ -117,27 +131,45 @@
         ],
         "enable": true
       },
-      "capabilities": ["core", "plugins", "app", "theme-pages", "observability"],
+      "capabilities": [
+        "core",
+        "plugins",
+        "app",
+        "theme-pages",
+        "observability"
+      ],
       "devCsp": {
         "default-src": "'self' customprotocol: asset:",
-        "connect-src": "ipc: http://ipc.localhost asset: http://asset.localhost http://127.0.0.1:5201 ws://127.0.0.1:5201 https://modrinth.com https://*.modrinth.com https://api.mclo.gs http://textures.minecraft.net https://textures.minecraft.net https://fill.papermc.io https://api.papermc.io https://piston-meta.mojang.com https://launchermeta.mojang.com https://meta.fabricmc.net https://files.minecraftforge.net https://maven.minecraftforge.net https://api.purpurmc.org https://mod.mcimirror.top https://admin.axlmc.org 'self' data: blob:",
-        "font-src": ["'self'", "data:", "https://cdn-raw.modrinth.com/fonts/", "axolotl-theme:", "http://axolotl-theme.localhost:*"],
+        "connect-src": "ipc: http://ipc.localhost asset: http://asset.localhost http://127.0.0.1:5201 ws://127.0.0.1:5201 https://modrinth.com https://*.modrinth.com https://api.mclo.gs http://textures.minecraft.net https://textures.minecraft.net https://fill.papermc.io https://api.papermc.io https://piston-meta.mojang.com https://launchermeta.mojang.com https://meta.fabricmc.net https://files.minecraftforge.net https://maven.minecraftforge.net https://api.purpurmc.org https://mod.mcimirror.top 'self' data: blob:",
+        "font-src": [
+          "'self'",
+          "data:",
+          "https://cdn-raw.modrinth.com/fonts/",
+          "axolotl-theme:",
+          "http://axolotl-theme.localhost:*"
+        ],
         "img-src": "https: 'unsafe-inline' 'self' asset: http://asset.localhost http://textures.minecraft.net blob: data: axolotl-theme: http://axolotl-theme.localhost:*",
         "style-src": "'unsafe-inline' 'self' axolotl-theme: http://axolotl-theme.localhost:*",
         "script-src": "'self' 'unsafe-eval' 'wasm-unsafe-eval'",
         "worker-src": "'self' blob:",
-        "frame-src": "https://www.youtube.com https://www.youtube-nocookie.com https://discord.com 'self' http://axolotl-skin.localhost axolotl-skin://localhost",
+        "frame-src": "https://www.youtube.com https://www.youtube-nocookie.com https://discord.com 'self'",
         "media-src": "'self' data: blob: https://*.githubusercontent.com axolotl-theme: http://axolotl-theme.localhost:*"
       },
       "csp": {
         "default-src": "'self' customprotocol: asset:",
-        "connect-src": "ipc: http://ipc.localhost asset: http://asset.localhost https://modrinth.com https://*.modrinth.com https://api.mclo.gs http://textures.minecraft.net https://textures.minecraft.net https://fill.papermc.io https://api.papermc.io https://piston-meta.mojang.com https://launchermeta.mojang.com https://meta.fabricmc.net https://files.minecraftforge.net https://maven.minecraftforge.net https://api.purpurmc.org https://mod.mcimirror.top https://admin.axlmc.org 'self' data: blob:",
-        "font-src": ["'self'", "data:", "https://cdn-raw.modrinth.com/fonts/", "axolotl-theme:", "http://axolotl-theme.localhost:*"],
+        "connect-src": "ipc: http://ipc.localhost asset: http://asset.localhost https://modrinth.com https://*.modrinth.com https://api.mclo.gs http://textures.minecraft.net https://textures.minecraft.net https://fill.papermc.io https://api.papermc.io https://piston-meta.mojang.com https://launchermeta.mojang.com https://meta.fabricmc.net https://files.minecraftforge.net https://maven.minecraftforge.net https://api.purpurmc.org https://mod.mcimirror.top 'self' data: blob:",
+        "font-src": [
+          "'self'",
+          "data:",
+          "https://cdn-raw.modrinth.com/fonts/",
+          "axolotl-theme:",
+          "http://axolotl-theme.localhost:*"
+        ],
         "img-src": "https: 'unsafe-inline' 'self' asset: http://asset.localhost http://textures.minecraft.net blob: data: axolotl-theme: http://axolotl-theme.localhost:*",
         "style-src": "'unsafe-inline' 'self' axolotl-theme: http://axolotl-theme.localhost:*",
         "script-src": "'self' 'unsafe-eval' 'wasm-unsafe-eval'",
         "worker-src": "'self' blob:",
-        "frame-src": "https://www.youtube.com https://www.youtube-nocookie.com https://discord.com 'self' axolotl-skin://localhost http://axolotl-skin.localhost",
+        "frame-src": "https://www.youtube.com https://www.youtube-nocookie.com https://discord.com 'self'",
         "media-src": "'self' data: blob: https://*.githubusercontent.com axolotl-theme: http://axolotl-theme.localhost:*"
       }
     }

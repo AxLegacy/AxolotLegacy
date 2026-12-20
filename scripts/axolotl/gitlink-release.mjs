@@ -139,7 +139,7 @@ export function buildReleasePayload({ release, tag, attachmentIds = [], prerelea
     const name =
         typeof release?.name === 'string' && release.name.trim()
             ? release.name
-            : `Axolotl Launcher ${tag}`
+            : `Axolotl Legacy ${tag}`
     const commitish =
         typeof release?.target_commitish === 'string' && release.target_commitish
             ? release.target_commitish

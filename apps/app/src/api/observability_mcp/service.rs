@@ -12,8 +12,8 @@ use tauri::{Emitter, Manager};
 use tokio::sync::Mutex;
 
 pub(super) const EVENT: &str = "observability-mcp-state-changed";
-/// Fixed loopback port, distinct from the launcher tools MCP on 5219.
-pub(super) const PORT: u16 = 5220;
+/// Fixed loopback port, distinct from the launcher tools MCP on 5229.
+pub(super) const PORT: u16 = 5230;
 
 #[derive(Clone, Serialize)]
 pub(crate) struct ObservabilityMcpState {
@@ -61,7 +61,7 @@ impl Controller {
     ) -> Result<(), String> {
         let token = if self.preferences.require_auth {
             let credential = keyring::Entry::new(
-                "Axolotl Launcher Observability MCP",
+                "Axolotl Legacy Observability MCP",
                 &app.config().identifier,
             )
             .map_err(|error| error.to_string())?;

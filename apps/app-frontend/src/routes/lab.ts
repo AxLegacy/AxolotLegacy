@@ -20,15 +20,6 @@ export const labRoutes: RouteRecordRaw[] = [
         },
     },
     {
-        path: '/lab/skin-editor',
-        name: 'SkinEditor',
-        component: () => import('@/pages/LabSkinEditor.vue'),
-        meta: {
-            breadcrumb: [{ name: 'Lab', link: '/lab' }, { name: 'Skin editor' }],
-            discordActivity: 'Editing a skin...',
-        },
-    },
-    {
         path: '/lab/stronghold',
         name: 'StrongholdLocator',
         component: () => import('@/pages/LabStronghold.vue'),

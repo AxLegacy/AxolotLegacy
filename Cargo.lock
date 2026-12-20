@@ -8529,7 +8529,7 @@ dependencies = [
 
 [[package]]
 name = "theseus"
-version = "1.11.4"
+version = "1.0.0"
 dependencies = [
  "async-minecraft-ping",
  "async-recursion",
@@ -8657,7 +8657,7 @@ dependencies = [
 
 [[package]]
 name = "theseus_gui"
-version = "1.11.4"
+version = "1.0.0"
 dependencies = [
  "ashpd",
  "async_zip",

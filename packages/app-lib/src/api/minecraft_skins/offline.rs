@@ -239,7 +239,7 @@ fn build_resource_pack(
     let mut metadata = json!({
         "pack": {
             "pack_format": pack_format,
-            "description": "Axolotl Launcher offline skin"
+            "description": "Axolotl Legacy offline skin"
         }
     });
 

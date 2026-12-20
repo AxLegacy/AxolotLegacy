@@ -3,16 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 {
-  description = "Axolotl Launcher: Your last launcher.";
-
-  nixConfig = {
-    extra-substituters = [
-      "https://axlmc.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "axlmc.cachix.org-1:dmsRJqFQqLMfvRveerHV3DxDCW1wq1N+TX1+dryYWZU="
-    ];
-  };
+  description = "Axolotl Legacy: Your last launcher.";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -37,8 +28,8 @@
           default = pkgs.callPackage ./nix/devShell.nix { inherit inputs; };
         }) legacyPackages;
         packages = builtins.mapAttrs (system: pkgs: rec {
-          default = axolotl-launcher;
-          axolotl-launcher = pkgs.callPackage ./nix/package.nix { inherit inputs; };
+          default = axolotl-legacy;
+          axolotl-legacy = pkgs.callPackage ./nix/package.nix { inherit inputs; };
         }) legacyPackages;
         homeModules = import ./nix/home-module.nix { inherit inputs legacyPackages; };
       }

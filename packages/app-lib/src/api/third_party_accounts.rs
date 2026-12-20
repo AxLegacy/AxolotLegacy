@@ -16,12 +16,19 @@ use uuid::Uuid;
 use crate::state::store::secrets;
 use crate::util::oauth_credentials::{self, Store};
 
-const REDIRECT_URI: &str = "axolotl://oauth/callback";
+const REDIRECT_URI: &str = "axlegacy://oauth/callback";
 const HOST: &str = "https://www.mcimg.com";
-const CLIENT_ID: &str = "axolotl";
 const FLOW_TTL: u64 = 300;
 const FLOW_CREDENTIAL: &str = "pending-authorization";
 static SESSION: LazyLock<Mutex<Session>> = LazyLock::new(Mutex::default);
+
+/// Optional Shimu Space OAuth client id injected at compile time.
+/// Left unset until Axolotl Legacy registers an independent OAuth client for `axlegacy://oauth/callback`.
+fn shimu_client_id() -> Option<&'static str> {
+    option_env!("AXLEGACY_SHIMU_CLIENT_ID")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+}
 
 pub mod shimu;
 
@@ -326,7 +333,7 @@ fn summary(
 ) -> AccountSummary {
     AccountSummary {
         provider_id: "shimu",
-        available: true,
+        available: shimu_client_id().is_some(),
         status: match &connection {
             None => AccountStatus::Disconnected,
             Some(connection) if connection.expires_at <= now => {
@@ -362,6 +369,9 @@ pub fn get_account() -> crate::Result<AccountSummary> {
 }
 
 pub fn begin_authorization() -> crate::Result<AuthorizationStart> {
+    let client_id = shimu_client_id().ok_or_else(|| {
+        failure("Shimu Space OAuth is not configured in this build")
+    })?;
     let mut session = session()?;
     session.update(&CredentialStore, |session| session.expire(now()))?;
     if session.pending.is_some() {
@@ -369,7 +379,7 @@ pub fn begin_authorization() -> crate::Result<AuthorizationStart> {
     }
     let state = Uuid::new_v4().to_string();
     let code_verifier = new_code_verifier()?;
-    let url = authorization_url(&state, &code_verifier);
+    let url = authorization_url(client_id, &state, &code_verifier);
     session.update(&CredentialStore, |session| {
         session.pending = Some(PendingFlow {
             state: state.clone(),
@@ -386,11 +396,15 @@ pub fn begin_authorization() -> crate::Result<AuthorizationStart> {
     })
 }
 
-fn authorization_url(state: &str, code_verifier: &str) -> String {
+fn authorization_url(
+    client_id: &str,
+    state: &str,
+    code_verifier: &str,
+) -> String {
     let mut url = Url::parse(&format!("{HOST}/oauth/authorize"))
         .expect("fixed OAuth URL");
     url.query_pairs_mut()
-        .append_pair("client_id", CLIENT_ID)
+        .append_pair("client_id", client_id)
         .append_pair("redirect_uri", REDIRECT_URI)
         .append_pair("scope", "user:info,post:read,file:download")
         .append_pair("state", state)
@@ -423,13 +437,13 @@ pub fn is_callback(command: &str) -> bool {
 /// Includes malformed OAuth links so rejected callbacks never expose codes in logs.
 pub fn is_callback_candidate(command: &str) -> bool {
     Url::parse(command).is_ok_and(|url| {
-        url.scheme() == "axolotl" && url.host_str() == Some("oauth")
+        url.scheme() == "axlegacy" && url.host_str() == Some("oauth")
     })
 }
 
 fn callback_url(command: &str) -> Option<Url> {
     let url = Url::parse(command).ok()?;
-    (url.scheme() == "axolotl"
+    (url.scheme() == "axlegacy"
         && url.host_str() == Some("oauth")
         && url.path() == "/callback"
         && url.username().is_empty()
@@ -512,6 +526,7 @@ fn connection_from_reply(
 }
 
 fn token_form<'a>(
+    client_id: &'a str,
     code: &'a str,
     code_verifier: &'a str,
 ) -> crate::Result<[(&'static str, &'a str); 4]> {
@@ -520,7 +535,7 @@ fn token_form<'a>(
     }
     Ok([
         ("code", code),
-        ("client_id", CLIENT_ID),
+        ("client_id", client_id),
         ("redirect_uri", REDIRECT_URI),
         ("code_verifier", code_verifier),
     ])
@@ -530,7 +545,10 @@ async fn exchange_code(
     code: &str,
     code_verifier: &str,
 ) -> crate::Result<Connection> {
-    let form = token_form(code, code_verifier)?;
+    let client_id = shimu_client_id().ok_or_else(|| {
+        failure("Shimu Space OAuth is not configured in this build")
+    })?;
+    let form = token_form(client_id, code, code_verifier)?;
     let response = http_client()
         .await?
         .post(format!("{HOST}/shimu/api/oauth/token"))

@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { createUpdateManifest } from './create-update-manifest.mjs'
+import { app } from './desktop-build-utils.mjs'
 import { githubRepository, isMain, releaseVersion, verifyRelease } from './release-utils.mjs'
 import { verifyUpdateManifest } from './verify-update-manifest.mjs'
 
@@ -68,7 +69,17 @@ function assertPublishedManifest(published, expected) {
     }
 }
 
-export function finalizeGithubRelease(tag, directory, { publishedOnly = false, run = gh } = {}) {
+function defaultUpdaterEnabled() {
+    return JSON.parse(
+        fs.readFileSync(path.join(app, 'tauri-release.conf.json'), 'utf8'),
+    ).build.features.includes('updater')
+}
+
+export function finalizeGithubRelease(
+    tag,
+    directory,
+    { publishedOnly = false, run = gh, updaterEnabled = defaultUpdaterEnabled() } = {},
+) {
     releaseVersion(tag)
     const repository = githubRepository()
     fs.mkdirSync(path.join(directory, 'signatures'), { recursive: true })
@@ -87,38 +98,41 @@ export function finalizeGithubRelease(tag, directory, { publishedOnly = false, r
     }
     verifyRelease(release, tag, { published: publishedOnly })
     const releaseArgs = [tag, '--repo', repository]
-    run([
-        'release',
-        'download',
-        ...releaseArgs,
-        '--pattern',
-        '*.sig',
-        '--dir',
-        path.join(directory, 'signatures'),
-        '--clobber',
-    ])
-    const expected = createUpdateManifest(release, path.join(directory, 'signatures'), tag)
-    verifyUpdateManifest(expected, tag)
-    const manifestPath = path.join(directory, 'latest.json')
-    if (!release.draft && release.assets.some((asset) => asset.name === 'latest.json')) {
+    if (release.assets.length === 0) throw new Error('Release has no downloadable assets')
+    if (updaterEnabled) {
         run([
             'release',
             'download',
             ...releaseArgs,
             '--pattern',
-            'latest.json',
+            '*.sig',
             '--dir',
-            directory,
+            path.join(directory, 'signatures'),
             '--clobber',
         ])
-        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-        verifyUpdateManifest(manifest, tag, 'github', release)
-        assertPublishedManifest(manifest, expected)
-        console.log(`Preserved published updater manifest for ${tag}`)
-    } else {
-        if (publishedOnly) throw new Error(`Published release ${tag} is missing latest.json`)
-        fs.writeFileSync(manifestPath, `${JSON.stringify(expected, null, 2)}\n`)
-        run(['release', 'upload', ...releaseArgs, manifestPath, '--clobber'])
+        const expected = createUpdateManifest(release, path.join(directory, 'signatures'), tag)
+        verifyUpdateManifest(expected, tag)
+        const manifestPath = path.join(directory, 'latest.json')
+        if (!release.draft && release.assets.some((asset) => asset.name === 'latest.json')) {
+            run([
+                'release',
+                'download',
+                ...releaseArgs,
+                '--pattern',
+                'latest.json',
+                '--dir',
+                directory,
+                '--clobber',
+            ])
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+            verifyUpdateManifest(manifest, tag, 'github', release)
+            assertPublishedManifest(manifest, expected)
+            console.log(`Preserved published updater manifest for ${tag}`)
+        } else {
+            if (publishedOnly) throw new Error(`Published release ${tag} is missing latest.json`)
+            fs.writeFileSync(manifestPath, `${JSON.stringify(expected, null, 2)}\n`)
+            run(['release', 'upload', ...releaseArgs, manifestPath, '--clobber'])
+        }
     }
     if (release.draft) {
         run([

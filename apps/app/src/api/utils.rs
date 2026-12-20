@@ -147,7 +147,7 @@ pub async fn export_error_logs(
     let archive = tokio::fs::File::create(&output_path).await?;
     let mut writer = ZipFileWriter::with_tokio(archive);
     let report = format!(
-        "Axolotl Launcher error report\nExported at: {}\n\nError:\n{}\n",
+        "Axolotl Legacy error report\nExported at: {}\n\nError:\n{}\n",
         chrono::Local::now().to_rfc3339(),
         error_message
     );
@@ -307,7 +307,7 @@ pub async fn export_launcher_logs(
         write_exported_logs(writer, range, level, &state).await?;
 
     let mut manifest = format!(
-        "Axolotl Launcher log export\n\
+        "Axolotl Legacy log export\n\
          Exported at: {}\n\
          App version: {}\n\
          Time range: {}\n\
@@ -759,7 +759,7 @@ async fn censor_export_text(
 
 fn build_environment_report() -> String {
     format!(
-        "Axolotl Launcher environment\n\
+        "Axolotl Legacy environment\n\
          App version: {}\n\
          Operating system: {}\n\
          Architecture: {}\n",
@@ -973,14 +973,14 @@ mod command_tests {
     #[test]
     fn opening_events_preserve_every_command_in_order() {
         assert_eq!(
-            command_strings("axolotl://browse/mod".into()),
-            ["axolotl://browse/mod"]
+            command_strings("axlegacy://browse/mod".into()),
+            ["axlegacy://browse/mod"]
         );
         assert_eq!(
             command_strings(
-                r#"["axolotl://browse/mod","example.mrpack"]"#.into()
+                r#"["axlegacy://browse/mod","example.mrpack"]"#.into()
             ),
-            ["axolotl://browse/mod", "example.mrpack"]
+            ["axlegacy://browse/mod", "example.mrpack"]
         );
         assert!(command_strings("[]".into()).is_empty());
     }

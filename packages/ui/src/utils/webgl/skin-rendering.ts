@@ -17,11 +17,22 @@ export interface SkinRendererConfig {
 }
 
 const MODEL_PIXEL_SIZE = 1 / 16
-const NON_LEG_VERTICAL_OFFSET = -MODEL_PIXEL_SIZE / 2
 const BASE_VOXEL_SCALE = 1.15
 const BODY_VOXEL_WIDTH_SCALE = 1.05
 const VOXEL_HEIGHT_SCALE = 1.035
 const HEAD_VOXEL_SCALE = 1.18
+// Subtle per-part depth tiers prevent coplanar Z-fighting where adjacent outer
+// layers or animated inner parts overlap (waist, sleeves/torso, inner thighs).
+const ARM_LAYER_DEPTH_OFFSET = 0.008
+const RIGHT_LEG_LAYER_DEPTH_OFFSET = -0.008
+const LEFT_LEG_LAYER_DEPTH_OFFSET = -0.012
+const INNER_PART_Z_SCALE: Readonly<Record<string, number>> = {
+    Right_Arm_2: 1.008,
+    Left_Arm_2: 1.008,
+    Body_2: 1.004,
+    Right_Leg_2: 1,
+    Left_Leg_2: 0.996,
+}
 const MOD_HEAD_ROTATION_OFFSET = 0.6
 const MOD_HEAD_SCALE_PIVOT = 0.25
 const MOD_HEAD_VERTICAL_OFFSET = -0.04
@@ -36,33 +47,36 @@ const SKIN_LAYER_ALPHA_TEST = 0.5 / 255
 export function configureSkinMaterial(
     material: THREE.MeshStandardMaterial,
     hasTranslucentPixels: boolean,
+    voxelLayer = false,
 ): void {
     material.transparent = hasTranslucentPixels
-    material.alphaTest = hasTranslucentPixels ? SKIN_LAYER_ALPHA_TEST : 0.1
+    material.alphaTest = hasTranslucentPixels ? SKIN_LAYER_ALPHA_TEST : voxelLayer ? 0 : 0.1
     // Treat the player as a textured surface, not a glass volume: the nearest
     // face writes depth so hidden inner and back faces do not accumulate color.
     material.depthWrite = true
     // Three.js rewrites fragment alpha through smoothstep when alpha-to-coverage
     // is enabled. Use it only for binary cutouts, never for translucent texels.
-    material.alphaToCoverage = !hasTranslucentPixels
+    material.alphaToCoverage = !voxelLayer && !hasTranslucentPixels
     material.needsUpdate = true
 }
 
-/** Aligns the torso, arms, head, and cape with the stationary legs. */
-function offsetNonLegModelParts(model: THREE.Object3D): void {
-    if (model.userData.nonLegPartsOffsetApplied) return
+/**
+ * Separates coplanar inner body surfaces along Z so animated torso dip and the
+ * inner-thigh overlap never Z-fight.
+ */
+function applyInnerPartDepthSeparation(model: THREE.Object3D): void {
+    if (model.userData.innerPartDepthSeparationApplied) return
 
-    const nonLegRoots = new Set(['Head', 'Right_Arm', 'Left_Arm', 'Body_2', 'Body_Layer', 'Cape'])
     model.traverse((node) => {
-        if (nonLegRoots.has(node.name)) node.position.y += NON_LEG_VERTICAL_OFFSET
+        const zScale = INNER_PART_Z_SCALE[node.name]
+        if (zScale !== undefined && zScale !== 1) {
+            node.scale.z *= zScale
+        }
     })
-    model.userData.nonLegPartsOffsetApplied = true
+    model.userData.innerPartDepthSeparationApplied = true
 }
 
-/**
- * Rebuilds the outer layer using 3D Skin Layers' fast-render structure: a
- * correctly mapped surface box plus per-pixel side and back extrusion.
- */
+// Preserve the original part pivots and outer silhouette in model coordinates.
 function minecraftAxisOffset(
     voxelCenter: number,
     meshPosition: number,
@@ -94,7 +108,21 @@ function getSkinLayerDefinition(name: string, isSlimArm: boolean): SolidSkinLaye
         }
     }
     const bodyScale = [BODY_VOXEL_WIDTH_SCALE, VOXEL_HEIGHT_SCALE, BASE_VOXEL_SCALE] as const
-    const limbScale = [BASE_VOXEL_SCALE, VOXEL_HEIGHT_SCALE, BASE_VOXEL_SCALE] as const
+    const armScale = [
+        BASE_VOXEL_SCALE,
+        VOXEL_HEIGHT_SCALE,
+        BASE_VOXEL_SCALE + ARM_LAYER_DEPTH_OFFSET,
+    ] as const
+    const rightLegScale = [
+        BASE_VOXEL_SCALE + RIGHT_LEG_LAYER_DEPTH_OFFSET,
+        VOXEL_HEIGHT_SCALE,
+        BASE_VOXEL_SCALE + RIGHT_LEG_LAYER_DEPTH_OFFSET,
+    ] as const
+    const leftLegScale = [
+        BASE_VOXEL_SCALE + LEFT_LEG_LAYER_DEPTH_OFFSET,
+        VOXEL_HEIGHT_SCALE,
+        BASE_VOXEL_SCALE + LEFT_LEG_LAYER_DEPTH_OFFSET,
+    ] as const
     const bodyCenterOffset = minecraftAxisOffset(6, MOD_BODY_POSITION_Y, VOXEL_HEIGHT_SCALE, 6)
     if (name === 'Body_Layer') {
         return {
@@ -114,7 +142,7 @@ function getSkinLayerDefinition(name: string, isSlimArm: boolean): SolidSkinLaye
             depth: 4,
             u: 0,
             v: 32,
-            pixelScale: limbScale,
+            pixelScale: rightLegScale,
             centerOffset: [0, bodyCenterOffset, 0],
         }
     }
@@ -125,7 +153,7 @@ function getSkinLayerDefinition(name: string, isSlimArm: boolean): SolidSkinLaye
             depth: 4,
             u: 0,
             v: 48,
-            pixelScale: limbScale,
+            pixelScale: leftLegScale,
             centerOffset: [0, bodyCenterOffset, 0],
         }
     }
@@ -139,7 +167,7 @@ function getSkinLayerDefinition(name: string, isSlimArm: boolean): SolidSkinLaye
             depth: 4,
             u: name === 'Right_Arm_Layer' ? 40 : 48,
             v: name === 'Right_Arm_Layer' ? 32 : 48,
-            pixelScale: limbScale,
+            pixelScale: armScale,
             centerOffset: [
                 minecraftAxisOffset(0, side * armPosition, BASE_VOXEL_SCALE, side * armCenter),
                 minecraftAxisOffset(4, MOD_ARM_POSITION_Y, VOXEL_HEIGHT_SCALE, 4),
@@ -180,9 +208,8 @@ function hasTranslucentSkinPixels(pixels: Uint8ClampedArray | null): boolean {
 }
 
 export function applyThreeDSkinLayers(model: THREE.Object3D, texture?: THREE.Texture): void {
-    offsetNonLegModelParts(model)
+    applyInnerPartDepthSeparation(model)
     const pixels = texture ? readSkinPixels(texture) : null
-    const hasTranslucentPixels = hasTranslucentSkinPixels(pixels)
     if (!pixels || !texture) return
     model.traverse((child) => {
         const mesh = child as THREE.Mesh
@@ -216,7 +243,11 @@ export function applyThreeDSkinLayers(model: THREE.Object3D, texture?: THREE.Tex
                     : [mesh.material]
                 voxelMaterials.forEach((material) => {
                     if (!(material instanceof THREE.MeshStandardMaterial)) return
-                    configureSkinMaterial(material, hasTranslucentPixels)
+                    configureSkinMaterial(
+                        material,
+                        voxelGeometry.userData.hasTranslucentPixels,
+                        true,
+                    )
                     material.polygonOffset = false
                     material.polygonOffsetFactor = 0
                     material.polygonOffsetUnits = 0
@@ -490,6 +521,14 @@ export async function setupSkinModel(
     ])
 
     const model = gltf.scene.clone()
+    // GLTF clones share materials. Each voxel layer needs its own alpha state.
+    model.traverse((child) => {
+        if (child instanceof THREE.Mesh && child.name.endsWith('_Layer')) {
+            child.material = Array.isArray(child.material)
+                ? child.material.map((material: THREE.Material) => material.clone())
+                : child.material.clone()
+        }
+    })
     applyTexture(model, texture)
     applyThreeDSkinLayers(model, texture)
 

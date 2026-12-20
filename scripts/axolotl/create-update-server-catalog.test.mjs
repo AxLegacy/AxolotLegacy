@@ -14,41 +14,41 @@ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'axolotl-update-catalog-
 const releasePath = path.join(directory, 'release.json')
 const output = path.join(directory, 'catalog.json')
 const files = [
-    'Axolotl.Launcher-1.9.5-beta.1-1.aarch64.rpm',
-    'Axolotl.Launcher-1.9.5-beta.1-1.aarch64.rpm.sig',
-    'Axolotl.Launcher-1.9.5-beta.1-1.x86_64.rpm',
-    'Axolotl.Launcher-1.9.5-beta.1-1.x86_64.rpm.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_aarch64.AppImage',
-    'Axolotl.Launcher_1.9.5-beta.1_aarch64.AppImage.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_aarch64.AppImage.tar.gz',
-    'Axolotl.Launcher_1.9.5-beta.1_aarch64.AppImage.tar.gz.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_amd64.AppImage',
-    'Axolotl.Launcher_1.9.5-beta.1_amd64.AppImage.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_amd64.AppImage.tar.gz',
-    'Axolotl.Launcher_1.9.5-beta.1_amd64.AppImage.tar.gz.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_amd64.deb',
-    'Axolotl.Launcher_1.9.5-beta.1_amd64.deb.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_arm64.deb',
-    'Axolotl.Launcher_1.9.5-beta.1_arm64.deb.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_universal.dmg',
-    'Axolotl.Launcher_1.9.5-beta.1_x64-setup.exe',
-    'Axolotl.Launcher_1.9.5-beta.1_x64-setup.exe.sig',
-    'Axolotl.Launcher_1.9.5-beta.1_x64-setup.nsis.zip',
-    'Axolotl.Launcher_1.9.5-beta.1_x64-setup.nsis.zip.sig',
-    'Axolotl.Launcher_universal.app.tar.gz',
-    'Axolotl.Launcher_universal.app.tar.gz.sig',
-    'Axolotl_Launcher_1.9.5-beta.1_x64_modern-setup.exe',
-    'Axolotl_Launcher_1.9.5-beta.1_x64_modern-setup.exe.sig',
-    'Axolotl_Launcher_1.9.5-beta.1_x64_nsis-setup.exe',
-    'Axolotl_Launcher_1.9.5-beta.1_x64_nsis-setup.exe.sig',
-    'Axolotl_Launcher_1.9.5-beta.1_x64_portable.zip',
-    'Axolotl_Launcher_1.9.5-beta.1_x64_portable.zip.sig',
+    'Axolotl.Legacy-1.9.5-beta.1-1.aarch64.rpm',
+    'Axolotl.Legacy-1.9.5-beta.1-1.aarch64.rpm.sig',
+    'Axolotl.Legacy-1.9.5-beta.1-1.x86_64.rpm',
+    'Axolotl.Legacy-1.9.5-beta.1-1.x86_64.rpm.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_aarch64.AppImage',
+    'Axolotl.Legacy_1.9.5-beta.1_aarch64.AppImage.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_aarch64.AppImage.tar.gz',
+    'Axolotl.Legacy_1.9.5-beta.1_aarch64.AppImage.tar.gz.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_amd64.AppImage',
+    'Axolotl.Legacy_1.9.5-beta.1_amd64.AppImage.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_amd64.AppImage.tar.gz',
+    'Axolotl.Legacy_1.9.5-beta.1_amd64.AppImage.tar.gz.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_amd64.deb',
+    'Axolotl.Legacy_1.9.5-beta.1_amd64.deb.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_arm64.deb',
+    'Axolotl.Legacy_1.9.5-beta.1_arm64.deb.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_universal.dmg',
+    'Axolotl.Legacy_1.9.5-beta.1_x64-setup.exe',
+    'Axolotl.Legacy_1.9.5-beta.1_x64-setup.exe.sig',
+    'Axolotl.Legacy_1.9.5-beta.1_x64-setup.nsis.zip',
+    'Axolotl.Legacy_1.9.5-beta.1_x64-setup.nsis.zip.sig',
+    'Axolotl.Legacy_universal.app.tar.gz',
+    'Axolotl.Legacy_universal.app.tar.gz.sig',
+    'Axolotl_Legacy_1.9.5-beta.1_x64_modern-setup.exe',
+    'Axolotl_Legacy_1.9.5-beta.1_x64_modern-setup.exe.sig',
+    'Axolotl_Legacy_1.9.5-beta.1_x64_nsis-setup.exe',
+    'Axolotl_Legacy_1.9.5-beta.1_x64_nsis-setup.exe.sig',
+    'Axolotl_Legacy_1.9.5-beta.1_x64_portable.zip',
+    'Axolotl_Legacy_1.9.5-beta.1_x64_portable.zip.sig',
 ]
 files.push(
     ...files.filter((name) => name.includes('_x64')).map((name) => name.replace('_x64', '_arm64')),
 )
 // Attached for the website, not installed by the Update Server.
-const webDemo = 'Axolotl_Launcher_1.9.5-beta.1_web_demo.zip'
+const webDemo = 'Axolotl_Legacy_1.9.5-beta.1_web_demo.zip'
 
 try {
     fs.writeFileSync(
@@ -61,7 +61,7 @@ try {
                 name,
                 size: index + 1,
                 digest: `sha256:${crypto.createHash('sha256').update(name).digest('hex')}`,
-                browser_download_url: `https://github.com/Axolotl-Launcher/Axolotl/releases/download/v1.9.5-beta.1/${name}`,
+                browser_download_url: `https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.9.5-beta.1/${name}`,
             })),
         }),
     )
@@ -71,7 +71,7 @@ try {
         {
             cwd: path.resolve(import.meta.dirname, '..', '..'),
             encoding: 'utf8',
-            env: { ...process.env, GITHUB_REPOSITORY: 'Axolotl-Launcher/Axolotl' },
+            env: { ...process.env, GITHUB_REPOSITORY: 'AxLegacy/AxolotLegacy' },
         },
     )
     assert.equal(result.status, 0, result.stderr)
@@ -96,7 +96,7 @@ try {
     assert.equal(
         catalog.artifacts.find((artifact) => artifact.filename.endsWith('_x64_portable.zip'))
             .signatureFilename,
-        'Axolotl_Launcher_1.9.5-beta.1_x64_portable.zip.sig',
+        'Axolotl_Legacy_1.9.5-beta.1_x64_portable.zip.sig',
     )
     assert.deepEqual(
         catalog.artifacts.find((artifact) => artifact.filename.endsWith('_universal.app.tar.gz'))
@@ -128,7 +128,7 @@ try {
             {
                 cwd: path.resolve(import.meta.dirname, '..', '..'),
                 encoding: 'utf8',
-                env: { ...process.env, GITHUB_REPOSITORY: 'Axolotl-Launcher/Axolotl' },
+                env: { ...process.env, GITHUB_REPOSITORY: 'AxLegacy/AxolotLegacy' },
             },
         )
     assert.ok(catalog.artifacts.every((artifact) => artifact.kind !== 'signature'))
@@ -169,6 +169,7 @@ try {
                     input: stagingInput,
                     output: stagingOutput,
                     platform: 'linux',
+                    updaterEnabled: true,
                 }),
             /Missing updater signature/,
         )
@@ -189,7 +190,13 @@ try {
         )
     }
     stageReleaseAssets(
-        { input: stagingInput, output: stagingOutput, platform: 'linux', signPackages: true },
+        {
+            input: stagingInput,
+            output: stagingOutput,
+            platform: 'linux',
+            signPackages: true,
+            updaterEnabled: true,
+        },
         (file) => {
             signed.push(path.extname(file))
             fs.writeFileSync(`${file}.sig`, `signed:${path.basename(file)}`)

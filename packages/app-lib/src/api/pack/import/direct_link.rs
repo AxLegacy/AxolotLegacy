@@ -9,7 +9,7 @@ use super::{ImportLauncherType, generic, hmcl, instance_json, pcl};
 use crate::launcher::pcl_ce_json;
 use crate::state::ModLoader;
 
-const TEMP_IMPORT_DIR: &str = "axolotl-launcher-import";
+const TEMP_IMPORT_DIR: &str = "axolotl-legacy-import";
 const PCL_PRODUCT: &str = "Plain Craft Launcher";
 const PCL_CE_PRODUCT: &str = "Plain Craft Launcher Community Edition";
 

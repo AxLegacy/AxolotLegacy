@@ -59,12 +59,16 @@ fn callback(query: &str) -> Url {
 #[test]
 fn authorization_uses_fixed_registration_and_minimal_scope() {
     let verifier = new_code_verifier().unwrap();
-    let url =
-        Url::parse(&authorization_url("random-state", &verifier)).unwrap();
+    let url = Url::parse(&authorization_url(
+        "axlegacy-test",
+        "random-state",
+        &verifier,
+    ))
+    .unwrap();
     assert_eq!(url.origin().ascii_serialization(), HOST);
     assert_eq!(url.path(), "/oauth/authorize");
     let query: HashMap<_, _> = url.query_pairs().collect();
-    assert_eq!(query["client_id"], CLIENT_ID);
+    assert_eq!(query["client_id"], "axlegacy-test");
     assert_eq!(query["redirect_uri"], REDIRECT_URI);
     assert_eq!(query["scope"], "user:info,post:read,file:download");
     assert_eq!(query["state"], "random-state");
@@ -125,12 +129,12 @@ fn unavailable_or_locked_stores_cannot_report_successful_disconnect() {
 fn only_the_registered_callback_shape_is_accepted() {
     for url in [
         "https://oauth/callback?code=secret",
-        "axolotl://oauth/other?code=secret",
-        "axolotl://oauth/callback/extra?code=secret",
-        "axolotl://user@oauth/callback?code=secret",
-        "axolotl://oauth:1234/callback?code=secret",
-        "axolotl://oauth/callback?code=secret#fragment",
-        "axolotl://oauth.evil/callback?code=secret",
+        "axlegacy://oauth/other?code=secret",
+        "axlegacy://oauth/callback/extra?code=secret",
+        "axlegacy://user@oauth/callback?code=secret",
+        "axlegacy://oauth:1234/callback?code=secret",
+        "axlegacy://oauth/callback?code=secret#fragment",
+        "axlegacy://oauth.evil/callback?code=secret",
     ] {
         assert!(callback_url(url).is_none(), "{url}");
         assert!(!is_callback(url), "{url}");
@@ -377,16 +381,16 @@ fn successful_checks_cannot_restore_expired_or_replaced_credentials() {
 #[test]
 fn invalid_callback_candidates_are_redacted_but_not_intercepted() {
     for url in [
-        "axolotl://oauth/other?code=secret",
-        "axolotl://oauth/callback?code=secret#fragment",
-        "axolotl://user@oauth/callback?code=secret",
-        "axolotl://oauth:1234/callback?code=secret",
+        "axlegacy://oauth/other?code=secret",
+        "axlegacy://oauth/callback?code=secret#fragment",
+        "axlegacy://user@oauth/callback?code=secret",
+        "axlegacy://oauth:1234/callback?code=secret",
     ] {
         assert!(is_callback_candidate(url));
         assert!(!is_callback(url));
     }
     assert!(is_callback(REDIRECT_URI));
-    assert!(!is_callback_candidate("axolotl://settings"));
+    assert!(!is_callback_candidate("axlegacy://settings"));
 }
 
 #[test]
@@ -413,18 +417,19 @@ fn each_authorization_uses_a_fresh_os_random_pkce_verifier() {
 #[test]
 fn exchange_uses_the_flow_verifier_without_a_shared_secret() {
     let verifier = new_code_verifier().unwrap();
-    let form: HashMap<_, _> = token_form("authorization-code", &verifier)
-        .unwrap()
-        .into_iter()
-        .collect();
+    let form: HashMap<_, _> =
+        token_form("axlegacy-test", "authorization-code", &verifier)
+            .unwrap()
+            .into_iter()
+            .collect();
     assert_eq!(form["code"], "authorization-code");
-    assert_eq!(form["client_id"], CLIENT_ID);
+    assert_eq!(form["client_id"], "axlegacy-test");
     assert_eq!(form["redirect_uri"], REDIRECT_URI);
     assert_eq!(form["code_verifier"], verifier);
     assert!(!form.contains_key("client_secret"));
     assert!(!form.contains_key("code_challenge"));
     for invalid in ["", "short", &"a".repeat(129), &"!".repeat(43)] {
-        assert!(token_form("code", invalid).is_err());
+        assert!(token_form("axlegacy-test", "code", invalid).is_err());
     }
 }
 

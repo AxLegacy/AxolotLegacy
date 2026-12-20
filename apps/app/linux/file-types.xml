@@ -2,10 +2,11 @@
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
     <mime-type type="application/x-modrinth-modpack+zip">
         <comment>Modrinth modpack</comment>
+        <icon name="io.github.axlegacy.launcher-mrpack"/>
         <sub-class-of type="application/zip"/>
         <glob pattern="*.mrpack"/>
     </mime-type>
-    <mime-type type="application/x-axolotl-schematic">
+    <mime-type type="application/x-axlegacy-schematic">
         <comment>Minecraft schematic</comment>
         <glob pattern="*.litematic"/>
         <glob pattern="*.schem"/>

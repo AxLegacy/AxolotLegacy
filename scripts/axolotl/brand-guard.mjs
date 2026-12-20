@@ -4,11 +4,12 @@
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 
-const roots = ['apps/app', 'apps/app-frontend', 'packages/app-lib']
+const roots = ['apps/app', 'apps/app-frontend', 'packages/app-lib', 'nix']
 const ignoredNames = new Set(['LICENSE', 'COPYING.md'])
 const ignoredDirectories = new Set([
     'dist',
     'build',
+    'gen',
     'node_modules',
     'target',
     '.gradle',
@@ -27,10 +28,33 @@ const forbiddenPatterns = [
     ['advertising bridge', /plugin:ads|api::ads|Aditude/gi],
     ['official update feed', /launcher-files\.modrinth\.com\/updates\.json/gi],
     ['official signing service', /DIGICERT_ONE_SIGNER_CREDENTIALS/gi],
+    ['upstream Axolotl telemetry endpoint', /telemetry\.axlmc\.org/gi],
+    [
+        'upstream Axolotl admin endpoint',
+        /admin\.axlmc\.org/gi,
+        (file) => file.startsWith('apps/app-frontend/demo/'),
+    ],
+    ['upstream Axolotl update endpoint', /\b(?:update|dist)\.axlmc\.org|saas\.sin\.fan/gi],
+    ['upstream Axolotl Cachix cache', /axlmc\.cachix\.org/gi],
+    ['upstream Axolotl deep link', /axolotl:\/\//gi],
+    ['upstream Axolotl installer registry key', /Software\\\\ghs\\\\/gi],
+    [
+        'upstream Axolotl data directory',
+        /red\.ghs\.axolotl/gi,
+        (file) => file === 'packages/app-lib/src/api/pack/import/mod.rs',
+    ],
+    ['upstream Axolotl Discord RPC app ID', /1533353147349864458/g],
 ]
 
 async function* files(directory) {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
+    let entries
+    try {
+        entries = await readdir(directory, { withFileTypes: true })
+    } catch (error) {
+        if (error?.code === 'ENOENT') return
+        throw error
+    }
+    for (const entry of entries) {
         if (ignoredDirectories.has(entry.name)) continue
         const entryPath = path.join(directory, entry.name)
         if (entry.isDirectory()) yield* files(entryPath)
@@ -48,9 +72,11 @@ for (const root of roots) {
             continue
         }
 
-        for (const [label, pattern] of forbiddenPatterns) {
+        const normalizedFile = file.replaceAll('\\', '/')
+        for (const [label, pattern, isAllowed] of forbiddenPatterns) {
+            if (isAllowed?.(normalizedFile)) continue
             pattern.lastIndex = 0
-            if (pattern.test(contents)) failures.push(`${file}: ${label}`)
+            if (pattern.test(contents)) failures.push(`${normalizedFile}: ${label}`)
         }
     }
 }
@@ -61,13 +87,14 @@ const shellMain = await readFile('apps/app/src/main.rs', 'utf8')
 const shellBuild = await readFile('apps/app/build.rs', 'utf8')
 const pluginCapabilities = JSON.parse(await readFile('apps/app/capabilities/plugins.json', 'utf8'))
 const requiredInvariants = [
-    ['product name', tauriConfig.productName === 'Axolotl Launcher'],
-    ['bundle identifier', tauriConfig.identifier === 'red.ghs.axolotl'],
+    ['product name', tauriConfig.productName === 'Axolotl Legacy'],
+    ['bundle identifier', tauriConfig.identifier === 'io.github.axlegacy.launcher'],
+    ['bundle publisher', tauriConfig.bundle?.publisher === 'AxLegacy'],
     [
         'deep-link scheme',
-        tauriConfig.plugins?.['deep-link']?.desktop?.schemes?.includes('axolotl') === true,
+        tauriConfig.plugins?.['deep-link']?.desktop?.schemes?.includes('axlegacy') === true,
     ],
-    ['User-Agent format', frontendConfig.includes('Axolotl-Launcher/${version} (${os})')],
+    ['User-Agent format', frontendConfig.includes('AxLegacy/${version} (${os})')],
     [
         'private Modrinth login removed',
         !shellMain.includes('api::mr_auth::init') &&

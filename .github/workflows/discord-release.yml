@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 env:
-  DISCORD_CHANNEL_ID: ${{ vars.DISCORD_CHANNEL_ID || '1562330646746234911' }}
+  DISCORD_CHANNEL_ID: ${{ vars.DISCORD_CHANNEL_ID }}
 
 concurrency:
   group: discord-release-${{ github.repository }}-${{ inputs.tag || github.event.release.tag_name }}
@@ -37,6 +37,7 @@ concurrency:
 
 jobs:
   notify:
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && vars.DISCORD_CHANNEL_ID != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

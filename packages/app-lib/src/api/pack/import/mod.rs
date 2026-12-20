@@ -1007,7 +1007,11 @@ pub fn get_default_launcher_path(
                 None
             }
         }
-        ImportLauncherType::Axolotl => None,
+        ImportLauncherType::Axolotl => {
+            // Auto-detect upstream official Axolotl Launcher v1 data directory
+            // so users migrating to Axolotl Legacy can import instances directly.
+            Some(dirs::data_dir()?.join("red.ghs.axolotl"))
+        }
         ImportLauncherType::HMCL => None,
         ImportLauncherType::Generic => {
             #[cfg(any(target_os = "windows", target_os = "macos"))]

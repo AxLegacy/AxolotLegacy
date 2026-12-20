@@ -412,7 +412,7 @@ impl Default for Settings {
             theme: Theme::Dark,
             theme_source: ThemeSource::Builtin,
             custom_theme_colors: None,
-            accent_color: AccentColor::Pink,
+            accent_color: AccentColor::Gold,
             locale: String::new(),
             default_page: DefaultPage::Home,
             collapsed_navigation: true,
@@ -1162,6 +1162,7 @@ fn legacy_download_source(enabled: bool) -> DownloadSourceMode {
 /// [`AccentColor::Pink`], keeping older builds forward-compatible.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AccentColor {
+    Gold,
     Pink,
     Orange,
     Green,
@@ -1174,6 +1175,7 @@ pub enum AccentColor {
 impl AccentColor {
     pub fn as_str(&self) -> &str {
         match self {
+            AccentColor::Gold => "gold",
             AccentColor::Pink => "pink",
             AccentColor::Orange => "orange",
             AccentColor::Green => "green",
@@ -1192,6 +1194,7 @@ impl AccentColor {
 
     pub fn from_string(string: &str) -> AccentColor {
         match string {
+            "gold" => AccentColor::Gold,
             "orange" => AccentColor::Orange,
             "green" => AccentColor::Green,
             "blue" => AccentColor::Blue,
@@ -1741,6 +1744,7 @@ mod tests {
 
     #[test]
     fn accent_color_parses_preset_values() {
+        assert_eq!(AccentColor::from_string("gold"), AccentColor::Gold);
         assert_eq!(AccentColor::from_string("pink"), AccentColor::Pink);
         assert_eq!(AccentColor::from_string("orange"), AccentColor::Orange);
         assert_eq!(AccentColor::from_string("green"), AccentColor::Green);

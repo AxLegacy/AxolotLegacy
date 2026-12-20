@@ -83,7 +83,7 @@ ${StrLoc}
 !define AXL_TEXT FFFFFF
 !define AXL_TEXT_MUTED B0BAC5
 !define AXL_TEXT_SECONDARY 96A2B0
-!define AXL_BRAND F472B6
+!define AXL_BRAND DBC927
 !define AXL_SUCCESS 1BD96A
 !define AXL_ERROR FF496E
 
@@ -850,7 +850,7 @@ Function PageLeaveOptions
     ${NSD_SetText} $OptionsError "$(axlResourceDirectoryNotWritable)"
     Abort
   ${EndIf}
-  FileWrite $0 "Axolotl Launcher"
+  FileWrite $0 "Axolotl Legacy"
   FileClose $0
   Delete "$ResourceDir\.axolotl-write-test"
 FunctionEnd
@@ -994,15 +994,15 @@ FunctionEnd
   !include "{{this}}"
 {{/each}}
 
-LangString axlWelcomeTitle ${LANG_ENGLISH} "Install Axolotl Launcher"
+LangString axlWelcomeTitle ${LANG_ENGLISH} "Install Axolotl Legacy"
 LangString axlWelcomeText ${LANG_ENGLISH} "A modern home for your Minecraft instances.$\r$\n$\r$\nVersion ${VERSION} · 64-bit · Current user"
 LangString axlStart ${LANG_ENGLISH} "Start"
 LangString axlOptionsTitle ${LANG_ENGLISH} "Installation settings"
 LangString axlInstallDirectoryLabel ${LANG_ENGLISH} "Program installation location"
 LangString axlResourceDirectoryLabel ${LANG_ENGLISH} "Application directory"
 LangString axlResourceDirectoryDescription ${LANG_ENGLISH} "Stores game instances, Java runtimes, resources, and caches. This directory can grow significantly."
-LangString axlAssociateFileTypes ${LANG_ENGLISH} "Associate .mrpack modpacks with Axolotl"
-LangString axlAssociateSchematicTypes ${LANG_ENGLISH} "Associate .litematic, .schem and .schematic schematics with Axolotl"
+LangString axlAssociateFileTypes ${LANG_ENGLISH} "Associate .mrpack modpacks with Axolotl Legacy"
+LangString axlAssociateSchematicTypes ${LANG_ENGLISH} "Associate .litematic, .schem and .schematic schematics with Axolotl Legacy"
 LangString axlBrowse ${LANG_ENGLISH} "Browse..."
 LangString axlSelectInstallDirectory ${LANG_ENGLISH} "Select the program installation location"
 LangString axlSelectResourceDirectory ${LANG_ENGLISH} "Select the application directory"
@@ -1015,19 +1015,19 @@ LangString axlResourceDirectoryAbsolute ${LANG_ENGLISH} "Choose an absolute appl
 LangString axlResourceDirectoryRoot ${LANG_ENGLISH} "The root of a drive or network share cannot be used as the application directory."
 LangString axlResourceDirectoryInsideInstall ${LANG_ENGLISH} "The application directory must be separate from the program installation location."
 LangString axlResourceDirectoryNotWritable ${LANG_ENGLISH} "Axolotl cannot write to this application directory. Choose another location or change its permissions."
-LangString axlFinishTitle ${LANG_ENGLISH} "Axolotl Launcher is installed"
+LangString axlFinishTitle ${LANG_ENGLISH} "Axolotl Legacy is installed"
 LangString axlFinishText ${LANG_ENGLISH} "Everything is ready. Your application directory is:$\r$\n$ResourceDir"
 LangString axlFinishButton ${LANG_ENGLISH} "Finish"
 
-LangString axlWelcomeTitle ${LANG_SIMPCHINESE} "安装 Axolotl Launcher"
+LangString axlWelcomeTitle ${LANG_SIMPCHINESE} "安装 Axolotl Legacy"
 LangString axlWelcomeText ${LANG_SIMPCHINESE} "为你的 Minecraft 实例准备的现代化启动器。$\r$\n$\r$\n版本 ${VERSION} · 64 位 · 当前用户"
 LangString axlStart ${LANG_SIMPCHINESE} "开始"
 LangString axlOptionsTitle ${LANG_SIMPCHINESE} "安装设置"
 LangString axlInstallDirectoryLabel ${LANG_SIMPCHINESE} "程序安装位置"
 LangString axlResourceDirectoryLabel ${LANG_SIMPCHINESE} "应用目录"
 LangString axlResourceDirectoryDescription ${LANG_SIMPCHINESE} "用于保存游戏实例、Java、游戏资源和缓存，后续可能占用较多空间。"
-LangString axlAssociateFileTypes ${LANG_SIMPCHINESE} "将 .mrpack 整合包关联到 Axolotl"
-LangString axlAssociateSchematicTypes ${LANG_SIMPCHINESE} "将 .litematic、.schem、.schematic 投影文件关联到 Axolotl"
+LangString axlAssociateFileTypes ${LANG_SIMPCHINESE} "将 .mrpack 整合包关联到 Axolotl Legacy"
+LangString axlAssociateSchematicTypes ${LANG_SIMPCHINESE} "将 .litematic、.schem、.schematic 投影文件关联到 Axolotl Legacy"
 LangString axlBrowse ${LANG_SIMPCHINESE} "浏览..."
 LangString axlSelectInstallDirectory ${LANG_SIMPCHINESE} "选择程序安装位置"
 LangString axlSelectResourceDirectory ${LANG_SIMPCHINESE} "选择应用目录"
@@ -1040,7 +1040,7 @@ LangString axlResourceDirectoryAbsolute ${LANG_SIMPCHINESE} "请选择有效的�
 LangString axlResourceDirectoryRoot ${LANG_SIMPCHINESE} "不能将磁盘或网络共享根目录直接用作应用目录。"
 LangString axlResourceDirectoryInsideInstall ${LANG_SIMPCHINESE} "应用目录必须与程序安装位置分开。"
 LangString axlResourceDirectoryNotWritable ${LANG_SIMPCHINESE} "Axolotl 无法写入该应用目录，请更换位置或调整目录权限。"
-LangString axlFinishTitle ${LANG_SIMPCHINESE} "Axolotl Launcher 已安装"
+LangString axlFinishTitle ${LANG_SIMPCHINESE} "Axolotl Legacy 已安装"
 LangString axlFinishText ${LANG_SIMPCHINESE} "一切准备就绪。当前应用目录：$\r$\n$ResourceDir"
 LangString axlFinishButton ${LANG_SIMPCHINESE} "完成"
 
@@ -1142,16 +1142,18 @@ Function .onInit
     StrCpy $FreshInstall 0
   ${EndIf}
 
-  ; Associate .mrpack files by default on first install. Reinstalls and silent
+  ; File associations require a choice on first install. Reinstalls and silent
   ; installs keep the choice recorded in the uninstall registry key, while the
   ; custom installer UI passes an explicit choice on the command line.
-  StrCpy $FileAssociationState ${BST_CHECKED}
+  StrCpy $FileAssociationState ${BST_UNCHECKED}
   ${If} $FreshInstall = 0
     ClearErrors
     ReadRegStr $0 SHCTX "${UNINSTKEY}" "FileAssociation"
     ${IfNot} ${Errors}
     ${AndIf} $0 == "0"
       StrCpy $FileAssociationState ${BST_UNCHECKED}
+    ${ElseIf} $0 == "1"
+      StrCpy $FileAssociationState ${BST_CHECKED}
     ${EndIf}
   ${EndIf}
   ${GetOptions} $CMDLINE "/FILE_ASSOCIATION" $0
@@ -1168,7 +1170,7 @@ Function .onInit
   ; An installation that predates the option has no record, which is not the
   ; same as a refusal: the launcher is offered in "Open with" without claiming
   ; anything. Only a recorded "0" counts as the user having declined.
-  StrCpy $SchematicAssociationState ${BST_CHECKED}
+  StrCpy $SchematicAssociationState ${BST_UNCHECKED}
   StrCpy $SchematicOfferOnly 0
   ${If} $FreshInstall = 0
     ClearErrors
@@ -1177,6 +1179,8 @@ Function .onInit
       StrCpy $SchematicOfferOnly 1
     ${ElseIf} $0 == "0"
       StrCpy $SchematicAssociationState ${BST_UNCHECKED}
+    ${ElseIf} $0 == "1"
+      StrCpy $SchematicAssociationState ${BST_CHECKED}
     ${EndIf}
   ${EndIf}
   ${GetOptions} $CMDLINE "/SCHEMATIC_FILE_ASSOCIATION" $0
@@ -1361,9 +1365,8 @@ Section Install
 
   ; Create file associations only when requested, and keep the two groups
   ; independent: a user may want the launcher to own modpacks without taking
-  ; over their schematics. Entries that declare a ProgID name form the schematic
-  ; group; the modpack entry keeps the extension-derived ProgID it has always
-  ; used, so an existing installation can still be uninstalled cleanly.
+  ; over their schematics. The modpack entry uses a dedicated ProgID
+  ; (`AxLegacyModpack`) so it does not collide with upstream Axolotl v1.
   ; Only a first install claims an extension outright. Every later run is either
   ; the silent updater or a reinstall over an existing copy, and the install
   ; before it already claimed the extensions the user asked for, so claiming
@@ -1383,15 +1386,19 @@ Section Install
   ${EndIf}
 
   {{#each file_associations as |association| ~}}
-    {{#if association.name}}
-    StrCpy $AssociationState $SchematicAssociationState
-    StrCpy $AssociationOfferOnly $SchematicOfferOnly
-    StrCpy $AssociationIcon "$INSTDIR\resources\file-icons\schem.ico,0"
-    {{else}}
+    !if "{{association.name}}" == ""
     StrCpy $AssociationState $FileAssociationState
     StrCpy $AssociationOfferOnly 0
     StrCpy $AssociationIcon "$INSTDIR\resources\file-icons\mrpack.ico,0"
-    {{/if}}
+    !else if "{{association.name}}" == "AxLegacyModpack"
+    StrCpy $AssociationState $FileAssociationState
+    StrCpy $AssociationOfferOnly 0
+    StrCpy $AssociationIcon "$INSTDIR\resources\file-icons\mrpack.ico,0"
+    !else
+    StrCpy $AssociationState $SchematicAssociationState
+    StrCpy $AssociationOfferOnly $SchematicOfferOnly
+    StrCpy $AssociationIcon "$INSTDIR\resources\file-icons\schem.ico,0"
+    !endif
     ${If} $AssociationState = ${BST_CHECKED}
       {{#each association.ext as |ext| ~}}
         ${If} $AssociationOfferOnly = 1
@@ -1662,7 +1669,7 @@ FunctionEnd
 
 Function un.onUninstFailed
   ${If} $UninstallFailure == ""
-    StrCpy $UninstallFailure "Uninstallation stopped. Close Axolotl Launcher and retry."
+    StrCpy $UninstallFailure "Uninstallation stopped. Close Axolotl Legacy and retry."
   ${EndIf}
   Push "error:$UninstallFailure"
   Call un.ReportInstallerProgress
@@ -1720,11 +1727,13 @@ Section Uninstall
     ReadRegStr $R8 SHCTX "${UNINSTKEY}" "FileAssociation"
     ReadRegStr $R9 SHCTX "${UNINSTKEY}" "SchematicFileAssociation"
     {{#each file_associations as |association| ~}}
-      {{#if association.name}}
-      StrCpy $AssociationState $R9
-      {{else}}
+      !if "{{association.name}}" == ""
       StrCpy $AssociationState $R8
-      {{/if}}
+      !else if "{{association.name}}" == "AxLegacyModpack"
+      StrCpy $AssociationState $R8
+      !else
+      StrCpy $AssociationState $R9
+      !endif
       ${If} $AssociationState != "0"
         {{#each association.ext as |ext| ~}}
           !insertmacro AxlUnassociateFileTypeIfOwned "{{ext}}" "{{or association.name ext}}"

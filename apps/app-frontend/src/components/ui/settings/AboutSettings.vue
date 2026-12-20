@@ -28,6 +28,7 @@ import {
     shallowRef,
 } from 'vue'
 
+import axolotlVisual from '@modrinth/assets/branding/axolotl.png'
 import AfdianIcon from '@/assets/external/afdian.png'
 import QqIcon from '@/assets/external/qq.svg?component'
 import EasterEggContributorsModal from '@/components/ui/easteregg/EasterEggContributorsModal.vue'
@@ -69,9 +70,11 @@ let pressStart = { x: 0, y: 0 }
 let suppressNextMemberClick = false
 const replayOobe = inject<() => void>('replayOobe')
 
-const licenseUrl = `${AxolotlBrandConfig.repositoryUrl}/blob/main/LICENSE`
+const licenseUrl = `${AxolotlBrandConfig.repositoryUrl}/blob/main/LICENSES/GPL-3.0-only.txt`
 const copyingUrl = `${AxolotlBrandConfig.repositoryUrl}/blob/main/COPYING.md`
 const thirdPartyLicensesUrl = `${AxolotlBrandConfig.repositoryUrl}/tree/main/third-party/licenses`
+const upstreamAxolotlUrl = 'https://github.com/Axolotl-Launcher/Axolotl'
+const communityOrganizationUrl = 'https://github.com/AxLegacy'
 
 onMounted(() => {
     void getVersion()
@@ -222,9 +225,18 @@ const messages = defineMessages({
         id: 'app.settings.about.replay-oobe',
         defaultMessage: 'Run first-time setup again',
     },
+    communityMaintainers: {
+        id: 'app.settings.about.community-maintainers',
+        defaultMessage: 'Community maintainers',
+    },
+    communityMaintainersDescription: {
+        id: 'app.settings.about.community-maintainers-description',
+        defaultMessage:
+            'Independently maintained by the community. Please report Legacy issues to the Axolotl Legacy repository rather than the official Axolotl repository.',
+    },
     developmentTeam: {
         id: 'app.settings.about.development-team',
-        defaultMessage: 'Development team',
+        defaultMessage: 'Upstream Axolotl team',
     },
     communitySupport: {
         id: 'app.settings.about.community-support',
@@ -277,12 +289,16 @@ const messages = defineMessages({
     attribution: {
         id: 'app.settings.about.attribution',
         defaultMessage:
-            'Axolotl Launcher is a modified version of the open-source Modrinth codebase.',
+            'Axolotl Legacy is a community-maintained fork of Axolotl v1, based on the open-source Modrinth codebase.',
     },
     notAffiliated: {
         id: 'app.settings.about.not-affiliated',
         defaultMessage:
-            'Modrinth is a trademark of Rinth, Inc. Axolotl Launcher is not affiliated with or endorsed by Rinth, Inc.',
+            'Modrinth is a trademark of Rinth, Inc. Axolotl Legacy is independently maintained by AxLegacy Community and is not affiliated with or endorsed by Rinth, Inc. or the official Axolotl team.',
+    },
+    upstreamAxolotlSource: {
+        id: 'app.settings.about.upstream-axolotl-source',
+        defaultMessage: 'Upstream Axolotl source',
     },
     originalSource: {
         id: 'app.settings.about.original-source',
@@ -311,11 +327,16 @@ const messages = defineMessages({
 })
 
 const projectLinks = [
-    {
-        href: AxolotlBrandConfig.website,
-        label: messages.projectWebsite,
-        icon: GlobeIcon,
-    },
+    ...(AxolotlBrandConfig.website &&
+    AxolotlBrandConfig.website !== AxolotlBrandConfig.repositoryUrl
+        ? [
+              {
+                  href: AxolotlBrandConfig.website,
+                  label: messages.projectWebsite,
+                  icon: GlobeIcon,
+              },
+          ]
+        : []),
     {
         href: AxolotlBrandConfig.repositoryUrl,
         label: messages.repository,
@@ -336,7 +357,7 @@ const projectLinks = [
         label: messages.qqChannel,
         icon: QqChannelIcon,
     },
-]
+].filter((link) => Boolean(link.href))
 </script>
 
 <template>
@@ -379,6 +400,40 @@ const projectLinks = [
                 {{ formatMessage(messages.productDescription) }}
             </p>
         </section>
+
+        <SettingsSection>
+            <template #header>
+                <h3
+                    class="m-0 flex items-center gap-2 text-base font-semibold text-[var(--color-text-primary)]"
+                >
+                    <UsersIcon class="size-5 text-[var(--color-text-tertiary)]" />
+                    {{ formatMessage(messages.communityMaintainers) }}
+                </h3>
+            </template>
+            <div class="flex flex-col gap-3 p-4">
+                <a
+                    :href="communityOrganizationUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex min-w-0 items-center gap-3 rounded-xl bg-surface-4 p-4 transition-colors hover:bg-surface-5"
+                >
+                    <img
+                        :src="axolotlVisual"
+                        alt="AxLegacy Community"
+                        class="size-10 shrink-0 rounded-xl object-contain"
+                    />
+                    <span class="min-w-0 flex-1">
+                        <span class="block font-semibold text-[var(--color-text-primary)]">
+                            AxLegacy Community
+                        </span>
+                        <span class="block text-sm text-[var(--color-text-tertiary)]">
+                            {{ formatMessage(messages.communityMaintainersDescription) }}
+                        </span>
+                    </span>
+                    <ExternalIcon class="size-5 shrink-0 text-[var(--color-text-tertiary)]" />
+                </a>
+            </div>
+        </SettingsSection>
 
         <SettingsSection>
             <template #header>
@@ -459,6 +514,7 @@ const projectLinks = [
                 </a>
 
                 <button
+                    v-if="AxolotlBrandConfig.qqGroupNumber"
                     type="button"
                     :disabled="copied"
                     :aria-label="
@@ -496,6 +552,7 @@ const projectLinks = [
                 </button>
 
                 <a
+                    v-if="AxolotlBrandConfig.sponsorUrl"
                     :href="AxolotlBrandConfig.sponsorUrl"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -561,6 +618,15 @@ const projectLinks = [
                         class="inline-flex items-center gap-2 rounded-lg bg-surface-4 px-3 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-surface-5"
                     >
                         {{ formatMessage(messages.thirdPartyLicenses) }}
+                        <ExternalIcon class="size-4 text-[var(--color-text-tertiary)]" />
+                    </a>
+                    <a
+                        :href="upstreamAxolotlUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 rounded-lg bg-surface-4 px-3 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-surface-5"
+                    >
+                        {{ formatMessage(messages.upstreamAxolotlSource) }}
                         <ExternalIcon class="size-4 text-[var(--color-text-tertiary)]" />
                     </a>
                     <a

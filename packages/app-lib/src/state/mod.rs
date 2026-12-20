@@ -370,7 +370,7 @@ pub struct State {
     // because creating the state object is fallible (e.g. database missing),
     // but we rely on the app identifier to create the state (data dir).
     //
-    // /// App identifier string (like com.modrinth.AxolotlLauncher)
+    // /// App identifier string (like com.modrinth.AxLegacyLauncher)
     // pub app_identifier: String,
 
     pub restart_after_pending_update: AtomicBool,

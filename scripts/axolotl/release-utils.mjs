@@ -30,11 +30,11 @@ export function releaseVersion(tag) {
 
 /** The static web demo of the launcher (apps/app-frontend/demo) that a release attaches. */
 export function webDemoAssetName(tag) {
-    return `Axolotl_Launcher_${releaseVersion(tag)}_web_demo.zip`
+    return `Axolotl_Legacy_${releaseVersion(tag)}_web_demo.zip`
 }
 
 export function githubRepository() {
-    const repository = process.env.GITHUB_REPOSITORY || 'Axolotl-Launcher/Axolotl'
+    const repository = process.env.GITHUB_REPOSITORY || 'AxLegacy/AxolotLegacy'
     if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) {
         throw new Error(`Invalid GitHub repository: ${repository}`)
     }

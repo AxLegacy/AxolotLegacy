@@ -18,7 +18,10 @@ use crate::state::{
     Credentials, MinecraftAccountType, MinecraftLoginFlow, MinecraftProfile,
     YggdrasilAccount,
 };
-pub use crate::state::{MinecraftDeviceLoginFlow, MinecraftDeviceLoginPoll};
+pub use crate::state::{
+    MinecraftDeviceLoginFlow, MinecraftDeviceLoginPoll,
+    browser_auth_callback_port,
+};
 use crate::util::fetch::authentication_client;
 use crate::util::mojang::{mojang_service_url, should_use_mojang_mirror};
 

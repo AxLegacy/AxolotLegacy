@@ -24,7 +24,6 @@ import modTranslationCover from '@/assets/lab/mod-translation-cover.avif'
 import recipeGeneratorToolCover from '@/assets/lab/recipe-generator-tool-cover.avif'
 import schematicPreviewToolCover from '@/assets/lab/schematic-preview-cover.avif'
 import seedMapToolCover from '@/assets/lab/seed-map-tool-cover.avif'
-import skinEditorToolCover from '@/assets/lab/skin-editor-tool-cover.webp'
 import strongholdToolCover from '@/assets/lab/stronghold-tool-cover.png'
 import {
     getLabCategoryFilter,
@@ -54,7 +53,6 @@ const toolCoverImages: Record<string, string> = {
     'schematic-preview': schematicPreviewToolCover,
     'seed-map': seedMapToolCover,
     'mod-translation': modTranslationCover,
-    'skin-editor': skinEditorToolCover,
     'command-generator': commandGeneratorToolCover,
     'banner-designer': bannerDesignerToolCover,
 }
@@ -122,11 +120,6 @@ const messages = defineMessages({
     modTranslationDescription: {
         id: 'app.lab.mod-translation.description',
         defaultMessage: 'Translate any Minecraft mod JAR into Simplified Chinese.',
-    },
-    skinEditorTitle: { id: 'app.lab.skin-editor.title', defaultMessage: 'Skin editor' },
-    skinEditorDescription: {
-        id: 'app.lab.skin-editor.description',
-        defaultMessage: 'Create and edit Minecraft player skins locally.',
     },
     commandGeneratorTitle: {
         id: 'app.lab.command-generator.title',
@@ -197,7 +190,6 @@ const emptyHeading = computed(() => {
 
 function toolTitle(toolId: string, fallback: string) {
     if (toolId === 'stronghold') return formatMessage(strongholdMessages.title)
-    if (toolId === 'skin-editor') return formatMessage(messages.skinEditorTitle)
     if (toolId === 'gradient-text') return formatMessage(messages.gradientTextTitle)
     if (toolId === 'recipe-generator') return formatMessage(messages.recipeGeneratorTitle)
     if (toolId === 'seed-map') return formatMessage(messages.seedMapTitle)
@@ -210,7 +202,6 @@ function toolTitle(toolId: string, fallback: string) {
 
 function toolDescription(toolId: string, fallback: string) {
     if (toolId === 'stronghold') return formatMessage(strongholdMessages.description)
-    if (toolId === 'skin-editor') return formatMessage(messages.skinEditorDescription)
     if (toolId === 'gradient-text') return formatMessage(messages.gradientTextDescription)
     if (toolId === 'recipe-generator') return formatMessage(messages.recipeGeneratorDescription)
     if (toolId === 'seed-map') return formatMessage(messages.seedMapDescription)

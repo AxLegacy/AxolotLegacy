@@ -37,6 +37,25 @@ function loadGLTF(url: string): Promise<GLTF> {
     })
 }
 
+function applyLegacyGold(model: THREE.Object3D) {
+    model.traverse((mesh) => {
+        if (!(mesh instanceof THREE.Mesh)) return
+        const material = mesh.material
+        if (!(material instanceof THREE.MeshStandardMaterial)) return
+        material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+                '#include <map_fragment>',
+                `#include <map_fragment>
+                // The embedded atlas has dark violet eyes. Keep those texels intact.
+                vec3 pigment = diffuseColor.rgb;
+                if (pigment.r > pigment.b) {
+                    diffuseColor.rgb = vec3(pigment.r, pigment.g * 1.32, pigment.g * 0.035);
+                }`,
+            )
+        }
+    })
+}
+
 function createTip(position: THREE.Vector3, color: THREE.ColorRepresentation = 0x00ff00) {
     const tipGeometry = new THREE.SphereGeometry(2)
     const tipMaterial = new THREE.MeshBasicMaterial({ color })
@@ -285,6 +304,7 @@ function main() {
         }
 
         const axlModel = axlGLTF.scene
+        applyLegacyGold(axlModel)
         axlModel.scale.multiplyScalar(5)
         axlModel.rotateY(Math.PI / 2)
         axlModel.position.add(new THREE.Vector3(0, -2.5, 0))

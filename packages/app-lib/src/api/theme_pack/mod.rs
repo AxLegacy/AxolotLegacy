@@ -65,8 +65,19 @@ impl ThemePackStorage {
     }
 }
 
+/// Minimum upstream Axolotl v1 engine version Axolotl Legacy remains compatible with
+/// so existing community theme packs targeting `>=1.11.0` keep working when Axolotl
+/// Legacy starts its own `1.0.0` version line.
+const UPSTREAM_THEME_ENGINE_FLOOR: (u64, u64, u64) = (1, 11, 4);
+
 /// The launcher version packs are checked against.
 pub fn launcher_version() -> semver::Version {
-    semver::Version::parse(env!("CARGO_PKG_VERSION"))
-        .unwrap_or_else(|_| semver::Version::new(0, 0, 0))
+    let current = semver::Version::parse(env!("CARGO_PKG_VERSION"))
+        .unwrap_or_else(|_| semver::Version::new(0, 0, 0));
+    let floor = semver::Version::new(
+        UPSTREAM_THEME_ENGINE_FLOOR.0,
+        UPSTREAM_THEME_ENGINE_FLOOR.1,
+        UPSTREAM_THEME_ENGINE_FLOOR.2,
+    );
+    current.max(floor)
 }

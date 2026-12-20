@@ -420,6 +420,7 @@ defineExpose({ getAddSkinButtonElement })
                         {{ section.title }}
                     </span>
                     <span
+                        v-if="section.infoTooltip"
                         v-tooltip="{
                             content: section.infoTooltip,
                             placement: 'top',

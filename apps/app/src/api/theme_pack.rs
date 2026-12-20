@@ -1403,14 +1403,13 @@ pub(crate) fn protocol_response_for(
         .unwrap_or_else(|_| protocol_error(StatusCode::INTERNAL_SERVER_ERROR))
 }
 
-const ALLOWED_THEME_ORIGINS: [&str; 7] = [
+const ALLOWED_THEME_ORIGINS: [&str; 6] = [
     "http://127.0.0.1:5201",
     "http://tauri.localhost",
     "https://tauri.localhost",
     "tauri://localhost",
     "axolotl-theme://localhost",
     "http://axolotl-theme.localhost",
-    "axolotl-skin://localhost",
 ];
 
 fn is_allowed_origin(origin: &str) -> bool {

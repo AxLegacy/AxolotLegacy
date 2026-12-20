@@ -29,7 +29,7 @@ use windows::Win32::{
 };
 
 type Result<T> = std::result::Result<T, String>;
-const MAIN: &str = "Axolotl Launcher.exe";
+const MAIN: &str = "Axolotl Legacy.exe";
 const HELPER: &str = "axolotl-updater.exe";
 const MARKER: &str = ".axolotl-portable-update.json";
 const PREFIX: &str = ".axolotl-update-";
@@ -233,13 +233,13 @@ pub(crate) fn prepare(
                 "Portable archive contains a link or special file".into()
             );
         }
-        if trimmed == "Axolotl" && entry.is_dir() {
+        if trimmed == "AxLegacy" && entry.is_dir() {
             continue;
         }
         let relative = trimmed
-            .strip_prefix("Axolotl/")
+            .strip_prefix("AxLegacy/")
             .ok_or("Unexpected portable archive root")?;
-        if relative == ".Axolotl" && entry.is_dir() && entry.size() == 0 {
+        if relative == ".AxLegacy" && entry.is_dir() && entry.size() == 0 {
             continue;
         }
         if entry.is_dir() {
@@ -285,9 +285,6 @@ pub(crate) fn prepare(
     }
     if !files.contains(MAIN)
         || !files.contains(HELPER)
-        || !files
-            .iter()
-            .any(|name| name.starts_with("resources/blockbench-skin/"))
         || !files.contains("resources/seed-map/axolotl-cubiomes.dll")
     {
         return Err("Portable archive is missing required program files".into());
@@ -407,10 +404,6 @@ fn validate_journal(root: &Path, journal: &Journal) -> Result<PathBuf> {
             .items
             .iter()
             .any(|item| item.path == "resources/seed-map/axolotl-cubiomes.dll")
-        || !journal
-            .items
-            .iter()
-            .any(|item| item.path.starts_with("resources/blockbench-skin/"))
     {
         return Err("Portable journal is missing required program files".into());
     }
@@ -500,7 +493,7 @@ pub(crate) fn recover(executable: &Path) -> Result<()> {
     let root = executable
         .parent()
         .ok_or("Portable executable has no directory")?;
-    if !root.join(".Axolotl").is_dir() && !root.join(MARKER).exists() {
+    if !root.join(".AxLegacy").is_dir() && !root.join(MARKER).exists() {
         return Ok(());
     }
     let _ownership = ownership(root)?;
@@ -716,14 +709,14 @@ mod tests {
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
         let executable = pe(2);
         for (name, bytes) in [
-            ("Axolotl/Axolotl Launcher.exe", executable.as_slice()),
-            ("Axolotl/axolotl-updater.exe", executable.as_slice()),
+            ("AxLegacy/Axolotl Legacy.exe", executable.as_slice()),
+            ("AxLegacy/axolotl-updater.exe", executable.as_slice()),
             (
-                "Axolotl/resources/blockbench-skin/index.html",
+                "AxLegacy/resources/blockbench-skin/index.html",
                 b"new resources".as_slice(),
             ),
             (
-                "Axolotl/resources/seed-map/axolotl-cubiomes.dll",
+                "AxLegacy/resources/seed-map/axolotl-cubiomes.dll",
                 b"new native".as_slice(),
             ),
         ]
@@ -743,8 +736,8 @@ mod tests {
             .unwrap();
         fs::write(root.path().join(MAIN), pe(1)).unwrap();
         fs::write(root.path().join(HELPER), pe(1)).unwrap();
-        fs::create_dir(root.path().join(".Axolotl")).unwrap();
-        fs::write(root.path().join(".Axolotl/app.db"), b"user database")
+        fs::create_dir(root.path().join(".AxLegacy")).unwrap();
+        fs::write(root.path().join(".AxLegacy/app.db"), b"user database")
             .unwrap();
         fs::write(root.path().join("user-file.txt"), b"unrelated").unwrap();
         fs::create_dir_all(root.path().join("resources/blockbench-skin"))
@@ -764,7 +757,7 @@ mod tests {
 
     fn assert_user_data(root: &Path) {
         assert_eq!(
-            fs::read(root.join(".Axolotl/app.db")).unwrap(),
+            fs::read(root.join(".AxLegacy/app.db")).unwrap(),
             b"user database"
         );
         assert_eq!(fs::read(root.join("user-file.txt")).unwrap(), b"unrelated");
@@ -779,16 +772,16 @@ mod tests {
         let root = installation();
         let executable = root.path().join(MAIN);
         for name in [
-            "Axolotl/.Axolotl/app.db",
-            "Axolotl/../outside",
-            "Axolotl/resources/seed-map/../file",
-            "Axolotl/resources/seed-map/CON.txt",
-            "Axolotl/resources/seed-map/file.",
-            "Axolotl/resources/seed-map/file:stream",
+            "AxLegacy/.AxLegacy/app.db",
+            "AxLegacy/../outside",
+            "AxLegacy/resources/seed-map/../file",
+            "AxLegacy/resources/seed-map/CON.txt",
+            "AxLegacy/resources/seed-map/file.",
+            "AxLegacy/resources/seed-map/file:stream",
             "Axolotl\\resources\\evil",
-            "/Axolotl/evil",
+            "/AxLegacy/evil",
             "Other/file",
-            "Axolotl/resources/seed-map/AXOLOTL-CUBIOMES.DLL",
+            "AxLegacy/resources/seed-map/AXOLOTL-CUBIOMES.DLL",
         ] {
             assert!(
                 prepare(&archive(&[(name, b"malicious")]), executable.clone())
@@ -799,8 +792,8 @@ mod tests {
         assert!(
             prepare(
                 &archive(&[
-                    ("Axolotl/resources/seed-map/Extra/file", b"one"),
-                    ("Axolotl/resources/seed-map/extra/other", b"two"),
+                    ("AxLegacy/resources/seed-map/Extra/file", b"one"),
+                    ("AxLegacy/resources/seed-map/extra/other", b"two"),
                 ]),
                 executable.clone()
             )
@@ -815,8 +808,8 @@ mod tests {
         let root = installation();
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
         zip.add_symlink(
-            "Axolotl/resources/seed-map/link",
-            "../../../.Axolotl",
+            "AxLegacy/resources/seed-map/link",
+            "../../../.AxLegacy",
             SimpleFileOptions::default(),
         )
         .unwrap();
@@ -824,7 +817,7 @@ mod tests {
         assert!(prepare(&bytes, root.path().join(MAIN)).is_err());
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
         zip.start_file(
-            "Axolotl/Axolotl Launcher.exe",
+            "AxLegacy/Axolotl Legacy.exe",
             SimpleFileOptions::default(),
         )
         .unwrap();

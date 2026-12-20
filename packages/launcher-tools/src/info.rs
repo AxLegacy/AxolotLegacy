@@ -13,7 +13,7 @@ pub struct LauncherInfo {
 impl LauncherInfo {
     pub fn new(version: impl Into<String>) -> Self {
         Self {
-            name: "Axolotl Launcher".into(),
+            name: "Axolotl Legacy".into(),
             version: version.into(),
             platform: std::env::consts::OS.into(),
         }

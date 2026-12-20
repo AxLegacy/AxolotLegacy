@@ -71,8 +71,8 @@ function createFixture(tag) {
         release: {
             id: 1234,
             tag_name: tag,
-            name: 'Axolotl Launcher ' + tag,
-            body: '## Axolotl Launcher ' + version,
+            name: 'Axolotl Legacy ' + tag,
+            body: '## Axolotl Legacy ' + version,
             target_commitish: 'main',
             draft: false,
             prerelease: tag.includes('-'),
@@ -87,8 +87,8 @@ function gitlinkRelease(versionId, tag, attachmentTitles, { draft = '稳定' } =
         version_id: versionId,
         id: String(versionId),
         tag_name: tag,
-        name: 'Axolotl Launcher ' + tag,
-        body: '## Axolotl Launcher ' + tag.replace(/^v/, ''),
+        name: 'Axolotl Legacy ' + tag,
+        body: '## Axolotl Legacy ' + tag.replace(/^v/, ''),
         draft,
         attachments: attachmentTitles.map((title, index) => ({
             id: 5000 + index,
@@ -326,7 +326,7 @@ test('Release payloads always send a name because PUT rejects an empty one', () 
         attachmentIds: ['upload-0', ''],
         prerelease: false,
     })
-    assert.equal(payload.name, 'Axolotl Launcher v1.10.0')
+    assert.equal(payload.name, 'Axolotl Legacy v1.10.0')
     assert.equal(payload.tag_name, 'v1.10.0')
     assert.equal(payload.target_commitish, 'main')
     assert.equal(payload.draft, false)
@@ -445,7 +445,7 @@ test('GitLink mirror appends missing assets, verifies the public release, and pr
     assert.equal(state.posts.length, 0)
     assert.equal(state.puts.length, 1)
     const put = state.puts[0]
-    assert.equal(put.name, 'Axolotl Launcher ' + tag)
+    assert.equal(put.name, 'Axolotl Legacy ' + tag)
     assert.equal(put.tag_name, tag)
     assert.equal(put.target_commitish, 'main')
     assert.equal(put.draft, false)

@@ -64,7 +64,7 @@ const CONFIG_DIR_ENV: &str = "AXOLOTL_SETTINGS_CONFIG_DIR";
 /// name below it, which is where a package or a home-manager module puts its
 /// files without the launcher having to be told.
 #[cfg(target_os = "linux")]
-const DEFAULT_CONFIG_DIR_NAME: &str = "axolotl-launcher";
+const DEFAULT_CONFIG_DIR_NAME: &str = "axolotl-legacy";
 
 /// The largest a settings document may be. A document is a few dozen keys, so
 /// a megabyte is far past a real one; the cap is here because that directory

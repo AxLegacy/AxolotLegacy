@@ -512,13 +512,6 @@
     },
     {
       "file": "apps/app/src/main.rs",
-      "form": "std::fs import",
-      "count": 1,
-      "reason": "phase-0 baseline: synchronous file I/O through an imported std::fs name; must not appear in L0 or inside a critical section (D17)",
-      "sites": ["blockbench_skin_response: let contents = match fs::read(file_path) {"]
-    },
-    {
-      "file": "apps/app/src/main.rs",
       "form": "tauri::async_runtime::spawn",
       "count": 8,
       "reason": "phase-0 baseline: existing Tauri runtime spawn; moves to scheduler dispatch with the governed items (spec §5.6) or stays operation-scoped",
@@ -720,7 +713,7 @@
         "start_uninstall: let _ = fs::remove_file(&status_path);",
         "start_uninstall: let _ = fs::remove_file(status_path);",
         "validate_request: if fs::create_dir_all(&resource_dir).is_err() {",
-        "validate_request: if fs::write(&write_test, b\"Axolotl Launcher\").is_err() {",
+        "validate_request: if fs::write(&write_test, b\"Axolotl Legacy\").is_err() {",
         "validate_request: let _ = fs::remove_file(write_test);"
       ]
     },

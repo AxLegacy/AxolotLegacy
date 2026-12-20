@@ -8,16 +8,16 @@
 }:
 makeDesktopItem {
   categories = [ "Game" ];
-  desktopName = "Axolotl Launcher";
-  exec = "axolotl-launcher %f";
+  desktopName = "Axolotl Legacy";
+  exec = "axolotl-legacy %f";
   icon = "${../apps/app/icons/icon.png}";
   mimeTypes = [
     "application/x-modrinth-modpack+zip"
-    "application/x-axolotl-schematic"
-    "x-scheme-handler/axolotl"
+    "application/x-axlegacy-schematic"
+    "x-scheme-handler/axlegacy"
   ];
-  name = "Axolotl Launcher";
-  startupWMClass = "Axolotl Launcher";
+  name = "Axolotl Legacy";
+  startupWMClass = "Axolotl Legacy";
   terminal = false;
   type = "Application";
 }

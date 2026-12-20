@@ -29,7 +29,7 @@ use opentelemetry_sdk::trace::{
 use super::config::{ObservabilityConfig, SamplerMode, SignalConfig};
 
 /// Instrumentation scope shared by every launcher signal.
-pub(crate) const SCOPE_NAME: &str = "axolotl-launcher";
+pub(crate) const SCOPE_NAME: &str = "axolotl-legacy";
 
 /// Owns the providers for as long as export should stay active.
 ///

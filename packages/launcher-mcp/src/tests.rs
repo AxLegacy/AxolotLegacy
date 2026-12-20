@@ -249,7 +249,7 @@ async fn discovery_and_metadata_are_available_without_permission_or_token() {
     assert_eq!(info["result"]["structuredContent"]["version"], "9.8.7-test");
     assert_eq!(
         info["result"]["structuredContent"]["name"],
-        "Axolotl Launcher"
+        "Axolotl Legacy"
     );
     assert!(server.snapshot().connection.is_none());
     let unknown = client.tool("unknown", json!({})).await;

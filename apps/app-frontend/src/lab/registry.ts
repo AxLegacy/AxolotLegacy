@@ -9,7 +9,6 @@ import {
     LanguagesIcon,
     PaintbrushIcon,
     PaletteIcon,
-    PencilIcon,
     WorldIcon,
 } from '@modrinth/assets'
 import type { Component } from 'vue'
@@ -31,14 +30,6 @@ export const labTools: readonly LabToolDefinition[] = [
         icon: CompassIcon,
         title: 'Stronghold locator',
         description: 'Locate a Java Edition stronghold using Eye of Ender measurements.',
-    },
-    {
-        id: 'skin-editor',
-        category: 'creation',
-        route: '/lab/skin-editor',
-        icon: PencilIcon,
-        title: 'Skin editor',
-        description: 'Create and edit Minecraft player skins locally.',
     },
     {
         id: 'gradient-text',

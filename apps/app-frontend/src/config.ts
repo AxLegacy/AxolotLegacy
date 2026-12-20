@@ -5,18 +5,19 @@
 const trimTrailingSlash = (url: string) => url.replace(/\/$/, '')
 
 export const AxolotlBrandConfig = Object.freeze({
-    productName: 'Axolotl Launcher',
-    shortProductName: 'Axolotl',
-    website: 'https://www.axlmc.org/',
-    repositoryUrl: 'https://github.com/Mystic-Stars/Axolotl',
-    supportUrl: 'https://github.com/Mystic-Stars/Axolotl/issues',
-    discordInviteUrl: 'https://discord.gg/jKRY6tgcgy',
-    qqGroupNumber: '830619067',
-    qqChannelUrl: 'https://pd.qq.com/s/9nfp5rlz0',
-    sponsorUrl: 'https://afdian.com/a/Mystic-Stars',
-    bundleIdentifier: 'red.ghs.axolotl',
-    deepLinkScheme: 'axolotl',
-    userAgent: (version: string, os: string) => `Axolotl-Launcher/${version} (${os})`,
+    productName: 'Axolotl Legacy',
+    shortProductName: 'Axolotl Legacy',
+    website: 'https://github.com/AxLegacy/AxolotLegacy',
+    repositoryUrl: 'https://github.com/AxLegacy/AxolotLegacy',
+    privacyPolicyUrl: '',
+    supportUrl: 'https://github.com/AxLegacy/AxolotLegacy/issues',
+    discordInviteUrl: '',
+    qqGroupNumber: '',
+    qqChannelUrl: '',
+    sponsorUrl: '',
+    bundleIdentifier: 'io.github.axlegacy.launcher',
+    deepLinkScheme: 'axlegacy',
+    userAgent: (version: string, os: string) => `AxLegacy/${version} (${os})`,
 })
 
 const siteUrl = trimTrailingSlash(import.meta.env.MODRINTH_URL || 'https://modrinth.com')

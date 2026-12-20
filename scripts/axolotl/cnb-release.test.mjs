@@ -17,9 +17,9 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
         'Axolotl_aarch64.AppImage.tar.gz',
         'Axolotl_amd64.AppImage.tar.gz',
         'Axolotl_x64-setup.nsis.zip',
-        'Axolotl_Launcher_1.11.0-beta.1_x64_portable.zip',
+        'Axolotl_Legacy_1.11.0-beta.1_x64_portable.zip',
         'Axolotl_arm64-setup.nsis.zip',
-        'Axolotl_Launcher_1.11.0-beta.1_arm64_portable.zip',
+        'Axolotl_Legacy_1.11.0-beta.1_arm64_portable.zip',
     ]
     const platforms = Object.fromEntries(
         ['darwin-aarch64', 'darwin-x86_64', 'linux-aarch64', 'linux-x86_64', 'windows-x86_64'].map(

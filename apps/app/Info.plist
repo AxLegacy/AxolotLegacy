@@ -14,7 +14,7 @@
                 <string>Editor</string>
                 <key>LSItemContentTypes</key>
                 <array>
-                    <string>red.ghs.axolotl.mrpack</string>
+                    <string>io.github.axlegacy.launcher.mrpack</string>
                 </array>
             </dict>
             <dict>
@@ -26,7 +26,7 @@
                 <string>Editor</string>
                 <key>LSItemContentTypes</key>
                 <array>
-                    <string>red.ghs.axolotl.schematic</string>
+                    <string>io.github.axlegacy.launcher.schematic</string>
                 </array>
             </dict>
         </array>
@@ -34,7 +34,7 @@
         <array>
             <dict>
                 <key>UTTypeIdentifier</key>
-                <string>red.ghs.axolotl.mrpack</string>
+                <string>io.github.axlegacy.launcher.mrpack</string>
                 <key>UTTypeDescription</key>
                 <string>Modrinth modpack</string>
                 <key>UTTypeIconFile</key>
@@ -55,7 +55,7 @@
             </dict>
             <dict>
                 <key>UTTypeIdentifier</key>
-                <string>red.ghs.axolotl.schematic</string>
+                <string>io.github.axlegacy.launcher.schematic</string>
                 <key>UTTypeDescription</key>
                 <string>Minecraft schematic</string>
                 <key>UTTypeIconFile</key>
@@ -73,7 +73,7 @@
                         <string>schematic</string>
                     </array>
                     <key>public.mime-type</key>
-                    <string>application/x-axolotl-schematic</string>
+                    <string>application/x-axlegacy-schematic</string>
                 </dict>
             </dict>
         </array>
@@ -81,10 +81,10 @@
         <array>
             <dict>
                 <key>CFBundleURLName</key>
-                <string>AxolotlLauncher</string>
+                <string>AxolotlLegacy</string>
                 <key>CFBundleURLSchemes</key>
                 <array>
-                    <string>axolotl</string>
+                    <string>axlegacy</string>
                 </array>
             </dict>
         </array>

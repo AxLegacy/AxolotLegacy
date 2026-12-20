@@ -8,7 +8,6 @@ import {
     EditIcon,
     EyeIcon,
     LogInIcon,
-    PlusIcon,
     RotateCounterClockwiseIcon,
     SearchIcon,
     SpinnerIcon,
@@ -142,6 +141,58 @@ const messages = defineMessages({
         id: 'app.skins.section.chaos-cubed',
         defaultMessage: 'Chaos Cubed',
     },
+    modrinthSectionTooltip: {
+        id: 'app.skins.section.modrinth.tooltip',
+        defaultMessage: 'Modrinth mascot Mr. Pack community skins bundled from upstream.',
+    },
+    defaultSkinsSectionTooltip: {
+        id: 'app.skins.section.default-skins.tooltip',
+        defaultMessage:
+            'Official classic Minecraft default characters, including Steve, Alex, and the seven newer default heroes.',
+    },
+    mineconEarth2017SectionTooltip: {
+        id: 'app.skins.section.minecon-earth-2017.tooltip',
+        defaultMessage:
+            'Official commemorative skin pack released for the MINECON Earth 2017 livestream event.',
+    },
+    buildersAndBiomesSectionTooltip: {
+        id: 'app.skins.section.builders-and-biomes.tooltip',
+        defaultMessage:
+            'Official skin pack inspired by the Minecraft: Builders & Biomes tabletop board game.',
+    },
+    stridingHeroSectionTooltip: {
+        id: 'app.skins.section.striding-hero.tooltip',
+        defaultMessage:
+            'Official Striding Hero skin pack featuring explorer and adventurer character outfits.',
+    },
+    theGardenAwakensSectionTooltip: {
+        id: 'app.skins.section.the-garden-awakens.tooltip',
+        defaultMessage:
+            'Official skin pack celebrating the Minecraft "The Garden Awakens" game drop and the Pale Garden.',
+    },
+    chaseTheSkiesSectionTooltip: {
+        id: 'app.skins.section.chase-the-skies.tooltip',
+        defaultMessage:
+            'Official skin pack celebrating the Minecraft "Chase the Skies" game drop.',
+    },
+    theCopperAgeSectionTooltip: {
+        id: 'app.skins.section.the-copper-age.tooltip',
+        defaultMessage:
+            'Official skin pack celebrating the Minecraft "The Copper Age" game drop.',
+    },
+    mountsOfMayhemSectionTooltip: {
+        id: 'app.skins.section.mounts-of-mayhem.tooltip',
+        defaultMessage:
+            'Official skin pack celebrating the Minecraft "Mounts of Mayhem" game drop.',
+    },
+    tinyTakeoverSectionTooltip: {
+        id: 'app.skins.section.tiny-takeover.tooltip',
+        defaultMessage: 'Official skin pack celebrating the Minecraft "Tiny Takeover" game drop.',
+    },
+    chaosCubedSectionTooltip: {
+        id: 'app.skins.section.chaos-cubed.tooltip',
+        defaultMessage: 'Official Chaos Cubed themed skin pack bundled for Java Edition players.',
+    },
     rateLimitTitle: {
         id: 'app.skins.rate-limit.title',
         defaultMessage: 'Slow down!',
@@ -190,7 +241,7 @@ const messages = defineMessages({
     },
     axolotlAlt: {
         id: 'app.skins.sign-in.axolotl-alt',
-        defaultMessage: 'Axolotl Launcher',
+        defaultMessage: 'Axolotl Legacy',
     },
     signInTitle: {
         id: 'app.skins.sign-in.title',
@@ -199,7 +250,7 @@ const messages = defineMessages({
     signInDescription: {
         id: 'app.skins.sign-in.description',
         defaultMessage:
-            'Please sign into your Minecraft account to use the skin management features of Axolotl Launcher.',
+            'Please sign into your Minecraft account to use the skin management features of Axolotl Legacy.',
     },
     signInButton: {
         id: 'app.skins.sign-in.button',
@@ -360,6 +411,7 @@ const defaultSkinSections = computed(() => {
     return Array.from(sections, ([section, skins]) => ({
         section,
         title: getDefaultSkinSectionTitle(section),
+        infoTooltip: getDefaultSkinSectionTooltip(section),
         skins,
     })).sort(
         (a, b) =>
@@ -622,6 +674,36 @@ function getDefaultSkinSectionTitle(section?: string) {
             return formatMessage(messages.defaultSkinsSection)
         default:
             return section ?? formatMessage(messages.defaultSkinsSection)
+    }
+}
+
+function getDefaultSkinSectionTooltip(section?: string) {
+    switch (section) {
+        case 'Modrinth':
+        case 'Modrinth Pride':
+            return formatMessage(messages.modrinthSectionTooltip)
+        case 'MINECON Earth 2017':
+            return formatMessage(messages.mineconEarth2017SectionTooltip)
+        case 'Builders & Biomes':
+            return formatMessage(messages.buildersAndBiomesSectionTooltip)
+        case 'Striding Hero':
+            return formatMessage(messages.stridingHeroSectionTooltip)
+        case 'The Garden Awakens':
+            return formatMessage(messages.theGardenAwakensSectionTooltip)
+        case 'Chase the Skies':
+            return formatMessage(messages.chaseTheSkiesSectionTooltip)
+        case 'The Copper Age':
+            return formatMessage(messages.theCopperAgeSectionTooltip)
+        case 'Mounts of Mayhem':
+            return formatMessage(messages.mountsOfMayhemSectionTooltip)
+        case 'Tiny Takeover':
+            return formatMessage(messages.tinyTakeoverSectionTooltip)
+        case 'Chaos Cubed':
+            return formatMessage(messages.chaosCubedSectionTooltip)
+        case 'Default skins':
+            return formatMessage(messages.defaultSkinsSectionTooltip)
+        default:
+            return undefined
     }
 }
 
@@ -1314,10 +1396,6 @@ watch(offline, () => {
                 <div class="flex flex-wrap gap-2">
                     <Button @click="playerSkinModal?.show($event)">
                         <SearchIcon />{{ formatMessage(messages.findPlayerSkin) }}
-                    </Button>
-                    <Button type="colored" color="brand" @click="router.push('/lab/skin-editor')"
-                        ><PlusIcon />
-                        {{ formatMessage(messages.createSkinButton) }}
                     </Button>
                 </div>
             </div>

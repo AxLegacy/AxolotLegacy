@@ -66,7 +66,7 @@ export async function showLauncherLogsFolder() {
 
 export async function exportErrorLogs(
     errorMessage,
-    fileNamePrefix = 'Axolotl Launcher error logs',
+    fileNamePrefix = 'Axolotl Legacy error logs',
 ) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
     const outputPath = await save({
@@ -91,7 +91,7 @@ export async function exportLauncherLogs({
     includeInstanceLogs = false,
     includeCrashAnalysis = false,
     includeNetworkConnections = false,
-    fileNamePrefix = 'Axolotl Launcher logs',
+    fileNamePrefix = 'Axolotl Legacy logs',
 } = {}) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
     const outputPath = await save({
@@ -120,7 +120,7 @@ export async function exportLauncherLogs({
 
 export async function createInstanceShortcut(instanceName, instanceId, options = {}) {
     const outputPath = await save({
-        defaultPath: `Axolotl - ${instanceName}`,
+        defaultPath: `Axolotl Legacy - ${instanceName}`,
     })
 
     if (!outputPath) return null

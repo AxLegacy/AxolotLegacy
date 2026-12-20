@@ -33,6 +33,7 @@ export interface SettingsCategoryDefinition {
     group: SettingsGroupId
     flushContent?: boolean
     developerOnly?: boolean
+    hidden?: boolean
 }
 
 /**
@@ -148,6 +149,7 @@ export const settingsCategoryDefinitions: SettingsCategoryDefinition[] = [
             defaultMessage: 'Third-party accounts',
         }),
         group: 'data-privacy',
+        hidden: true,
     },
     {
         id: 'privacy-data',
@@ -211,6 +213,6 @@ export const settingsCategoryDefinitions: SettingsCategoryDefinition[] = [
 
 export function getVisibleSettingsCategoryDefinitions(developerMode: boolean) {
     return settingsCategoryDefinitions.filter(
-        (category) => !category.developerOnly || developerMode,
+        (category) => !category.hidden && (!category.developerOnly || developerMode),
     )
 }

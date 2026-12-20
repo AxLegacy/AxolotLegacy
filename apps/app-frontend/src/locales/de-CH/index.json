@@ -66,7 +66,7 @@
     "message": "Erweitertes Rendering"
   },
   "app.appearance-settings.color-theme.description": {
-    "message": "Wähle dein bevorzugtes Farbschema für die Axolotl Launcher."
+    "message": "Wähle dein bevorzugtes Farbschema für die Axolotl Legacy."
   },
   "app.appearance-settings.color-theme.title": {
     "message": "Farbschema"
@@ -483,10 +483,10 @@
     "message": "Anmelden"
   },
   "app.skins.sign-in.description": {
-    "message": "Bitte melde dich in deinem Minecraft-Konto an, um die Skin-Verwaltungsfunktionen der Axolotl Launcher zu nutzen."
+    "message": "Bitte melde dich in deinem Minecraft-Konto an, um die Skin-Verwaltungsfunktionen der Axolotl Legacy zu nutzen."
   },
   "app.skins.sign-in.axolotl-alt": {
-    "message": "Axolotl Launcher"
+    "message": "Axolotl Legacy"
   },
   "app.skins.sign-in.title": {
     "message": "Bitte anmelden"
@@ -495,10 +495,10 @@
     "message": "Skin-Auswahl"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Axolotl Launcher v{version} wurde heruntergeladen. Lade die App neu um jetzt zu aktualisieren, oder automatisch nach dem schliessen der Axolotl Launcher."
+    "message": "Axolotl Legacy v{version} wurde heruntergeladen. Lade die App neu um jetzt zu aktualisieren, oder automatisch nach dem schliessen der Axolotl Legacy."
   },
   "app.update-popup.body.metered": {
-    "message": "Axolotl Launcher v{version} ist jetzt verfügbar! Da du in einem begrenzten Netzwerk bist, haben wir es nicht automatisch heruntergeladen."
+    "message": "Axolotl Legacy v{version} ist jetzt verfügbar! Da du in einem begrenzten Netzwerk bist, haben wir es nicht automatisch heruntergeladen."
   },
   "app.update-popup.changelog": {
     "message": "Änderungen"

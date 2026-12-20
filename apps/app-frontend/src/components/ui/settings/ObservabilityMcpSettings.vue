@@ -44,14 +44,14 @@ const clients = computed(
             {
                 name: 'Claude Code',
                 instructions: messages.claudeStep,
-                code: `claude mcp add --transport http observability "${endpoint.value}"${state.value.require_auth ? ` --header "Authorization: Bearer ${bearer.value}"` : ''}`,
+                code: `claude mcp add --transport http axolotl-legacy-observability "${endpoint.value}"${state.value.require_auth ? ` --header "Authorization: Bearer ${bearer.value}"` : ''}`,
                 url: 'https://code.claude.com/docs/en/mcp',
             },
             {
                 name: 'Codex',
                 instructions: messages.codexStep,
                 code: [
-                    '[mcp_servers.observability]',
+                    '[mcp_servers.axolotl-legacy-observability]',
                     `url = ${JSON.stringify(endpoint.value)}`,
                     'startup_timeout_sec = 60',
                     ...(state.value.require_auth

@@ -30,6 +30,43 @@ export const ANNOUNCEMENT_CHANGE_TYPES: readonly AnnouncementChangeType[] = [
 
 export const launcherAnnouncements: readonly LauncherAnnouncement[] = [
     {
+        id: 'launcher-legacy-1.0.0',
+        version: '1.0.0',
+        publishedAt: '2026-12-20',
+        title: {
+            'en-US': 'Axolotl Legacy 1.0.0',
+            'zh-CN': 'Axolotl Legacy 1.0.0',
+        },
+        notes: {
+            'en-US':
+                'Axolotl Legacy is a community-maintained continuation of the Tauri-based Axolotl Launcher v1 architecture, maintained independently by AxLegacy Community.',
+            'zh-CN':
+                'Axolotl Legacy 是基于 Tauri 架构的 Axolotl Launcher v1 社区维护分支，由 AxLegacy Community 独立维护。',
+        },
+        changes: {
+            added: [
+                {
+                    'en-US':
+                        'Established independent Axolotl Legacy identity, golden Axolotl visual branding, isolated data directory, and dedicated axlegacy:// deep-link scheme.',
+                    'zh-CN':
+                        '确立独立的 Axolotl Legacy 品牌标识、金色美西螈视觉主题、独立数据目录与专属 axlegacy:// 协议。',
+                },
+                {
+                    'en-US':
+                        'Added automatic detection of upstream Axolotl Launcher v1 installations for one-click instance import.',
+                    'zh-CN': '新增自动探测上游官方 Axolotl Launcher v1 数据目录，方便老用户一键导入实例。',
+                },
+            ],
+            changed: [
+                {
+                    'en-US':
+                        'Disabled upstream telemetry uploads and disconnected official Axolotl update and announcement endpoints.',
+                    'zh-CN': '停用上游遥测上报，并断开官方 Axolotl 更新与公告服务器地址。',
+                },
+            ],
+        },
+    },
+    {
         id: 'launcher-1.11.4',
         version: '1.11.4',
         publishedAt: '2026-12-06',

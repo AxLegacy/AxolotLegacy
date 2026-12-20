@@ -9,7 +9,7 @@ mod windows {
     use winreg::RegKey;
     use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE};
 
-    const INSTALLER_REGISTRY_KEY: &str = "Software\\ghs\\Axolotl Launcher";
+    const INSTALLER_REGISTRY_KEY: &str = "Software\\AxLegacy\\Axolotl Legacy";
     const PENDING_RESOURCE_DIRECTORY_VALUE: &str = "PendingResourceDirectory";
 
     #[derive(Debug, Eq, PartialEq)]
@@ -160,7 +160,7 @@ mod windows {
         use super::*;
 
         fn default_directory() -> PathBuf {
-            PathBuf::from(r"C:\Users\Test\AppData\Roaming\red.ghs.axolotl")
+            PathBuf::from(r"C:\Users\Test\AppData\Roaming\io.github.axlegacy.launcher")
         }
 
         #[test]
@@ -185,7 +185,7 @@ mod windows {
         fn clears_a_default_installer_directory() {
             assert_eq!(
                 decide_pending_directory(
-                    Some(r"C:\Users\Test\AppData\Roaming\red.ghs.axolotl\"),
+                    Some(r"C:\Users\Test\AppData\Roaming\io.github.axlegacy.launcher\"),
                     &default_directory(),
                     false,
                     false,

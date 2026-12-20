@@ -346,13 +346,11 @@ const forceSidebar = computed(
     () => route.path.startsWith('/browse') || route.path.startsWith('/project'),
 )
 const forceSidebarHidden = computed(() => route.path === '/settings')
-const hideSidebarForPage = computed(() => route.name === 'SkinEditor')
 /** Console fullscreen collapses the account sidebar so its controls stay reachable. */
 const consoleFullscreenActive = ref(false)
 const sidebarVisible = computed(
     () =>
         !forceSidebarHidden.value &&
-        !hideSidebarForPage.value &&
         !consoleFullscreenActive.value &&
         (sidebarToggled.value || forceSidebar.value),
 )
@@ -1155,7 +1153,7 @@ const messages = defineMessages({
     },
     closeLauncherTitle: {
         id: 'app.close-launcher.title',
-        defaultMessage: 'Choose how to close Axolotl Launcher',
+        defaultMessage: 'Choose how to close Axolotl Legacy',
     },
     closeLauncherDirect: {
         id: 'app.close-launcher.direct',
@@ -2737,11 +2735,11 @@ const updatePopupMessages = defineMessages({
     },
     meteredBody: {
         id: 'app.update-popup.body.metered',
-        defaultMessage: `Axolotl Launcher v{version} is available now! Since you're on a metered network, we didn't automatically download it.`,
+        defaultMessage: `Axolotl Legacy v{version} is available now! Since you're on a metered network, we didn't automatically download it.`,
     },
     manualBody: {
         id: 'app.update-popup.body.manual',
-        defaultMessage: `Axolotl Launcher v{version} is available. This copy can't update itself, so download the new version from the website or update it with your package manager.`,
+        defaultMessage: `Axolotl Legacy v{version} is available. This copy can't update itself, so download the new version from the website or update it with your package manager.`,
     },
     downloadPage: {
         id: 'app.update-popup.download-page',
@@ -2749,7 +2747,7 @@ const updatePopupMessages = defineMessages({
     },
     downloadedBody: {
         id: 'app.update-popup.body.download-complete',
-        defaultMessage: `Axolotl Launcher v{version} has finished downloading. Reload to update now, or automatically when you close Axolotl Launcher.`,
+        defaultMessage: `Axolotl Legacy v{version} has finished downloading. Reload to update now, or automatically when you close Axolotl Legacy.`,
     },
     reload: {
         id: 'app.update-popup.reload',

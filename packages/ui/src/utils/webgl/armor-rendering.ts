@@ -19,18 +19,26 @@ import type {
 } from '../../composables/skin-rendering/armor-preview-types'
 import { type ArmorBodyPart, type ArmorGeometryLayer, createArmorGeometry } from './armor-geometry'
 import { ARMOR_PREVIEW_MARKER } from './armor-preview-object'
+import { createSolidArmorGeometry, TRIM_RELIEF_OFFSET } from './solid-armor-layer'
 
 const DEFAULT_LEATHER_COLOR = 0xa06540
+const ARMOR_TEXTURE_WIDTH = 64
+const ARMOR_TEXTURE_HEIGHT = 32
+const ARMOR_TRANSLUCENT_ALPHA_TEST = 0.5 / 255
 
 interface ArmorPartDefinition {
     sourceName: string
     bodyPart: ArmorBodyPart
 }
 
+interface ArmorTextureAsset {
+    texture: THREE.Texture
+    pixels: Uint8ClampedArray
+}
+
 interface PreparedArmorPiece {
-    baseTexture: THREE.Texture
-    overlayTexture?: THREE.Texture
-    trimTexture?: THREE.Texture
+    base: ArmorTextureAsset
+    trim?: ArmorTextureAsset
 }
 
 export type PreparedArmorPreview = Partial<Record<ArmorSlot, PreparedArmorPiece>>
@@ -53,9 +61,10 @@ const ARMOR_PARTS: Record<ArmorSlot, readonly ArmorPartDefinition[]> = {
     ],
 }
 
-const textureCache = new Map<string, Promise<THREE.Texture>>()
 const imageCache = new Map<string, Promise<HTMLImageElement>>()
-const trimTextureCache = new Map<string, Promise<THREE.Texture>>()
+const armorAssetCache = new Map<string, Promise<ArmorTextureAsset>>()
+const leatherAssetCache = new Map<string, Promise<ArmorTextureAsset>>()
+const trimAssetCache = new Map<string, Promise<ArmorTextureAsset>>()
 
 function textureLayerForSlot(slot: ArmorSlot): ArmorTextureLayer {
     return slot === 'leggings' ? 'leggings' : 'humanoid'
@@ -65,20 +74,15 @@ function geometryLayerForSlot(slot: ArmorSlot): ArmorGeometryLayer {
     return slot === 'leggings' ? 'leggings' : 'outer'
 }
 
-function loadTexture(url: string): Promise<THREE.Texture> {
-    const cached = textureCache.get(url)
-    if (cached) return cached
-
-    const promise = new THREE.TextureLoader().loadAsync(url).then((texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace
-        texture.flipY = false
-        texture.magFilter = THREE.NearestFilter
-        texture.minFilter = THREE.NearestFilter
-        texture.generateMipmaps = false
-        return texture
-    })
-    textureCache.set(url, promise)
-    return promise
+function createCanvasTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.flipY = false
+    texture.magFilter = THREE.NearestFilter
+    texture.minFilter = THREE.NearestFilter
+    texture.generateMipmaps = false
+    texture.needsUpdate = true
+    return texture
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {
@@ -102,8 +106,93 @@ function imagePixels(image: CanvasImageSource, width: number, height: number): I
     canvas.height = height
     const context = canvas.getContext('2d', { willReadFrequently: true })
     if (!context) throw new Error('Unable to read armor preview texture pixels')
+    context.imageSmoothingEnabled = false
     context.drawImage(image, 0, 0, width, height)
     return context.getImageData(0, 0, width, height)
+}
+
+function createTextureAssetFromImageData(imageData: ImageData): ArmorTextureAsset {
+    const canvas = document.createElement('canvas')
+    canvas.width = imageData.width
+    canvas.height = imageData.height
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Unable to create armor preview texture canvas')
+    context.putImageData(imageData, 0, 0)
+    return {
+        texture: createCanvasTexture(canvas),
+        pixels: imageData.data,
+    }
+}
+
+function loadArmorAsset(url: string): Promise<ArmorTextureAsset> {
+    const cached = armorAssetCache.get(url)
+    if (cached) return cached
+
+    const promise = loadImage(url).then((image) =>
+        createTextureAssetFromImageData(
+            imagePixels(image, ARMOR_TEXTURE_WIDTH, ARMOR_TEXTURE_HEIGHT),
+        ),
+    )
+    armorAssetCache.set(url, promise)
+    return promise
+}
+
+function loadLeatherAsset(baseUrl: string, overlayUrl: string): Promise<ArmorTextureAsset> {
+    const cacheKey = `${baseUrl}|${overlayUrl}`
+    const cached = leatherAssetCache.get(cacheKey)
+    if (cached) return cached
+
+    const tintRed = (DEFAULT_LEATHER_COLOR >> 16) & 0xff
+    const tintGreen = (DEFAULT_LEATHER_COLOR >> 8) & 0xff
+    const tintBlue = DEFAULT_LEATHER_COLOR & 0xff
+
+    const promise = Promise.all([loadImage(baseUrl), loadImage(overlayUrl)]).then(
+        ([baseImage, overlayImage]) => {
+            const base = imagePixels(baseImage, ARMOR_TEXTURE_WIDTH, ARMOR_TEXTURE_HEIGHT)
+            const overlay = imagePixels(overlayImage, ARMOR_TEXTURE_WIDTH, ARMOR_TEXTURE_HEIGHT)
+
+            for (let index = 0; index < base.data.length; index += 4) {
+                let baseAlpha = base.data[index + 3]
+                if (baseAlpha > 0) {
+                    base.data[index] = Math.round((base.data[index] * tintRed) / 255)
+                    base.data[index + 1] = Math.round((base.data[index + 1] * tintGreen) / 255)
+                    base.data[index + 2] = Math.round((base.data[index + 2] * tintBlue) / 255)
+                }
+
+                const overlayAlpha = overlay.data[index + 3]
+                if (overlayAlpha === 0) continue
+
+                if (overlayAlpha === 255 || baseAlpha === 0) {
+                    base.data[index] = overlay.data[index]
+                    base.data[index + 1] = overlay.data[index + 1]
+                    base.data[index + 2] = overlay.data[index + 2]
+                    base.data[index + 3] = overlayAlpha
+                    continue
+                }
+
+                const srcA = overlayAlpha / 255
+                const dstA = baseAlpha / 255
+                const outA = srcA + dstA * (1 - srcA)
+                base.data[index] = Math.round(
+                    (overlay.data[index] * srcA + base.data[index] * dstA * (1 - srcA)) / outA,
+                )
+                base.data[index + 1] = Math.round(
+                    (overlay.data[index + 1] * srcA + base.data[index + 1] * dstA * (1 - srcA)) /
+                        outA,
+                )
+                base.data[index + 2] = Math.round(
+                    (overlay.data[index + 2] * srcA + base.data[index + 2] * dstA * (1 - srcA)) /
+                        outA,
+                )
+                baseAlpha = Math.round(outA * 255)
+                base.data[index + 3] = baseAlpha
+            }
+
+            return createTextureAssetFromImageData(base)
+        },
+    )
+    leatherAssetCache.set(cacheKey, promise)
+    return promise
 }
 
 function closestPaletteIndex(
@@ -128,9 +217,9 @@ function closestPaletteIndex(
     return closest
 }
 
-async function createTrimTexture(patternUrl: string, paletteUrl: string): Promise<THREE.Texture> {
+function createTrimAsset(patternUrl: string, paletteUrl: string): Promise<ArmorTextureAsset> {
     const cacheKey = `${patternUrl}|${paletteUrl}`
-    const cached = trimTextureCache.get(cacheKey)
+    const cached = trimAssetCache.get(cacheKey)
     if (cached) return cached
 
     const promise = Promise.all([
@@ -138,9 +227,7 @@ async function createTrimTexture(patternUrl: string, paletteUrl: string): Promis
         loadImage(getTrimSourcePaletteUrl()),
         loadImage(paletteUrl),
     ]).then(([patternImage, sourcePaletteImage, targetPaletteImage]) => {
-        const width = patternImage.naturalWidth
-        const height = patternImage.naturalHeight
-        const pattern = imagePixels(patternImage, width, height)
+        const pattern = imagePixels(patternImage, ARMOR_TEXTURE_WIDTH, ARMOR_TEXTURE_HEIGHT)
         const sourcePalette = imagePixels(
             sourcePaletteImage,
             sourcePaletteImage.naturalWidth,
@@ -165,23 +252,9 @@ async function createTrimTexture(patternUrl: string, paletteUrl: string): Promis
             pattern.data[index + 2] = targetPalette[paletteIndex + 2]
         }
 
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const context = canvas.getContext('2d')
-        if (!context) throw new Error('Unable to create armor trim texture')
-        context.putImageData(pattern, 0, 0)
-
-        const texture = new THREE.CanvasTexture(canvas)
-        texture.colorSpace = THREE.SRGBColorSpace
-        texture.flipY = false
-        texture.magFilter = THREE.NearestFilter
-        texture.minFilter = THREE.NearestFilter
-        texture.generateMipmaps = false
-        texture.needsUpdate = true
-        return texture
+        return createTextureAssetFromImageData(pattern)
     })
-    trimTextureCache.set(cacheKey, promise)
+    trimAssetCache.set(cacheKey, promise)
     return promise
 }
 
@@ -200,29 +273,23 @@ async function prepareArmorPiece(
 ): Promise<PreparedArmorPiece | undefined> {
     if (!selection.material) return undefined
     const layer = textureLayerForSlot(slot)
-    const tasks: Array<Promise<THREE.Texture | undefined>> = [
-        loadTexture(getArmorTextureUrl(selection.material, layer)),
+    const basePromise =
         selection.material === 'leather'
-            ? loadTexture(getLeatherOverlayUrl(layer))
-            : Promise.resolve(undefined),
-    ]
+            ? loadLeatherAsset(getArmorTextureUrl('leather', layer), getLeatherOverlayUrl(layer))
+            : loadArmorAsset(getArmorTextureUrl(selection.material, layer))
 
-    if (selection.trimPattern) {
-        tasks.push(
-            createTrimTexture(
-                getTrimPatternTextureUrl(selection.trimPattern, layer),
-                getTrimPaletteUrl(
-                    selection.trimMaterial,
-                    usesDarkerTrim(selection.material, selection.trimMaterial),
-                ),
-            ),
-        )
-    } else {
-        tasks.push(Promise.resolve(undefined))
-    }
+    const trimPromise = selection.trimPattern
+        ? createTrimAsset(
+              getTrimPatternTextureUrl(selection.trimPattern, layer),
+              getTrimPaletteUrl(
+                  selection.trimMaterial,
+                  usesDarkerTrim(selection.material, selection.trimMaterial),
+              ),
+          )
+        : Promise.resolve(undefined)
 
-    const [baseTexture, overlayTexture, trimTexture] = await Promise.all(tasks)
-    return { baseTexture: baseTexture!, overlayTexture, trimTexture }
+    const [base, trim] = await Promise.all([basePromise, trimPromise])
+    return { base, trim }
 }
 
 export async function prepareArmorPreview(
@@ -238,12 +305,22 @@ export async function prepareArmorPreview(
 
 function createArmorMaterial(
     texture: THREE.Texture,
-    options: { color?: number; polygonOffset?: number; renderOrder: number },
+    options: {
+        hasTranslucentPixels: boolean
+        voxelLayer: boolean
+        polygonOffset?: number
+        renderOrder: number
+    },
 ): THREE.MeshStandardMaterial {
     const material = new THREE.MeshStandardMaterial({
         map: texture,
-        alphaTest: 0.1,
-        color: options.color ?? 0xffffff,
+        alphaTest: options.hasTranslucentPixels
+            ? ARMOR_TRANSLUCENT_ALPHA_TEST
+            : options.voxelLayer
+              ? 0
+              : 0.1,
+        alphaToCoverage: !options.voxelLayer && !options.hasTranslucentPixels,
+        color: 0xffffff,
         depthTest: true,
         depthWrite: true,
         flatShading: true,
@@ -251,7 +328,7 @@ function createArmorMaterial(
         roughness: 1,
         side: THREE.FrontSide,
         toneMapped: false,
-        transparent: false,
+        transparent: options.hasTranslucentPixels,
     })
     if (options.polygonOffset !== undefined) {
         material.polygonOffset = true
@@ -279,39 +356,74 @@ function attachArmorMesh(
     source.parent?.add(mesh)
 }
 
+function attachArmorLayer(
+    source: THREE.Mesh,
+    slot: ArmorSlot,
+    bodyPart: ArmorBodyPart,
+    asset: ArmorTextureAsset,
+    options: {
+        name: string
+        renderOrder: number
+        reliefOffset?: number
+        fallbackPolygonOffset?: number
+    },
+): void {
+    const layer = geometryLayerForSlot(slot)
+    const solidGeometry = createSolidArmorGeometry(source.geometry, asset.pixels, layer, bodyPart, {
+        reliefOffset: options.reliefOffset,
+    })
+
+    if (solidGeometry) {
+        const position = solidGeometry.getAttribute('position')
+        if (!position || position.count === 0) {
+            solidGeometry.dispose()
+            return
+        }
+        attachArmorMesh(
+            source,
+            solidGeometry,
+            createArmorMaterial(asset.texture, {
+                hasTranslucentPixels: Boolean(solidGeometry.userData.hasTranslucentPixels),
+                voxelLayer: true,
+                renderOrder: options.renderOrder,
+            }),
+            options.name,
+        )
+        return
+    }
+
+    const fallbackGeometry = createArmorGeometry(source.geometry, layer, bodyPart)
+    attachArmorMesh(
+        source,
+        fallbackGeometry,
+        createArmorMaterial(asset.texture, {
+            hasTranslucentPixels: false,
+            voxelLayer: false,
+            polygonOffset: options.fallbackPolygonOffset,
+            renderOrder: options.renderOrder,
+        }),
+        options.name,
+    )
+}
+
 function attachArmorPart(
     source: THREE.Mesh,
     slot: ArmorSlot,
     bodyPart: ArmorBodyPart,
-    selection: ArmorPreviewConfig[ArmorSlot],
     prepared: PreparedArmorPiece,
 ): void {
-    const geometry = createArmorGeometry(source.geometry, geometryLayerForSlot(slot), bodyPart)
-    attachArmorMesh(
-        source,
-        geometry,
-        createArmorMaterial(prepared.baseTexture, {
-            color: selection.material === 'leather' ? DEFAULT_LEATHER_COLOR : undefined,
-            renderOrder: 2,
-        }),
-        `Armor_${slot}_${source.name}`,
-    )
+    attachArmorLayer(source, slot, bodyPart, prepared.base, {
+        name: `Armor_${slot}_${source.name}`,
+        renderOrder: 2,
+    })
 
-    if (prepared.overlayTexture) {
-        attachArmorMesh(
-            source,
-            geometry.clone(),
-            createArmorMaterial(prepared.overlayTexture, { polygonOffset: -1, renderOrder: 3 }),
-            `Armor_${slot}_${source.name}_Overlay`,
-        )
-    }
-    if (prepared.trimTexture) {
-        attachArmorMesh(
-            source,
-            geometry.clone(),
-            createArmorMaterial(prepared.trimTexture, { polygonOffset: -2, renderOrder: 4 }),
-            `Armor_${slot}_${source.name}_Trim`,
-        )
+    if (prepared.trim) {
+        attachArmorLayer(source, slot, bodyPart, prepared.trim, {
+            name: `Armor_${slot}_${source.name}_Trim`,
+            renderOrder: 3,
+            reliefOffset: TRIM_RELIEF_OFFSET,
+            fallbackPolygonOffset: -2,
+        })
     }
 }
 
@@ -331,18 +443,17 @@ export function removeArmorPreview(root: THREE.Object3D): void {
 
 export function applyPreparedArmorPreview(
     root: THREE.Object3D,
-    config: ArmorPreviewConfig,
+    _config: ArmorPreviewConfig,
     prepared: PreparedArmorPreview,
 ): void {
     removeArmorPreview(root)
     for (const [slot, piece] of Object.entries(prepared) as Array<
         [ArmorSlot, PreparedArmorPiece]
     >) {
-        const selection = config[slot]
         for (const part of ARMOR_PARTS[slot]) {
             const source = root.getObjectByName(part.sourceName) as THREE.Mesh | undefined
             if (!source?.isMesh || !source.parent) continue
-            attachArmorPart(source, slot, part.bodyPart, selection, piece)
+            attachArmorPart(source, slot, part.bodyPart, piece)
         }
     }
 }

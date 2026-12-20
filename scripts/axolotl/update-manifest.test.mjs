@@ -17,11 +17,11 @@ test('generate stable tagged URLs from draft assets and verify the repository an
     const outputPath = path.join(directory, 'latest.json')
     const signature = `${'signed-update-'.repeat(8)}\n`
     const names = [
-        'Axolotl Launcher_universal.app.tar.gz',
-        'Axolotl.Launcher_aarch64.AppImage.tar.gz',
-        'Axolotl.Launcher_amd64.AppImage.tar.gz',
-        'Axolotl.Launcher_x64-setup.nsis.zip',
-        'Axolotl_Launcher_1.11.0-beta.1_x64_portable.zip',
+        'Axolotl Legacy_universal.app.tar.gz',
+        'Axolotl.Legacy_aarch64.AppImage.tar.gz',
+        'Axolotl.Legacy_amd64.AppImage.tar.gz',
+        'Axolotl.Legacy_x64-setup.nsis.zip',
+        'Axolotl_Legacy_1.11.0-beta.1_x64_portable.zip',
     ]
     const platformNames = {
         'darwin-aarch64': names[0],
@@ -42,10 +42,10 @@ test('generate stable tagged URLs from draft assets and verify the repository an
                 size: 1234,
                 // GitHub reports lowercase hex; one asset stays uppercase to prove normalization.
                 digest: `sha256:${name === names[1] ? sha256(name).toUpperCase() : sha256(name)}`,
-                browser_download_url: `https://github.com/Axolotl-Launcher/Axolotl/releases/download/untagged-example/${name}`,
+                browser_download_url: `https://github.com/AxLegacy/AxolotLegacy/releases/download/untagged-example/${name}`,
             })),
     }
-    const run = (script, args, repository = 'Axolotl-Launcher/Axolotl') =>
+    const run = (script, args, repository = 'AxLegacy/AxolotLegacy') =>
         spawnSync(process.execPath, [path.join(import.meta.dirname, script), ...args], {
             encoding: 'utf8',
             env: { ...process.env, GITHUB_REPOSITORY: repository },
@@ -59,7 +59,7 @@ test('generate stable tagged URLs from draft assets and verify the repository an
         fs.writeFileSync(releasePath, JSON.stringify(release))
         for (const name of names) fs.writeFileSync(path.join(directory, `${name}.sig`), signature)
 
-        for (const repository of ['Axolotl-Launcher/Axolotl', 'Example/Fork']) {
+        for (const repository of ['AxLegacy/AxolotLegacy', 'Example/Fork']) {
             const result = generate(repository)
             assert.equal(result.status, 0, result.stderr)
             const manifest = JSON.parse(fs.readFileSync(outputPath, 'utf8'))
@@ -115,16 +115,16 @@ test('generate stable tagged URLs from draft assets and verify the repository an
         fs.writeFileSync(outputPath, JSON.stringify(unsignedPortable))
         assert.equal(verify().status, 0, 'Historical unsigned portable metadata remains verifiable')
         for (const url of [
-            `https://github.com/Mystic-Stars/Axolotl/releases/download/${tag}/asset.tar.gz`,
-            'https://github.com/Axolotl-Launcher/Axolotl/releases/download/untagged-example/asset.tar.gz',
-            'https://github.com/Axolotl-Launcher/Axolotl/releases/download/v1.10.0-beta.4/asset.tar.gz',
-            `https://github.com/Axolotl-Launcher/Axolotl/releases/download/${tag}/Axolotl.Launcher_universal.app.tar.gz?download=1`,
-            `https://github.com:443/Axolotl-Launcher/Axolotl/releases/download/${tag}/Axolotl.Launcher_universal.app.tar.gz`,
-            `https://user@github.com/Axolotl-Launcher/Axolotl/releases/download/${tag}/Axolotl.Launcher_universal.app.tar.gz`,
-            `http://github.com/Axolotl-Launcher/Axolotl/releases/download/${tag}/Axolotl.Launcher_universal.app.tar.gz`,
-            `https://github.com/Axolotl-Launcher/Axolotl/releases/download/${tag}/Axolotl.Launcher_universal.app.tar.gz#fragment`,
-            `https://github.com/extra/Axolotl-Launcher/Axolotl/releases/download/${tag}/asset.tar.gz`,
-            `https://github.com/Axolotl-Launcher/Axolotl/releases/download/${tag}/wrong-platform_x64-setup.nsis.zip`,
+            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/asset.tar.gz`,
+            'https://github.com/AxLegacy/AxolotLegacy/releases/download/untagged-example/asset.tar.gz',
+            'https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.10.0-beta.4/asset.tar.gz',
+            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz?download=1`,
+            `https://github.com:443/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz`,
+            `https://user@github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz`,
+            `http://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz`,
+            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz#fragment`,
+            `https://github.com/extra/AxLegacy/AxolotLegacy/releases/download/${tag}/asset.tar.gz`,
+            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/wrong-platform_x64-setup.nsis.zip`,
         ]) {
             const manifest = structuredClone(original)
             manifest.platforms['darwin-aarch64'].url = url
@@ -158,7 +158,7 @@ test('generate stable tagged URLs from draft assets and verify the repository an
         const staleZip = structuredClone(release)
         staleZip.assets = staleZip.assets.map((asset) =>
             asset.name === names[4]
-                ? { ...asset, name: 'Axolotl_Launcher_1.10.0-beta.5_x64_portable.zip' }
+                ? { ...asset, name: 'Axolotl_Legacy_1.10.0-beta.5_x64_portable.zip' }
                 : asset,
         )
         fs.writeFileSync(releasePath, JSON.stringify(staleZip))
@@ -179,12 +179,12 @@ test('generate stable tagged URLs from draft assets and verify the repository an
         const cnbManifest = structuredClone(original)
         for (const update of Object.values(cnbManifest.platforms)) {
             update.url = update.url.replace(
-                'https://github.com/Axolotl-Launcher/Axolotl/releases/download/',
+                'https://github.com/AxLegacy/AxolotLegacy/releases/download/',
                 'https://cnb.cool/axlmc/Axolotl/-/releases/download/',
             )
         }
         cnbManifest.artifacts.portable.url = cnbManifest.artifacts.portable.url.replace(
-            'https://github.com/Axolotl-Launcher/Axolotl/releases/download/',
+            'https://github.com/AxLegacy/AxolotLegacy/releases/download/',
             'https://cnb.cool/axlmc/Axolotl/-/releases/download/',
         )
         fs.writeFileSync(outputPath, JSON.stringify(cnbManifest))
@@ -234,7 +234,7 @@ test('Windows ARM64 metadata is complete, signed and optional for historical rel
     assert(manifest.platforms['windows-aarch64'])
     assert.equal(
         manifest.artifacts['portable-arm64'].name,
-        'Axolotl_Launcher_1.11.0-beta.1_arm64_portable.zip',
+        'Axolotl_Legacy_1.11.0-beta.1_arm64_portable.zip',
     )
     assert.doesNotThrow(() => verifyUpdateManifest(manifest, tag, 'github', release))
     for (const damage of [

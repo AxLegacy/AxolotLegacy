@@ -12,7 +12,7 @@ import { applyTexture, applyThreeDSkinLayers, configureSkinMaterial } from './sk
 function withMockSkinPixels(
     run: (texture: THREE.Texture, setPixels: (pixels: Uint8ClampedArray) => void) => void,
 ): void {
-    let pixels = new Uint8ClampedArray(64 * 64 * 4)
+    let pixels: Uint8ClampedArray = new Uint8ClampedArray(64 * 64 * 4)
     const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
     Object.defineProperty(globalThis, 'document', {
         configurable: true,
@@ -108,21 +108,29 @@ test('changing textures rebuilds voxel geometry from the original skin layer', (
         pixels[(8 * 64 + 40) * 4 + 3] = 255
         setPixels(pixels)
         applyThreeDSkinLayers(model, texture)
+        const material = layer.material as THREE.MeshStandardMaterial
+        assert.equal(material.alphaTest, 0)
+        assert.equal(material.alphaToCoverage, false)
+        assert.equal(material.transparent, false)
         const firstVertexCount = layer.geometry.getAttribute('position').count
 
         pixels = new Uint8ClampedArray(64 * 64 * 4)
         pixels[(8 * 64 + 40) * 4 + 3] = 255
-        pixels[(8 * 64 + 42) * 4 + 3] = 255
+        pixels[(8 * 64 + 42) * 4 + 3] = 1
         setPixels(pixels)
         applyThreeDSkinLayers(model, texture)
         const secondVertexCount = layer.geometry.getAttribute('position').count
 
         assert.ok(secondVertexCount > firstVertexCount)
+        assert.equal(material.transparent, true)
+        assert.ok(material.alphaTest < 1 / 255)
+        assert.equal(material.alphaToCoverage, false)
     })
 })
 
 test('matches the mod part transforms for classic and slim outer layers', () => {
-    withMockSkinPixels((texture) => {
+    withMockSkinPixels((texture, setPixels) => {
+        setPixels(new Uint8ClampedArray(64 * 64 * 4).fill(255))
         const model = new THREE.Group()
         const parts = [
             {
@@ -141,13 +149,25 @@ test('matches the mod part transforms for classic and slim outer layers', () => 
                 name: 'Right_Arm_Layer',
                 sourceSize: [0.28125, 0.78125, 0.28125],
                 expectedCenter: [0.00923125, -0.00228125, 0],
-                expectedSize: [0.2875, 0.77625, 0.2875],
+                expectedSize: [0.2875, 0.77625, 0.2895],
             },
             {
                 name: 'Left_Arm_Layer',
                 sourceSize: [0.21875, 0.78125, 0.28125],
                 expectedCenter: [-0.004615625, -0.00228125, 0],
-                expectedSize: [0.215625, 0.77625, 0.2875],
+                expectedSize: [0.215625, 0.77625, 0.2895],
+            },
+            {
+                name: 'Right_Leg_Layer',
+                sourceSize: [0.28125, 0.78125, 0.28125],
+                expectedCenter: [0, -0.0001875, 0],
+                expectedSize: [0.2855, 0.77625, 0.2855],
+            },
+            {
+                name: 'Left_Leg_Layer',
+                sourceSize: [0.28125, 0.78125, 0.28125],
+                expectedCenter: [0, -0.0001875, 0],
+                expectedSize: [0.2845, 0.77625, 0.2845],
             },
         ] as const
 
@@ -174,5 +194,30 @@ test('matches the mod part transforms for classic and slim outer layers', () => 
                 assert.ok(Math.abs(size.getComponent(axis) - part.expectedSize[axis]) < 1e-7)
             }
         }
+    })
+})
+
+test('separates overlapping torso, sleeve, and leg depths without dropping the upper body', () => {
+    withMockSkinPixels((texture, setPixels) => {
+        setPixels(new Uint8ClampedArray(64 * 64 * 4).fill(255))
+        const model = new THREE.Group()
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        body.name = 'Body_2'
+        const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        rightLeg.name = 'Right_Leg_2'
+        const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        leftLeg.name = 'Left_Leg_2'
+        const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        rightArm.name = 'Right_Arm_2'
+        model.add(body, rightLeg, leftLeg, rightArm)
+
+        applyThreeDSkinLayers(model, texture)
+        // Idempotent across texture swaps.
+        applyThreeDSkinLayers(model, texture)
+
+        assert.equal(body.position.y, 0)
+        assert.ok(rightArm.scale.z > body.scale.z)
+        assert.ok(body.scale.z > rightLeg.scale.z)
+        assert.ok(rightLeg.scale.z > leftLeg.scale.z)
     })
 })

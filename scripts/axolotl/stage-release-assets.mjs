@@ -8,8 +8,14 @@ import { parseArgs } from 'node:util'
 import { app, root, run } from './desktop-build-utils.mjs'
 import { isMain } from './release-utils.mjs'
 
+function defaultUpdaterEnabled() {
+    return JSON.parse(
+        fs.readFileSync(path.join(app, 'tauri-release.conf.json'), 'utf8'),
+    ).build.features.includes('updater')
+}
+
 export function stageReleaseAssets(
-    { input, output, platform, signPackages = false },
+    { input, output, platform, signPackages = false, updaterEnabled = defaultUpdaterEnabled() },
     signPackage = (file) => run('pnpm', ['tauri', 'signer', 'sign', file], { cwd: app }),
 ) {
     if (!input || !output || !['linux', 'macos'].includes(platform)) {
@@ -34,6 +40,9 @@ export function stageReleaseAssets(
                 )
                 .map((file) => path.join(directory, file.name))
         })
+    if (!updaterEnabled) {
+        suffixes.splice(suffixes.indexOf(platform === 'linux' ? '.AppImage.tar.gz' : '.app.tar.gz'), 1)
+    }
     for (const suffix of suffixes) {
         if (selected.filter((file) => file.endsWith(suffix)).length !== 1) {
             throw new Error(`Expected exactly one ${suffix} artifact`)
@@ -41,8 +50,9 @@ export function stageReleaseAssets(
     }
     for (const file of selected) {
         const packageFile = file.endsWith('.deb') || file.endsWith('.rpm')
-        if (packageFile && signPackages) signPackage(file)
+        if (updaterEnabled && packageFile && signPackages) signPackage(file)
         if (
+            updaterEnabled &&
             (packageFile || file.endsWith('.AppImage.tar.gz') || file.endsWith('.app.tar.gz')) &&
             !fs.existsSync(`${file}.sig`)
         ) {
@@ -53,7 +63,7 @@ export function stageReleaseAssets(
     for (const file of selected) {
         const name =
             platform === 'macos' && file.endsWith('.app.tar.gz')
-                ? 'Axolotl.Launcher_universal.app.tar.gz'
+                ? 'Axolotl.Legacy_universal.app.tar.gz'
                 : path.basename(file).replaceAll(' ', '.')
         fs.copyFileSync(file, path.join(destination, name))
         if (fs.existsSync(`${file}.sig`))

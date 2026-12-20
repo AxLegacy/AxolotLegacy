@@ -86,7 +86,7 @@ fn copy(request: Request) -> Copy {
             message: if request.outdated {
                 "此电脑上的 Microsoft Edge WebView2 Runtime 版本过旧。\r\n\r\n请前往微软官网下载并安装最新版 Evergreen WebView2 Runtime，然后重新运行本安装程序。"
             } else {
-                "未检测到 Microsoft Edge WebView2 Runtime。Axolotl Launcher 及其安装界面需要此组件。\r\n\r\n请前往微软官网下载并安装 Evergreen WebView2 Runtime，然后重新运行本安装程序。"
+                "未检测到 Microsoft Edge WebView2 Runtime。Axolotl Legacy 及其安装界面需要此组件。\r\n\r\n请前往微软官网下载并安装 Evergreen WebView2 Runtime，然后重新运行本安装程序。"
             },
             download: "前往下载",
             cancel: "取消",
@@ -102,7 +102,7 @@ fn copy(request: Request) -> Copy {
             message: if request.outdated {
                 "The installed Microsoft Edge WebView2 Runtime is too old.\r\n\r\nDownload and install the latest Evergreen WebView2 Runtime from Microsoft, then run this installer again."
             } else {
-                "Microsoft Edge WebView2 Runtime was not found. Axolotl Launcher and its installer require this component.\r\n\r\nDownload and install the Evergreen WebView2 Runtime from Microsoft, then run this installer again."
+                "Microsoft Edge WebView2 Runtime was not found. Axolotl Legacy and its installer require this component.\r\n\r\nDownload and install the Evergreen WebView2 Runtime from Microsoft, then run this installer again."
             },
             download: "Go to download",
             cancel: "Cancel",
@@ -338,7 +338,7 @@ fn initialize_dialog(window: HWND, state: &DialogState) -> Result<()> {
     let dpi = unsafe { GetDpiForWindow(window) }.max(96);
     *state.appearance.borrow_mut() =
         Some(Appearance::new(dpi, state.copy.face)?);
-    set_text(window, "Axolotl Launcher")?;
+    set_text(window, "Axolotl Legacy")?;
     set_text(unsafe { GetDlgItem(Some(window), 1002) }?, state.copy.title)?;
     set_text(
         unsafe { GetDlgItem(Some(window), 1003) }?,

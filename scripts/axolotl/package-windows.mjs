@@ -30,9 +30,10 @@ const { values } = parseArgs({
 })
 if (process.platform !== 'win32') throw new Error('Windows packaging requires Windows')
 const profile = values.profile
+const updaterEnabled = JSON.parse(fs.readFileSync(path.join(app, 'tauri-release.conf.json'), 'utf8')).build.features.includes('updater')
 requireProfile(profile)
 const source = path.join(root, 'target', profile)
-const binary = requireFile(path.join(source, 'Axolotl Launcher.exe'))
+const binary = requireFile(path.join(source, 'Axolotl Legacy.exe'))
 const host = output('rustc', ['-vV']).match(/^host: (.+)$/m)?.[1]
 const architecture = windowsPackageArchitecture(host)
 const initialHash = sha256(binary)
@@ -53,7 +54,7 @@ const bundleTarget = architecture === 'arm64' ? host : undefined
 const releaseDirectory = path.join(target, ...(bundleTarget ? [bundleTarget] : []), 'release')
 fs.mkdirSync(releaseDirectory, { recursive: true })
 if (profile !== 'release' || bundleTarget)
-    fs.copyFileSync(binary, path.join(releaseDirectory, 'Axolotl Launcher.exe'))
+    fs.copyFileSync(binary, path.join(releaseDirectory, 'Axolotl Legacy.exe'))
 const bundleDirectory = path.join(releaseDirectory, 'bundle/nsis')
 
 for (const variant of ['modern', 'native']) {
@@ -83,12 +84,12 @@ for (const variant of ['modern', 'native']) {
     if (installers.length !== 1) throw new Error(`Expected one ${variant} installer`)
     verifyWindowsBundleArchitecture(installers[0], architecture)
     const installer = path.join(bundleDirectory, installers[0])
-    const name = `Axolotl_Launcher_${version()}_${architecture}_${variant === 'modern' ? 'modern' : 'nsis'}-setup.exe`
+    const name = `Axolotl_Legacy_${version()}_${architecture}_${variant === 'modern' ? 'modern' : 'nsis'}-setup.exe`
     fs.copyFileSync(installer, path.join(destination, name))
     if (variant === 'native' && fs.existsSync(`${installer}.sig`)) {
         fs.copyFileSync(`${installer}.sig`, path.join(destination, `${name}.sig`))
     }
-    if (profile === 'release' && variant === 'modern') {
+    if (profile === 'release' && updaterEnabled && variant === 'modern') {
         requireFile(`${installer}.sig`)
         fs.copyFileSync(`${installer}.sig`, path.join(destination, `${name}.sig`))
         const archives = fs
@@ -105,10 +106,10 @@ for (const variant of ['modern', 'native']) {
 if (sha256(binary) !== initialHash) throw new Error('Packaging changed the compiled application')
 const portable = path.join(
     fs.mkdtempSync(path.join(root, 'target', `portable-${profile}-`)),
-    'Axolotl',
+    'AxLegacy',
 )
-fs.mkdirSync(path.join(portable, '.Axolotl'), { recursive: true })
-fs.copyFileSync(binary, path.join(portable, 'Axolotl Launcher.exe'))
+fs.mkdirSync(path.join(portable, '.AxLegacy'), { recursive: true })
+fs.copyFileSync(binary, path.join(portable, 'Axolotl Legacy.exe'))
 fs.copyFileSync(process.env.AXOLOTL_INSTALLER_UI_PATH, path.join(portable, 'axolotl-updater.exe'))
 fs.mkdirSync(path.join(portable, 'licenses'))
 fs.copyFileSync(
@@ -119,13 +120,6 @@ requireFile(path.join(app, 'resources/seed-map/axolotl-cubiomes.dll'))
 fs.cpSync(path.join(app, 'resources/seed-map'), path.join(portable, 'resources/seed-map'), {
     recursive: true,
 })
-fs.cpSync(
-    path.join(app, 'resources/blockbench-skin'),
-    path.join(portable, 'resources/blockbench-skin'),
-    {
-        recursive: true,
-    },
-)
 run(
     'powershell.exe',
     [
@@ -140,15 +134,15 @@ run(
             AXOLOTL_PORTABLE_SOURCE: portable,
             AXOLOTL_PORTABLE_ZIP: path.join(
                 destination,
-                `Axolotl_Launcher_${version()}_${architecture}_portable.zip`,
+                `Axolotl_Legacy_${version()}_${architecture}_portable.zip`,
             ),
         },
     },
 )
-if (profile === 'release') {
+if (profile === 'release' && updaterEnabled) {
     const archive = path.join(
         destination,
-        `Axolotl_Launcher_${version()}_${architecture}_portable.zip`,
+        `Axolotl_Legacy_${version()}_${architecture}_portable.zip`,
     )
     run('pnpm', ['tauri', 'signer', 'sign', archive], { cwd: app })
     requireFile(`${archive}.sig`)

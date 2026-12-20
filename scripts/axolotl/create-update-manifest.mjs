@@ -39,9 +39,8 @@ export const portableTargets = [
 ]
 
 // First release whose latest.json describes the portable artifact. Everything at or above it
-// is required to carry the field; older tags are exempt because their published manifests
-// cannot gain one and release workflows still re-verify them.
-export const firstTagWithArtifacts = 'v1.11.0'
+// is required to carry the field; Axolotl Legacy starts its own version line at v1.0.0.
+export const firstTagWithArtifacts = 'v1.0.0'
 
 export function hasWindowsArm64Assets(release) {
     return (release?.assets ?? []).some((asset) =>
@@ -50,7 +49,7 @@ export function hasWindowsArm64Assets(release) {
 }
 
 export function portableArtifactName(tag, target = portableTargets[0]) {
-    return `Axolotl_Launcher_${releaseVersion(tag)}${target.assetSuffix}`
+    return `Axolotl_Legacy_${releaseVersion(tag)}${target.assetSuffix}`
 }
 
 export function requiresArtifacts(tag) {

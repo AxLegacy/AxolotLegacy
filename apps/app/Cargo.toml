@@ -5,10 +5,10 @@
 [package]
 name = "theseus_gui"
 # The actual version is set by the theseus-build workflow on tagging
-version = "1.11.4"
+version = "1.0.0"
 edition.workspace = true
-description = "Axolotl Launcher is a cross-platform Minecraft launcher"
-homepage = "https://www.ghs.red"
+description = "Axolotl Legacy is a cross-platform Minecraft launcher"
+homepage = "https://github.com/AxLegacy/AxolotLegacy"
 license = "GPL-3.0-only"
 
 [package.metadata.cargo-machete]

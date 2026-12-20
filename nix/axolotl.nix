@@ -54,8 +54,6 @@ let
       ];
     };
 
-  blockbench = callPackage ./blockbench.nix { inherit inputs; };
-
   gradle_9_j17 = gradle_9.override {
     java = jdk17;
   };
@@ -132,7 +130,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     webkitgtk_4_1
   ];
   preBuild = ''
-    ln -s '${blockbench}/node_modules' 'third-party/blockbench/node_modules'
     makeShellWrapper '${gradle_9_j17}/bin/gradle' 'packages/app-lib/java/gradlew' \
       --add-flags "''${gradleFlags[*]}"      \
       --add-flags "''${gradleFlagsArray[*]}" \
@@ -140,7 +137,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/bin"
-    cp "target/${stdenv.hostPlatform.rust.rustcTarget}/release/Axolotl Launcher" "$out/bin"
+    cp "target/${stdenv.hostPlatform.rust.rustcTarget}/release/Axolotl Legacy" "$out/bin"
     install -Dm644 third-party/licenses/Hongshi-2.1-MIT.txt "$out/share/licenses/${pname}/Hongshi-2.1-MIT.txt"
     runHook postInstall
   '';

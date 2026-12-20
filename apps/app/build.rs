@@ -22,7 +22,7 @@ fn copy_if_changed(source: &std::path::Path, destination: &std::path::Path) {
     }
 }
 
-fn build_blockbench_skin_editor() {
+fn consume_prepared_build_resources() {
     println!("cargo:rerun-if-env-changed=AXOLOTL_BUILD_RESOURCES");
     if let Some(resources) = std::env::var_os("AXOLOTL_BUILD_RESOURCES") {
         run_command(
@@ -32,7 +32,7 @@ fn build_blockbench_skin_editor() {
                 .arg("--output")
                 .arg(&resources)
                 .current_dir("../.."),
-            "Prepared Blockbench resource verification",
+            "Prepared build resource verification",
         );
         println!(
             "cargo:rerun-if-changed={}",
@@ -40,32 +40,7 @@ fn build_blockbench_skin_editor() {
                 .join("manifest.json")
                 .display()
         );
-        return;
     }
-
-    println!("cargo:rerun-if-env-changed=AXOLOTL_SKIP_BLOCKBENCH_BUILD");
-    if std::env::var_os("AXOLOTL_SKIP_BLOCKBENCH_BUILD").is_some_and(|value| {
-        !value.is_empty() && value != "0" && value != "false"
-    }) {
-        println!(
-            "cargo:warning=AXOLOTL_SKIP_BLOCKBENCH_BUILD set; skipping Blockbench skin editor build"
-        );
-        return;
-    }
-
-    let blockbench_dir = std::path::Path::new("../../third-party/blockbench");
-    assert!(
-        blockbench_dir.join("package.json").is_file(),
-        "Blockbench skin editor submodule is missing. Run git submodule update --init --recursive."
-    );
-
-    run_command(
-        Command::new("node")
-            .arg("scripts/axolotl/build-blockbench-skin-editor.mjs")
-            .arg(std::env::var_os("OUT_DIR").expect("Cargo output directory"))
-            .current_dir("../.."),
-        "Blockbench skin editor build and resource sync",
-    );
 }
 
 fn collect_engine_sources(
@@ -305,35 +280,9 @@ fn main() {
     println!("cargo:rerun-if-changed=tauri.linux.conf.json");
     println!("cargo:rerun-if-changed=tauri-modern.conf.json");
     println!("cargo:rerun-if-changed=tauri-release.conf.json");
-    // Watch Blockbench inputs only. Watching the whole submodule (including
-    // node_modules) made any npm install churn re-run the entire build script.
-    println!(
-        "cargo:rerun-if-changed=../../third-party/blockbench/package.json"
-    );
-    println!(
-        "cargo:rerun-if-changed=../../third-party/blockbench/package-lock.json"
-    );
-    println!(
-        "cargo:rerun-if-changed=../../scripts/axolotl/build-blockbench-skin-editor.mjs"
-    );
     println!(
         "cargo:rerun-if-changed=../../scripts/axolotl/desktop-build-utils.mjs"
     );
-    println!(
-        "cargo:rerun-if-changed=../../scripts/axolotl/sync-blockbench-skin-editor.mjs"
-    );
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/build.js");
-    println!(
-        "cargo:rerun-if-changed=../../third-party/blockbench/tsconfig.json"
-    );
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/lang");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/keymaps");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/themes");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/js");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/css");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/assets");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/font");
-    println!("cargo:rerun-if-changed=../../third-party/blockbench/index.html");
     let attributes = if tauri_build::is_dev() {
         // The context macro uses devUrl without watching the production dist.
         // Keep tracking original icons, since the macro embeds cached copies.
@@ -349,7 +298,7 @@ fn main() {
         tauri_build::Attributes::new()
             .codegen(tauri_build::CodegenContext::new())
     };
-    build_blockbench_skin_editor();
+    consume_prepared_build_resources();
 
     build_seed_map_engine();
 

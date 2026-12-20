@@ -91,7 +91,7 @@ it.each([1, null])(
             event: { type: 'database_migration', stage: 'finishing', completed: 1, total: 1 },
         }
         await nextTick()
-        expect(wrapper.text()).toContain('正在启动 Axolotl 启动器……')
+        expect(wrapper.text()).toContain('正在启动 Axolotl Legacy……')
         expect(wrapper.text()).not.toContain('正在迁移启动器数据……')
         expect(wrapper.text()).not.toContain('正在完成迁移……')
         expect(wrapper.text()).not.toContain('1 / 1')

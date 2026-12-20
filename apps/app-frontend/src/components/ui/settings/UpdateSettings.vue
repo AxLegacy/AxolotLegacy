@@ -184,12 +184,15 @@ const messages = defineMessages({
 })
 
 async function loadLatestChannelVersions() {
+    const updateBaseUrl = import.meta.env.VITE_AXLEGACY_UPDATE_BASE_URL?.trim().replace(/\/+$/, '')
+    if (!updateBaseUrl) {
+        latestChannelVersionsLoaded.value = true
+        return
+    }
     const versions = await Promise.all(
         (['release', 'beta'] as const).map(async (channel) => {
             try {
-                const response = await tauriFetch(
-                    `https://update.axlmc.org/latest?channel=${channel}`,
-                )
+                const response = await tauriFetch(`${updateBaseUrl}/latest?channel=${channel}`)
                 if (!response.ok) return [channel, undefined] as const
                 const payload = (await response.json()) as { version?: string }
                 return [channel, payload.version] as const

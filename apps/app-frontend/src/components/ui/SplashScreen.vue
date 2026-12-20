@@ -9,7 +9,7 @@
                 class="absolute z-[9998] flex h-screen w-full flex-col items-center justify-center gap-4"
                 data-tauri-drag-region
             >
-                <img class="app-logo" src="@/assets/axolotl.png" alt="Axolotl Launcher" />
+                <img class="app-logo" src="@/assets/axolotl.png" alt="Axolotl Legacy" />
                 <ProgressBar
                     class="max-w-xs"
                     :progress="Math.min(loadingProgress, 100)"
@@ -48,7 +48,7 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
     startingLauncher: {
         id: 'app.splash.starting',
-        defaultMessage: 'Starting Axolotl Launcher...',
+        defaultMessage: 'Starting Axolotl Legacy...',
     },
     updatingAppDirectory: {
         id: 'app.splash.updating-app-directory',
@@ -187,8 +187,8 @@ onUnmounted(() => {
     width: 100vw;
     width: 100dvw;
     background:
-        linear-gradient(180deg, rgba(255, 77, 157, 0.24) 0%, rgba(48, 16, 40, 0.56) 97.29%),
-        linear-gradient(0deg, rgba(22, 18, 28, 0.68), rgba(22, 18, 28, 0.68));
+        linear-gradient(180deg, rgba(219, 201, 39, 0.22) 0%, rgba(44, 38, 12, 0.56) 97.29%),
+        linear-gradient(0deg, rgba(22, 20, 14, 0.68), rgba(22, 20, 14, 0.68));
     z-index: 9997;
 }
 

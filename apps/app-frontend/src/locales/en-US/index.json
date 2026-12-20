@@ -503,6 +503,9 @@
   "app.appearance-settings.accent-color.description": {
     "message": "Choose the color used for buttons, selections, and highlights."
   },
+  "app.appearance-settings.accent-color.gold": {
+    "message": "Legacy Gold"
+  },
   "app.appearance-settings.accent-color.green": {
     "message": "Green"
   },
@@ -552,10 +555,10 @@
     "message": "Hide to tray"
   },
   "app.appearance-settings.close-behavior.title": {
-    "message": "Choose how to close Axolotl Launcher"
+    "message": "Choose how to close Axolotl Legacy"
   },
   "app.appearance-settings.color-theme.description": {
-    "message": "Select your preferred color theme for Axolotl Launcher."
+    "message": "Select your preferred color theme for Axolotl Legacy."
   },
   "app.appearance-settings.color-theme.title": {
     "message": "Color theme"
@@ -1098,7 +1101,7 @@
     "message": "Remember my choice"
   },
   "app.close-launcher.title": {
-    "message": "Choose how to close Axolotl Launcher"
+    "message": "Choose how to close Axolotl Legacy"
   },
   "app.close-launcher.tray": {
     "message": "Hide to tray"
@@ -2267,6 +2270,15 @@
   "app.drop.mod-compatibility-warning": {
     "message": "{file} targets {modVersion} ({modLoader}), but the instance is {instVersion} ({instLoader})."
   },
+  "app.drop.mod-file-changed": {
+    "message": "The mod file changed after inspection. Drop it again to review the current file."
+  },
+  "app.drop.mod-lock-processes": {
+    "message": "Processes using the file"
+  },
+  "app.drop.mod-snapshot-failed": {
+    "message": "The launcher could not prepare the mod file for installation. Check that the file is accessible and try again."
+  },
   "app.drop.modpack-install-failed": {
     "message": "Failed to install modpack"
   },
@@ -2339,15 +2351,6 @@
   "app.drop.unknown-force-analyzing": {
     "message": "Force analyzing archive..."
   },
-  "app.drop.mod-file-changed": {
-    "message": "The mod file changed after inspection. Drop it again to review the current file."
-  },
-  "app.drop.mod-snapshot-failed": {
-    "message": "The launcher could not prepare the mod file for installation. Check that the file is accessible and try again."
-  },
-  "app.drop.mod-lock-processes": {
-    "message": "Processes using the file"
-  },
   "app.drop.unknown-mod.body": {
     "message": "The launcher cannot verify which Minecraft versions or mod loaders these files support."
   },
@@ -2379,7 +2382,7 @@
     "message": "Debug information"
   },
   "app.error.directory-description": {
-    "message": "Axolotl Launcher cannot migrate to the selected directory. Contact support for help or cancel the directory change."
+    "message": "Axolotl Legacy cannot migrate to the selected directory. Contact support for help or cancel the directory change."
   },
   "app.error.directory-title": {
     "message": "Could not change app directory"
@@ -2397,7 +2400,7 @@
     "message": "The connection to Microsoft, Xbox, or Minecraft services was rejected. These services may be blocked by your hosts file. See our support article for steps to fix the issue."
   },
   "app.error.loader-description": {
-    "message": "Axolotl Launcher could not find a loader version for this instance."
+    "message": "Axolotl Legacy could not find a loader version for this instance."
   },
   "app.error.loader-fix": {
     "message": "Repair the instance using the button below."
@@ -2415,7 +2418,7 @@
     "message": "Sign in to Minecraft"
   },
   "app.error.network-description": {
-    "message": "Axolotl Launcher had trouble connecting to Microsoft services. This is often caused by a poor connection. Try again, and use our support article if the issue persists."
+    "message": "Axolotl Legacy had trouble connecting to Microsoft services. This is often caused by a poor connection. Try again, and use our support article if the issue persists."
   },
   "app.error.network-issues": {
     "message": "Network issues"
@@ -2436,7 +2439,7 @@
     "message": "Using PC Game Pass, coming from Bedrock, or just bought the game?"
   },
   "app.error.permissions-description": {
-    "message": "Axolotl Launcher cannot write to the selected directory. Adjust its permissions and try again, or cancel the directory change."
+    "message": "Axolotl Legacy cannot write to the selected directory. Adjust its permissions and try again, or cancel the directory change."
   },
   "app.error.permissions-title": {
     "message": "Change directory permissions"
@@ -2454,7 +2457,7 @@
     "message": "Not enough space"
   },
   "app.error.state-database-newer-description": {
-    "message": "The database was last opened by a newer version of Axolotl, which upgraded it to a format this version cannot read. Your instances and settings are still there."
+    "message": "The database was last opened by a newer version of Axolotl Legacy, which upgraded it to a format this version cannot read. Your instances and settings are still there."
   },
   "app.error.state-database-newer-fix-downgrade": {
     "message": "If you are trying out a build rather than using the launcher normally, revert the database with scripts/axolotl/downgrade-app-db.mjs instead."
@@ -2463,10 +2466,10 @@
     "message": "To start the launcher again, either:"
   },
   "app.error.state-database-newer-fix-update": {
-    "message": "Reinstall the newer version of Axolotl - it opens this database as it is."
+    "message": "Reinstall the newer version of Axolotl Legacy - it opens this database as it is."
   },
   "app.error.state-description": {
-    "message": "Axolotl Launcher failed to load correctly. A file may be corrupted or an essential file may be missing."
+    "message": "Axolotl Legacy failed to load correctly. A file may be corrupted or an essential file may be missing."
   },
   "app.error.state-fix-internet": {
     "message": "Check your internet connection, then restart the app."
@@ -2478,7 +2481,7 @@
     "message": "Download and install the app again."
   },
   "app.error.state-title": {
-    "message": "Error initializing Axolotl Launcher"
+    "message": "Error initializing Axolotl Legacy"
   },
   "app.error.support-article": {
     "message": "Support article"
@@ -4428,10 +4431,10 @@
     "message": "Edit groups"
   },
   "app.instances.game-directory.managed": {
-    "message": "Axolotl data directory"
+    "message": "Axolotl Legacy data directory"
   },
   "app.instances.game-directory.managed-short": {
-    "message": "Axolotl"
+    "message": "Axolotl Legacy"
   },
   "app.instances.group-by": {
     "message": "Group by"
@@ -9321,7 +9324,7 @@
     "message": "Redstone"
   },
   "app.lab.recipe-generator.copyright.disclaimer-body": {
-    "message": "Minecraft assets are Copyright Mojang Studios / Microsoft and are used only to identify compatible content. Axolotl Launcher is not affiliated with or endorsed by Mojang Studios or Microsoft."
+    "message": "Minecraft assets are Copyright Mojang Studios / Microsoft and are used only to identify compatible content. Axolotl Legacy is not affiliated with or endorsed by Mojang Studios or Microsoft."
   },
   "app.lab.recipe-generator.copyright.disclaimer-heading": {
     "message": "Unofficial tool"
@@ -10671,7 +10674,7 @@
     "message": "Copy /tp"
   },
   "app.lab.seed-map.copyright.disclaimer-body": {
-    "message": "Minecraft is a trademark of Mojang Synergies AB. Axolotl Launcher is not affiliated with or endorsed by Mojang or MinecraftSearch."
+    "message": "Minecraft is a trademark of Mojang Synergies AB. Axolotl Legacy is not affiliated with or endorsed by Mojang or MinecraftSearch."
   },
   "app.lab.seed-map.copyright.disclaimer-heading": {
     "message": "Unofficial tool"
@@ -12993,7 +12996,7 @@
     "message": "Minecraft opened a different LAN port. Restart the tunnel before sharing it."
   },
   "app.multiplayer.hongshi.port-hint": {
-    "message": "Open a world to LAN. Axolotl will detect the port automatically; external games can use a manual port."
+    "message": "Open a world to LAN. Axolotl Legacy will detect the port automatically; external games can use a manual port."
   },
   "app.multiplayer.hongshi.public-address": {
     "message": "Public address"
@@ -13407,7 +13410,7 @@
     "message": "Choose the style you like."
   },
   "app.oobe.dialog-label": {
-    "message": "Set up Axolotl Launcher"
+    "message": "Set up Axolotl Legacy"
   },
   "app.oobe.java.add.action": {
     "message": "Add"
@@ -13575,7 +13578,7 @@
     "message": "Shows your current launcher or game activity in Discord when Discord is running."
   },
   "app.privacy-consent.intro": {
-    "message": "Choose what Axolotl may send or display. Nothing is sent until you confirm these choices."
+    "message": "Choose what Axolotl Legacy may send or display. Nothing is sent until you confirm these choices."
   },
   "app.privacy-consent.privacy-policy": {
     "message": "Read the privacy policy"
@@ -13779,7 +13782,7 @@
     "message": "Visit website"
   },
   "app.remote-announcements.preview-content": {
-    "message": "## Announcement preview\n\nThis is **sample content**, not a published announcement.\n\n- Supports headings, lists, and links\n- Close buttons are always available\n\n> Previewing does not change real announcement read status.\n\n| Type | Display |\n| --- | --- |\n| Modal | Full Markdown content |\n| Popup | Summary, then full content |\n\n[Visit the website](https://axlmc.org)"
+    "message": "## Announcement preview\n\nThis is **sample content**, not a published announcement.\n\n- Supports headings, lists, and links\n- Close buttons are always available\n\n> Previewing does not change real announcement read status.\n\n| Type | Display |\n| --- | --- |\n| Modal | Full Markdown content |\n| Popup | Summary, then full content |\n\n[Visit the website](https://github.com/AxLegacy/AxolotLegacy)"
   },
   "app.remote-announcements.preview-summary": {
     "message": "This is a local preview. Select View announcement to preview the full Markdown content."
@@ -14934,7 +14937,7 @@
     "message": "Preparing server..."
   },
   "app.servers.modpack.unsupported-loader-description": {
-    "message": "This modpack uses {loader}, but Axolotl can only start modpack servers with vanilla, Fabric, or Quilt. Support for {loader} is coming soon."
+    "message": "This modpack uses {loader}, but Axolotl Legacy can only start modpack servers with vanilla, Fabric, or Quilt. Support for {loader} is coming soon."
   },
   "app.servers.modpack.unsupported-loader-title": {
     "message": "{loader} servers are not supported yet"
@@ -15591,7 +15594,13 @@
     "message": "Help support continued development"
   },
   "app.settings.about.attribution": {
-    "message": "Axolotl Launcher is a modified version of the open-source Modrinth codebase."
+    "message": "Axolotl Legacy is a community-maintained fork of Axolotl v1, based on the open-source Modrinth codebase."
+  },
+  "app.settings.about.community-maintainers": {
+    "message": "Community maintainers"
+  },
+  "app.settings.about.community-maintainers-description": {
+    "message": "Independently maintained by the community. Please report Legacy issues to the Axolotl Legacy repository rather than the official Axolotl repository."
   },
   "app.settings.about.community-support": {
     "message": "Project & community"
@@ -15618,7 +15627,7 @@
     "message": "Developer tools"
   },
   "app.settings.about.development-team": {
-    "message": "Development team"
+    "message": "Upstream Axolotl team"
   },
   "app.settings.about.easteregg.click-hint": {
     "message": "Click to open a hidden Mini Game"
@@ -15693,7 +15702,7 @@
     "message": "License & attribution"
   },
   "app.settings.about.not-affiliated": {
-    "message": "Modrinth is a trademark of Rinth, Inc. Axolotl Launcher is not affiliated with or endorsed by Rinth, Inc."
+    "message": "Modrinth is a trademark of Rinth, Inc. Axolotl Legacy is independently maintained by AxLegacy Community and is not affiliated with or endorsed by Rinth, Inc. or the official Axolotl team."
   },
   "app.settings.about.original-source": {
     "message": "Original Modrinth source"
@@ -15829,6 +15838,9 @@
   },
   "app.settings.about.third-party-licenses": {
     "message": "Third-party licenses"
+  },
+  "app.settings.about.upstream-axolotl-source": {
+    "message": "Upstream Axolotl source"
   },
   "app.settings.about.version": {
     "message": "Version {version}"
@@ -17577,13 +17589,13 @@
     "message": "Allow external links"
   },
   "app.settings.privacy.external-scheme-description": {
-    "message": "Respond to axolotl:// links from browsers and other apps. Turning this off blocks launches, installs and page jumps from outside."
+    "message": "Respond to axlegacy:// links from browsers and other apps. Turning this off blocks launches, installs and page jumps from outside."
   },
   "app.settings.privacy.privileged-scheme": {
     "message": "Allow privileged link actions"
   },
   "app.settings.privacy.privileged-scheme-description": {
-    "message": "Let axolotl:// links change settings and stop game processes. Turning this on requires reading a risk warning; every action still asks for your confirmation."
+    "message": "Let axlegacy:// links change settings and stop game processes. Turning this on requires reading a risk warning; every action still asks for your confirmation."
   },
   "app.settings.privacy.section-title": {
     "message": "Privacy & data sharing"
@@ -17613,7 +17625,7 @@
     "message": "You are currently running in portable mode. The app directory is fixed and cannot be changed."
   },
   "app.settings.resources.axolotl-data-directory": {
-    "message": "Axolotl data directory"
+    "message": "Axolotl Legacy data directory"
   },
   "app.settings.resources.chinese-names": {
     "message": "Add known Chinese names to downloads"
@@ -17745,7 +17757,7 @@
     "message": "Minecraft directories"
   },
   "app.settings.resources.minecraft-directories-description": {
-    "message": "Add one or more .minecraft folders for instances that use an external game directory. These folders are kept separate from Axolotl data."
+    "message": "Add one or more .minecraft folders for instances that use an external game directory. These folders are kept separate from Axolotl Legacy data."
   },
   "app.settings.resources.minecraft-directory-mode": {
     "message": "Game directory mode"
@@ -18069,7 +18081,7 @@
     "message": "External game directories"
   },
   "app.settings.storage.externalHelp": {
-    "message": "These directories are managed outside Axolotl and are excluded from the launcher total. Overlapping directories are listed once."
+    "message": "These directories are managed outside Axolotl Legacy and are excluded from the launcher total. Overlapping directories are listed once."
   },
   "app.settings.storage.externalMetadata": {
     "message": "Linked instances also use this folder. Files with uncertain usage are kept."
@@ -18678,7 +18690,7 @@
     "message": "New, less stable updates with the latest features. Updates arrive more often."
   },
   "app.settings.updates.channel.description": {
-    "message": "Choose which launcher versions Axolotl receives."
+    "message": "Choose which launcher versions Axolotl Legacy receives."
   },
   "app.settings.updates.channel.label": {
     "message": "Channel"
@@ -18690,7 +18702,7 @@
     "message": "Stable, tested features and fixes. Updates arrive less often."
   },
   "app.settings.updates.channel.restart-description": {
-    "message": "Restart Axolotl now to start using the new update channel, or restart manually later."
+    "message": "Restart Axolotl Legacy now to start using the new update channel, or restart manually later."
   },
   "app.settings.updates.channel.restart-development-description": {
     "message": "The new update channel will be used after you manually restart the development session."
@@ -18765,7 +18777,7 @@
     "message": "Updates are installed only when their cryptographic signature is valid."
   },
   "app.settings.updates.up-to-date": {
-    "message": "Axolotl is up to date."
+    "message": "Axolotl Legacy is up to date."
   },
   "app.shortcut-settings.change-shortcut": {
     "message": "Change the shortcut for {action}"
@@ -19043,23 +19055,44 @@
   "app.skins.section.builders-and-biomes": {
     "message": "Builders & Biomes"
   },
+  "app.skins.section.builders-and-biomes.tooltip": {
+    "message": "Official skin pack inspired by the Minecraft: Builders & Biomes tabletop board game."
+  },
   "app.skins.section.chaos-cubed": {
     "message": "Chaos Cubed"
+  },
+  "app.skins.section.chaos-cubed.tooltip": {
+    "message": "Official Chaos Cubed themed skin pack bundled for Java Edition players."
   },
   "app.skins.section.chase-the-skies": {
     "message": "Chase the Skies"
   },
+  "app.skins.section.chase-the-skies.tooltip": {
+    "message": "Official skin pack celebrating the Minecraft \"Chase the Skies\" game drop."
+  },
   "app.skins.section.default-skins": {
     "message": "Default skins"
+  },
+  "app.skins.section.default-skins.tooltip": {
+    "message": "Official classic Minecraft default characters, including Steve, Alex, and the seven newer default heroes."
   },
   "app.skins.section.minecon-earth-2017": {
     "message": "MINECON Earth 2017"
   },
+  "app.skins.section.minecon-earth-2017.tooltip": {
+    "message": "Official commemorative skin pack released for the MINECON Earth 2017 livestream event."
+  },
   "app.skins.section.modrinth": {
     "message": "Modrinth"
   },
+  "app.skins.section.modrinth.tooltip": {
+    "message": "Modrinth mascot Mr. Pack community skins bundled from upstream."
+  },
   "app.skins.section.mounts-of-mayhem": {
     "message": "Mounts of Mayhem"
+  },
+  "app.skins.section.mounts-of-mayhem.tooltip": {
+    "message": "Official skin pack celebrating the Minecraft \"Mounts of Mayhem\" game drop."
   },
   "app.skins.section.saved-skins": {
     "message": "Saved skins"
@@ -19067,23 +19100,35 @@
   "app.skins.section.striding-hero": {
     "message": "Striding Hero"
   },
+  "app.skins.section.striding-hero.tooltip": {
+    "message": "Official Striding Hero skin pack featuring explorer and adventurer character outfits."
+  },
   "app.skins.section.the-copper-age": {
     "message": "The Copper Age"
+  },
+  "app.skins.section.the-copper-age.tooltip": {
+    "message": "Official skin pack celebrating the Minecraft \"The Copper Age\" game drop."
   },
   "app.skins.section.the-garden-awakens": {
     "message": "The Garden Awakens"
   },
+  "app.skins.section.the-garden-awakens.tooltip": {
+    "message": "Official skin pack celebrating the Minecraft \"The Garden Awakens\" game drop and the Pale Garden."
+  },
   "app.skins.section.tiny-takeover": {
     "message": "Tiny Takeover"
   },
+  "app.skins.section.tiny-takeover.tooltip": {
+    "message": "Official skin pack celebrating the Minecraft \"Tiny Takeover\" game drop."
+  },
   "app.skins.sign-in.axolotl-alt": {
-    "message": "Axolotl Launcher"
+    "message": "Axolotl Legacy"
   },
   "app.skins.sign-in.button": {
     "message": "Sign In"
   },
   "app.skins.sign-in.description": {
-    "message": "Please sign into your Minecraft account to use the skin management features of Axolotl Launcher."
+    "message": "Please sign into your Minecraft account to use the skin management features of Axolotl Legacy."
   },
   "app.skins.sign-in.title": {
     "message": "Please sign in"
@@ -19122,7 +19167,7 @@
     "message": "Migrating recovery records..."
   },
   "app.splash.starting": {
-    "message": "Starting Axolotl Launcher..."
+    "message": "Starting Axolotl Legacy..."
   },
   "app.splash.updating-app-directory": {
     "message": "Updating app directory..."
@@ -19173,7 +19218,7 @@
     "message": "Background"
   },
   "app.theme-suite.built-in-description": {
-    "message": "The default Axolotl colors, following the selected light, dark or OLED mode."
+    "message": "The default Axolotl Legacy colors, following the selected light, dark or OLED mode."
   },
   "app.theme-suite.built-in-name": {
     "message": "Built-in theme"
@@ -19641,19 +19686,19 @@
     "message": "This version does not have a bundled announcement yet. Visit the website for the full changelog."
   },
   "app.update-announcement.unknown-title": {
-    "message": "Axolotl Launcher was updated"
+    "message": "Axolotl Legacy was updated"
   },
   "app.update-announcement.version": {
     "message": "Version {version}"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Axolotl Launcher v{version} has finished downloading. Reload to update now, or automatically when you close Axolotl Launcher."
+    "message": "Axolotl Legacy v{version} has finished downloading. Reload to update now, or automatically when you close Axolotl Legacy."
   },
   "app.update-popup.body.manual": {
-    "message": "Axolotl Launcher v{version} is available. This copy can't update itself, so download the new version from the website or update it with your package manager."
+    "message": "Axolotl Legacy v{version} is available. This copy can't update itself, so download the new version from the website or update it with your package manager."
   },
   "app.update-popup.body.metered": {
-    "message": "Axolotl Launcher v{version} is available now! Since you're on a metered network, we didn't automatically download it."
+    "message": "Axolotl Legacy v{version} is available now! Since you're on a metered network, we didn't automatically download it."
   },
   "app.update-popup.changelog": {
     "message": "Changelog"

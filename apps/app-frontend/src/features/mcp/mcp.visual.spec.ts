@@ -60,7 +60,7 @@ function nativeSnapshot(): McpState {
         full_access: native.fullAccess,
         require_auth: native.requireAuth,
         connection: native.connection ? { ...native.connection } : null,
-        endpoint: native.enabled ? 'http://127.0.0.1:5219/mcp' : null,
+        endpoint: native.enabled ? 'http://127.0.0.1:5229/mcp' : null,
         token: native.enabled && native.requireAuth ? 'local-test-token' : null,
         error: null,
     }
@@ -337,7 +337,7 @@ it('starts and stops the native service and preserves configuration when saving 
     expect(wrapper.get('#mcp-enabled').attributes('aria-checked')).toBe('false')
     await wrapper.get('#mcp-enabled').trigger('click')
     await expect.poll(() => useMcpRuntime().state.value.running).toBe(true)
-    expect(wrapper.text()).toContain('http://127.0.0.1:5219/mcp')
+    expect(wrapper.text()).toContain('http://127.0.0.1:5229/mcp')
     expect(wrapper.get('#mcp-require-auth').attributes('aria-checked')).toBe('false')
     expect(wrapper.find('input[type="password"]').exists()).toBe(false)
     expect(wrapper.get('pre').text()).toContain('startup_timeout_sec = 60')

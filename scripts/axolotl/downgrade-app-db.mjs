@@ -30,7 +30,7 @@
 //   --list            print the applied migrations and exit
 //
 // AXOLOTL_LAUNCHER_IMAGES=<name,...>  process names that count as the launcher
-//                     running; defaults to Axolotl Launcher.exe, theseus_gui.exe
+//                     running; defaults to Axolotl Legacy.exe, theseus_gui.exe
 //
 // Resolving the default location needs Windows; pass --db anywhere else. The
 // launcher must be closed: a running instance keeps the database open and would
@@ -41,7 +41,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, basename, dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-const SETTINGS_DIR_NAME = 'red.ghs.axolotl'
+const SETTINGS_DIR_NAME = 'io.github.axlegacy.launcher'
 const APP_DB = 'app.db'
 const CHANNELS = ['release', 'beta']
 
@@ -598,7 +598,7 @@ function objectsPresent(db, objects) {
 // Names a running launcher can appear under. Installed builds use the configured
 // main binary name and a `tauri dev` binary keeps the crate name; a fork may
 // rename it again, so AXOLOTL_LAUNCHER_IMAGES replaces the list.
-const LAUNCHER_IMAGES = ['Axolotl Launcher.exe', 'theseus_gui.exe']
+const LAUNCHER_IMAGES = ['Axolotl Legacy.exe', 'theseus_gui.exe']
 
 function launcherImages() {
     const configured = process.env.AXOLOTL_LAUNCHER_IMAGES

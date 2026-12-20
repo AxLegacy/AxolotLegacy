@@ -78,6 +78,19 @@
     --color-purple-950: #370368;
     --color-purple: var(--color-purple-600);
 
+    --color-gold-50: #fefce8;
+    --color-gold-100: #fef9c3;
+    --color-gold-200: #fbf08a;
+    --color-gold-300: #f2e054;
+    --color-gold-400: #e5d235;
+    --color-gold-500: #dbc927;
+    --color-gold-600: #b8a316;
+    --color-gold-700: #927e0f;
+    --color-gold-800: #776412;
+    --color-gold-900: #655215;
+    --color-gold-950: #3b2d07;
+    --color-gold: var(--color-gold-600);
+
     --color-pink-50: #fdf2f8;
     --color-pink-100: #fce7f3;
     --color-pink-200: #fbcfe8;
@@ -164,6 +177,12 @@
         var(--color-purple-highlight-opaque) var(--opacity-ratio-keep-25, 25%),
         transparent
     );
+    --color-gold-highlight-opaque: rgb(184 163 22);
+    --color-gold-highlight: color-mix(
+        in srgb,
+        var(--color-gold-highlight-opaque) var(--opacity-ratio-keep-25, 25%),
+        transparent
+    );
     // The pink tint is the one highlight that sat below 25%.
     --color-pink-highlight-opaque: rgb(219 39 119);
     --color-pink-highlight: color-mix(
@@ -206,6 +225,12 @@
     --color-purple-bg: color-mix(
         in srgb,
         var(--color-purple-bg-opaque) var(--opacity-ratio-keep-10, 10%),
+        transparent
+    );
+    --color-gold-bg-opaque: rgb(184 163 22);
+    --color-gold-bg: color-mix(
+        in srgb,
+        var(--color-gold-bg-opaque) var(--opacity-ratio-keep-10, 10%),
         transparent
     );
     --color-pink-bg-opaque: rgb(219 39 119);
@@ -402,6 +427,19 @@ html {
     --color-purple-950: #3d0566;
     --color-purple: var(--color-purple-400);
 
+    --color-gold-50: #fefce8;
+    --color-gold-100: #fef9c3;
+    --color-gold-200: #fbf08a;
+    --color-gold-300: #f2e054;
+    --color-gold-400: #e5d235;
+    --color-gold-500: #dbc927;
+    --color-gold-600: #b8a316;
+    --color-gold-700: #927e0f;
+    --color-gold-800: #776412;
+    --color-gold-900: #655215;
+    --color-gold-950: #3b2d07;
+    --color-gold: var(--color-gold-500);
+
     --color-pink-50: #fdf2f8;
     --color-pink-100: #fce7f3;
     --color-pink-200: #fbcfe8;
@@ -481,6 +519,12 @@ html {
         var(--color-purple-highlight-opaque) var(--opacity-ratio-keep-25, 25%),
         transparent
     );
+    --color-gold-highlight-opaque: rgb(219 201 39);
+    --color-gold-highlight: color-mix(
+        in srgb,
+        var(--color-gold-highlight-opaque) var(--opacity-ratio-keep-25, 25%),
+        transparent
+    );
     --color-pink-highlight-opaque: rgb(244 114 182);
     --color-pink-highlight: color-mix(
         in srgb,
@@ -522,6 +566,12 @@ html {
     --color-purple-bg: color-mix(
         in srgb,
         var(--color-purple-bg-opaque) var(--opacity-ratio-keep-20, 20%),
+        transparent
+    );
+    --color-gold-bg-opaque: rgb(219 201 39);
+    --color-gold-bg: color-mix(
+        in srgb,
+        var(--color-gold-bg-opaque) var(--opacity-ratio-keep-20, 20%),
         transparent
     );
     --color-pink-bg-opaque: rgb(244 114 182);
@@ -617,7 +667,7 @@ html {
     --color-gradient-button-bg: linear-gradient(180deg, #1b1b20 0%, #25262b 100%);
 }
 
-:is(.accent-pink, .accent-orange, .accent-green, .accent-blue, .accent-purple, .accent-custom) {
+:is(.accent-gold, .accent-pink, .accent-orange, .accent-green, .accent-blue, .accent-purple, .accent-custom) {
     --color-focus-ring: var(--color-brand);
     --brand-gradient-bg: linear-gradient(
         0deg,
@@ -642,6 +692,12 @@ html {
 // what picks the colour. A base is a plain colour, so it needs no rung and can
 // be resolved here -- only the mix has to resolve where a palette publishes its
 // baseline.
+.accent-gold {
+    --color-brand: var(--color-gold);
+    --color-brand-highlight-opaque: var(--color-gold-highlight-opaque);
+    --color-brand-shadow: color-mix(in srgb, var(--color-gold) 68%, transparent);
+}
+
 .accent-pink {
     --color-brand: var(--color-pink);
     --color-brand-highlight-opaque: var(--color-pink-highlight-opaque);
@@ -673,7 +729,7 @@ html {
 }
 
 .accent-custom {
-    --color-brand: var(--custom-accent-light, var(--color-pink));
+    --color-brand: var(--custom-accent-light, var(--color-gold));
     // A custom accent is not one of the palette tones, so the base is the accent
     // itself rather than a `<tone>-highlight-opaque`.
     --color-brand-highlight-opaque: var(--color-brand);
@@ -682,7 +738,7 @@ html {
 
 .dark-mode.accent-custom,
 .dark.accent-custom {
-    --color-brand: var(--custom-accent-dark, var(--color-pink));
+    --color-brand: var(--custom-accent-dark, var(--color-gold));
 }
 
 // The one place `--color-brand-highlight` is defined: it mixes whichever base

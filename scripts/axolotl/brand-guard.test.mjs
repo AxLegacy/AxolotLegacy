@@ -13,7 +13,8 @@ const guard = fileURLToPath(new URL('./brand-guard.mjs', import.meta.url))
 
 async function runGuard(
     permissions,
-    frontendConfig = 'Axolotl-Launcher/${version} (${os})\n',
+    frontendConfig = 'AxLegacy/${version} (${os})\n',
+    extraFiles = {},
 ) {
     const directory = await mkdtemp(path.join(tmpdir(), 'axolotl-brand-guard-'))
     try {
@@ -21,20 +22,22 @@ async function runGuard(
             'apps/app/capabilities',
             'apps/app/src',
             'apps/app-frontend/src',
-            'packages/app-lib',
+            'packages/app-lib/src',
         ]) {
             await mkdir(path.join(directory, relative), { recursive: true })
         }
         const files = {
             'apps/app/tauri.conf.json': JSON.stringify({
-                productName: 'Axolotl Launcher',
-                identifier: 'red.ghs.axolotl',
-                plugins: { 'deep-link': { desktop: { schemes: ['axolotl'] } } },
+                productName: 'Axolotl Legacy',
+                identifier: 'io.github.axlegacy.launcher',
+                bundle: { publisher: 'AxLegacy' },
+                plugins: { 'deep-link': { desktop: { schemes: ['axlegacy'] } } },
             }),
             'apps/app-frontend/src/config.ts': frontendConfig,
             'apps/app/src/main.rs': '',
             'apps/app/build.rs': '',
             'apps/app/capabilities/plugins.json': JSON.stringify({ permissions }),
+            ...extraFiles,
         }
         for (const [relative, contents] of Object.entries(files)) {
             await writeFile(path.join(directory, relative), contents)
@@ -67,8 +70,18 @@ test('allows unrelated string and scoped object permissions', async () => {
 test('rejects a configuration that turns GHS telemetry on', async () => {
     const result = await runGuard(
         [],
-        'Axolotl-Launcher/${version} (${os})\nghsTelemetry: true\n',
+        'AxLegacy/${version} (${os})\nghsTelemetry: true\n',
     )
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stderr, /GHS telemetry disabled/)
+})
+
+test('rejects upstream Axolotl v1 endpoints and identifiers', async () => {
+    const result = await runGuard([], 'AxLegacy/${version} (${os})\n', {
+        'packages/app-lib/src/leak.rs':
+            'const T: &str = "https://telemetry.axlmc.org/v1/batch"; const U: &str = "axolotl://launch";',
+    })
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stderr, /upstream Axolotl telemetry endpoint/)
+    assert.match(result.stderr, /upstream Axolotl deep link/)
 })

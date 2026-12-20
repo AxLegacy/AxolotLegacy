@@ -50,6 +50,7 @@ async function hasVisiblePixels(url: string) {
     const bitmap = await createImageBitmap(await (await fetch(url)).blob())
     try {
         const canvas = document.createElement('canvas')
+        expect([bitmap.width, bitmap.height]).toEqual([360, 504])
         canvas.width = bitmap.width
         canvas.height = bitmap.height
         const ctx = canvas.getContext('2d')!

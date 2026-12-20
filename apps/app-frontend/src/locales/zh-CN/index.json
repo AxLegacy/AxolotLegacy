@@ -503,6 +503,9 @@
   "app.appearance-settings.accent-color.description": {
     "message": "选择用于按钮、选中状态和高亮元素的颜色。"
   },
+  "app.appearance-settings.accent-color.gold": {
+    "message": "遗产金"
+  },
   "app.appearance-settings.accent-color.green": {
     "message": "绿色"
   },
@@ -552,10 +555,10 @@
     "message": "隐藏至托盘"
   },
   "app.appearance-settings.close-behavior.title": {
-    "message": "关闭 Axolotl Launcher 的方式"
+    "message": "关闭 Axolotl Legacy 的方式"
   },
   "app.appearance-settings.color-theme.description": {
-    "message": "为 Axolotl Launcher 选择偏好的色彩主题。"
+    "message": "为 Axolotl Legacy 选择偏好的色彩主题。"
   },
   "app.appearance-settings.color-theme.title": {
     "message": "色彩主题"
@@ -1098,7 +1101,7 @@
     "message": "记住我的选择"
   },
   "app.close-launcher.title": {
-    "message": "选择关闭 Axolotl Launcher 的方式"
+    "message": "选择关闭 Axolotl Legacy 的方式"
   },
   "app.close-launcher.tray": {
     "message": "隐藏至托盘"
@@ -2246,27 +2249,6 @@
   "app.drop.import-progress-title": {
     "message": "正在导入实例…"
   },
-  "app.drop.unknown-mod.title": {
-    "message": "审核缺少可识别元数据的模组"
-  },
-  "app.drop.mod-file-changed": {
-    "message": "模组文件在检查后发生了变化。请重新拖入文件以审核当前版本。"
-  },
-  "app.drop.mod-snapshot-failed": {
-    "message": "启动器无法准备安装此模组。请确认文件可以读取后重试。"
-  },
-  "app.drop.mod-lock-processes": {
-    "message": "正在使用此文件的进程"
-  },
-  "app.drop.unknown-mod.body": {
-    "message": "启动器无法确认这些文件支持的 Minecraft 版本和模组加载器。"
-  },
-  "app.drop.unknown-mod.warning": {
-    "message": "模组可以在你的电脑上运行代码。请只保留来自作者官方发布渠道或其他可信来源的文件。"
-  },
-  "app.drop.unknown-mod.continue": {
-    "message": "继续安装"
-  },
   "app.drop.install-failed-title": {
     "message": "安装失败"
   },
@@ -2287,6 +2269,15 @@
   },
   "app.drop.mod-compatibility-warning": {
     "message": "{file} 的目标版本为 {modVersion}（{modLoader}），但实例的版本是 {instVersion}（{instLoader}）。"
+  },
+  "app.drop.mod-file-changed": {
+    "message": "模组文件在检查后发生了变化。请重新拖入文件以审核当前版本。"
+  },
+  "app.drop.mod-lock-processes": {
+    "message": "正在使用此文件的进程"
+  },
+  "app.drop.mod-snapshot-failed": {
+    "message": "启动器无法准备安装此模组。请确认文件可以读取后重试。"
   },
   "app.drop.modpack-install-failed": {
     "message": "整合包安装失败"
@@ -2405,6 +2396,18 @@
   "app.drop.unknown-force-analyzing": {
     "message": "正在强力解析压缩包..."
   },
+  "app.drop.unknown-mod.body": {
+    "message": "启动器无法确认这些文件支持的 Minecraft 版本和模组加载器。"
+  },
+  "app.drop.unknown-mod.continue": {
+    "message": "继续安装"
+  },
+  "app.drop.unknown-mod.title": {
+    "message": "审核缺少可识别元数据的模组"
+  },
+  "app.drop.unknown-mod.warning": {
+    "message": "模组可以在你的电脑上运行代码。请只保留来自作者官方发布渠道或其他可信来源的文件。"
+  },
   "app.drop.world-imported-text": {
     "message": "存档已成功导入。"
   },
@@ -2424,7 +2427,7 @@
     "message": "调试信息"
   },
   "app.error.directory-description": {
-    "message": "Axolotl Launcher 无法迁移到所选目录。请联系支持获取帮助，或取消目录更改。"
+    "message": "Axolotl Legacy 无法迁移到所选目录。请联系支持获取帮助，或取消目录更改。"
   },
   "app.error.directory-title": {
     "message": "无法更改应用目录"
@@ -2442,7 +2445,7 @@
     "message": "与 Microsoft、Xbox 或 Minecraft 服务的连接被拒绝。这些服务可能被 hosts 文件阻止，请参考支持文章进行修复。"
   },
   "app.error.loader-description": {
-    "message": "Axolotl Launcher 无法找到此实例所需的加载器版本。"
+    "message": "Axolotl Legacy 无法找到此实例所需的加载器版本。"
   },
   "app.error.loader-fix": {
     "message": "请使用下方按钮修复此实例。"
@@ -2460,7 +2463,7 @@
     "message": "登录 Minecraft"
   },
   "app.error.network-description": {
-    "message": "Axolotl Launcher 连接 Microsoft 服务时遇到问题，这通常是网络连接不佳造成的。请重试；如果问题持续存在，请参考支持文章。"
+    "message": "Axolotl Legacy 连接 Microsoft 服务时遇到问题，这通常是网络连接不佳造成的。请重试；如果问题持续存在，请参考支持文章。"
   },
   "app.error.network-issues": {
     "message": "网络问题"
@@ -2481,7 +2484,7 @@
     "message": "正在使用 PC Game Pass、从基岩版转来，或刚刚购买游戏？"
   },
   "app.error.permissions-description": {
-    "message": "Axolotl Launcher 无法写入所选目录。请调整目录权限后重试，或取消目录更改。"
+    "message": "Axolotl Legacy 无法写入所选目录。请调整目录权限后重试，或取消目录更改。"
   },
   "app.error.permissions-title": {
     "message": "更改目录权限"
@@ -2499,7 +2502,7 @@
     "message": "空间不足"
   },
   "app.error.state-database-newer-description": {
-    "message": "数据库最后一次是被较新版本的 Axolotl 打开的，它将其升级为当前版本无法读取的格式。你的实例与设置仍然保留。"
+    "message": "数据库最后一次是被较新版本的 Axolotl Legacy 打开的，它将其升级为当前版本无法读取的格式。你的实例与设置仍然保留。"
   },
   "app.error.state-database-newer-fix-downgrade": {
     "message": "如果你只是在试用构建、并非日常使用启动器，可以改用 scripts/axolotl/downgrade-app-db.mjs 将数据库回退。"
@@ -2508,10 +2511,10 @@
     "message": "要让启动器重新启动，可以任选其一："
   },
   "app.error.state-database-newer-fix-update": {
-    "message": "重新安装较新版本的 Axolotl——它可以直接打开这个数据库。"
+    "message": "重新安装较新版本的 Axolotl Legacy——它可以直接打开这个数据库。"
   },
   "app.error.state-description": {
-    "message": "Axolotl Launcher 未能正确加载，可能有文件损坏或缺少必要文件。"
+    "message": "Axolotl Legacy 未能正确加载，可能有文件损坏或缺少必要文件。"
   },
   "app.error.state-fix-internet": {
     "message": "检查网络连接，然后重启应用。"
@@ -2523,7 +2526,7 @@
     "message": "重新下载并安装应用。"
   },
   "app.error.state-title": {
-    "message": "Axolotl Launcher 初始化失败"
+    "message": "Axolotl Legacy 初始化失败"
   },
   "app.error.support-article": {
     "message": "支持文章"
@@ -4473,10 +4476,10 @@
     "message": "编辑分组"
   },
   "app.instances.game-directory.managed": {
-    "message": "Axolotl 数据目录"
+    "message": "Axolotl Legacy 数据目录"
   },
   "app.instances.game-directory.managed-short": {
-    "message": "Axolotl 数据"
+    "message": "Axolotl Legacy 数据"
   },
   "app.instances.group-by": {
     "message": "分组方式"
@@ -9366,7 +9369,7 @@
     "message": "红石"
   },
   "app.lab.recipe-generator.copyright.disclaimer-body": {
-    "message": "Minecraft 素材版权归 Mojang Studios / Microsoft 所有，仅用于识别兼容的游戏内容。Axolotl Launcher 与 Mojang Studios 或 Microsoft 无关联，也未获得其认可。"
+    "message": "Minecraft 素材版权归 Mojang Studios / Microsoft 所有，仅用于识别兼容的游戏内容。Axolotl Legacy 与 Mojang Studios 或 Microsoft 无关联，也未获得其认可。"
   },
   "app.lab.recipe-generator.copyright.disclaimer-heading": {
     "message": "非官方工具"
@@ -10716,7 +10719,7 @@
     "message": "复制 /tp"
   },
   "app.lab.seed-map.copyright.disclaimer-body": {
-    "message": "Minecraft 是 Mojang Synergies AB 的商标。Axolotl Launcher 与 Mojang 或 MinecraftSearch 均无隶属关系，也未获得其认可。"
+    "message": "Minecraft 是 Mojang Synergies AB 的商标。Axolotl Legacy 与 Mojang 或 MinecraftSearch 均无隶属关系，也未获得其认可。"
   },
   "app.lab.seed-map.copyright.disclaimer-heading": {
     "message": "非官方工具"
@@ -13452,7 +13455,7 @@
     "message": "选择你喜欢的样式。"
   },
   "app.oobe.dialog-label": {
-    "message": "设置 Axolotl Launcher"
+    "message": "设置 Axolotl Legacy"
   },
   "app.oobe.java.add.action": {
     "message": "添加"
@@ -13620,7 +13623,7 @@
     "message": "Discord 运行时显示你当前使用启动器或游玩的状态。"
   },
   "app.privacy-consent.intro": {
-    "message": "选择 Axolotl 可以发送或展示的内容。确认前不会发送任何遥测。"
+    "message": "选择 Axolotl Legacy 可以发送或展示的内容。确认前不会发送任何遥测。"
   },
   "app.privacy-consent.privacy-policy": {
     "message": "阅读隐私政策"
@@ -13824,7 +13827,7 @@
     "message": "访问官网"
   },
   "app.remote-announcements.preview-content": {
-    "message": "## 公告预览\n\n这是**示例正文**，不是已发布公告。\n\n- 支持标题、列表和链接\n- 默认自带关闭按钮\n\n> 预览不会影响真实公告的已读状态。\n\n| 类型 | 展示方式 |\n| --- | --- |\n| 启动弹窗 | 完整 Markdown 正文 |\n| Popup 通知 | 先显示摘要，再查看全文 |\n\n[访问官网](https://axlmc.org)"
+    "message": "## 公告预览\n\n这是**示例正文**，不是已发布公告。\n\n- 支持标题、列表和链接\n- 默认自带关闭按钮\n\n> 预览不会影响真实公告的已读状态。\n\n| 类型 | 展示方式 |\n| --- | --- |\n| 启动弹窗 | 完整 Markdown 正文 |\n| Popup 通知 | 先显示摘要，再查看全文 |\n\n[访问官网](https://github.com/AxLegacy/AxolotLegacy)"
   },
   "app.remote-announcements.preview-summary": {
     "message": "这是一条本地预览通知，点击“查看公告”可查看完整 Markdown 正文。"
@@ -14979,7 +14982,7 @@
     "message": "正在准备服务器..."
   },
   "app.servers.modpack.unsupported-loader-description": {
-    "message": "此整合包使用 {loader}，但 Axolotl 目前仅支持原版、Fabric 和 Quilt 整合包服务端。{loader} 支持即将推出。"
+    "message": "此整合包使用 {loader}，但 Axolotl Legacy 目前仅支持原版、Fabric 和 Quilt 整合包服务端。{loader} 支持即将推出。"
   },
   "app.servers.modpack.unsupported-loader-title": {
     "message": "{loader} 服务端暂不支持"
@@ -15636,7 +15639,13 @@
     "message": "支持项目持续开发"
   },
   "app.settings.about.attribution": {
-    "message": "Axolotl Launcher 是开源项目 Modrinth 代码库的修改版本。"
+    "message": "Axolotl Legacy 是基于 Axolotl v1 的社区维护分支，其基础源于开源的 Modrinth 代码库。"
+  },
+  "app.settings.about.community-maintainers": {
+    "message": "社区维护者"
+  },
+  "app.settings.about.community-maintainers-description": {
+    "message": "由社区独立维护。使用 Legacy 版本遇到的问题请提交至 Axolotl Legacy 仓库，切勿提交给官方 Axolotl 仓库。"
   },
   "app.settings.about.community-support": {
     "message": "项目与社区"
@@ -15663,7 +15672,7 @@
     "message": "开发工具"
   },
   "app.settings.about.development-team": {
-    "message": "开发组"
+    "message": "上游 Axolotl 原开发团队"
   },
   "app.settings.about.easteregg.click-hint": {
     "message": "点击以打开彩蛋小游戏"
@@ -15738,7 +15747,7 @@
     "message": "许可证与来源声明"
   },
   "app.settings.about.not-affiliated": {
-    "message": "Modrinth 是 Rinth, Inc. 的商标。Axolotl Launcher 与 Rinth, Inc. 无关联，亦未获得其认可。"
+    "message": "Modrinth 是 Rinth, Inc. 的商标。Axolotl Legacy 由 AxLegacy Community 独立维护，与 Rinth, Inc. 及上游 Axolotl 官方团队无隶属或背书关系。"
   },
   "app.settings.about.original-source": {
     "message": "Modrinth 原始源代码"
@@ -15874,6 +15883,9 @@
   },
   "app.settings.about.third-party-licenses": {
     "message": "第三方许可证"
+  },
+  "app.settings.about.upstream-axolotl-source": {
+    "message": "上游 Axolotl 源码"
   },
   "app.settings.about.version": {
     "message": "版本 {version}"
@@ -17622,13 +17634,13 @@
     "message": "接受外部 Scheme URL"
   },
   "app.settings.privacy.external-scheme-description": {
-    "message": "响应来自浏览器及其他应用的 axolotl:// 链接。关闭后，外部的启动、安装与页面跳转将被阻止。"
+    "message": "响应来自浏览器及其他应用的 axlegacy:// 链接。关闭后，外部的启动、安装与页面跳转将被阻止。"
   },
   "app.settings.privacy.privileged-scheme": {
     "message": "允许敏感scheme操作"
   },
   "app.settings.privacy.privileged-scheme-description": {
-    "message": "允许 axolotl:// 链接修改设置与停止游戏进程。开启时需阅读风险警告，每次执行仍需你确认。"
+    "message": "允许 axlegacy:// 链接修改设置与停止游戏进程。开启时需阅读风险警告，每次执行仍需你确认。"
   },
   "app.settings.privacy.section-title": {
     "message": "隐私与数据分享"
@@ -17658,7 +17670,7 @@
     "message": "正在以便携模式运行，所有数据已固定在程序目录下，无法修改。"
   },
   "app.settings.resources.axolotl-data-directory": {
-    "message": "Axolotl 数据目录"
+    "message": "Axolotl Legacy 数据目录"
   },
   "app.settings.resources.chinese-names": {
     "message": "下载时附加已知中文名"
@@ -17802,7 +17814,7 @@
     "message": "Minecraft 目录"
   },
   "app.settings.resources.minecraft-directories-description": {
-    "message": "添加一个或多个供实例使用的外部 .minecraft 文件夹。这些文件夹与 Axolotl 数据分开保存。"
+    "message": "添加一个或多个供实例使用的外部 .minecraft 文件夹。这些文件夹与 Axolotl Legacy 数据分开保存。"
   },
   "app.settings.resources.minecraft-directory-mode": {
     "message": "游戏目录模式"
@@ -18126,7 +18138,7 @@
     "message": "外部游戏目录"
   },
   "app.settings.storage.externalHelp": {
-    "message": "这些目录由 Axolotl 之外的程序管理，不计入启动器总量。重叠目录只列出一次。"
+    "message": "这些目录由 Axolotl Legacy 之外的程序管理，不计入启动器总量。重叠目录只列出一次。"
   },
   "app.settings.storage.externalMetadata": {
     "message": "关联的外部实例也使用此目录，未能确认用途的文件已保留。"
@@ -18735,7 +18747,7 @@
     "message": "包含最新功能的新更新，但稳定性较低，更新频率更快。"
   },
   "app.settings.updates.channel.description": {
-    "message": "选择 Axolotl 接收的启动器版本。"
+    "message": "选择 Axolotl Legacy 接收的启动器版本。"
   },
   "app.settings.updates.channel.label": {
     "message": "通道"
@@ -18747,7 +18759,7 @@
     "message": "稳定且经过测试的新功能与修复，更新频率较慢。"
   },
   "app.settings.updates.channel.restart-description": {
-    "message": "立即重启 Axolotl 以开始使用新的更新通道，或稍后手动重启。"
+    "message": "立即重启 Axolotl Legacy 以开始使用新的更新通道，或稍后手动重启。"
   },
   "app.settings.updates.channel.restart-development-description": {
     "message": "手动重启开发会话后，新的更新通道才会生效。"
@@ -18822,7 +18834,7 @@
     "message": "只有通过加密签名验证的更新才会被安装。"
   },
   "app.settings.updates.up-to-date": {
-    "message": "Axolotl 已是最新版本。"
+    "message": "Axolotl Legacy 已是最新版本。"
   },
   "app.shortcut-settings.change-shortcut": {
     "message": "更改「{action}」的快捷键"
@@ -19100,23 +19112,44 @@
   "app.skins.section.builders-and-biomes": {
     "message": "建造者与生物群系"
   },
+  "app.skins.section.builders-and-biomes.tooltip": {
+    "message": "源自官方桌游《Minecraft: Builders & Biomes》的主题皮肤包。"
+  },
   "app.skins.section.chaos-cubed": {
     "message": "混沌立方"
+  },
+  "app.skins.section.chaos-cubed.tooltip": {
+    "message": "官方「混沌立方」主题皮肤包，精选收录供 Java 版玩家直接使用。"
   },
   "app.skins.section.chase-the-skies": {
     "message": "追逐天空"
   },
+  "app.skins.section.chase-the-skies.tooltip": {
+    "message": "纪念 Minecraft「追逐天空」更新推出的官方主题皮肤包。"
+  },
   "app.skins.section.default-skins": {
     "message": "默认皮肤"
+  },
+  "app.skins.section.default-skins.tooltip": {
+    "message": "Minecraft 官方经典默认角色，包含 Steve、Alex 以及 7 位新默认主角。"
   },
   "app.skins.section.minecon-earth-2017": {
     "message": "MINECON Earth 2017"
   },
+  "app.skins.section.minecon-earth-2017.tooltip": {
+    "message": "为 MINECON Earth 2017 官方直播活动推出的纪念皮肤包。"
+  },
   "app.skins.section.modrinth": {
     "message": "Modrinth"
   },
+  "app.skins.section.modrinth.tooltip": {
+    "message": "来自上游内置的 Modrinth 吉祥物 Mr. Pack 主题社区皮肤。"
+  },
   "app.skins.section.mounts-of-mayhem": {
     "message": "群骑纷争"
+  },
+  "app.skins.section.mounts-of-mayhem.tooltip": {
+    "message": "纪念 Minecraft「群骑纷争」更新推出的官方主题皮肤包。"
   },
   "app.skins.section.saved-skins": {
     "message": "已保存皮肤"
@@ -19124,23 +19157,35 @@
   "app.skins.section.striding-hero": {
     "message": "Striding Hero"
   },
+  "app.skins.section.striding-hero.tooltip": {
+    "message": "官方 Striding Hero 皮肤包，收录多位冒险家与探索者主题造型。"
+  },
   "app.skins.section.the-copper-age": {
     "message": "铜器时代"
+  },
+  "app.skins.section.the-copper-age.tooltip": {
+    "message": "纪念 Minecraft「铜器时代」更新推出的官方主题皮肤包。"
   },
   "app.skins.section.the-garden-awakens": {
     "message": "苍园觉醒"
   },
+  "app.skins.section.the-garden-awakens.tooltip": {
+    "message": "纪念 Minecraft「苍园觉醒」更新与苍白之园的官方主题皮肤包。"
+  },
   "app.skins.section.tiny-takeover": {
     "message": "小鬼当家"
   },
+  "app.skins.section.tiny-takeover.tooltip": {
+    "message": "纪念 Minecraft「小鬼当家」更新推出的官方主题皮肤包。"
+  },
   "app.skins.sign-in.axolotl-alt": {
-    "message": "Axolotl Launcher"
+    "message": "Axolotl Legacy"
   },
   "app.skins.sign-in.button": {
     "message": "登录"
   },
   "app.skins.sign-in.description": {
-    "message": "请登录您的 Minecraft 账号，以便使用 Axolotl Launcher 的皮肤管理功能。"
+    "message": "请登录您的 Minecraft 账号，以便使用 Axolotl Legacy 的皮肤管理功能。"
   },
   "app.skins.sign-in.title": {
     "message": "请登录"
@@ -19179,7 +19224,7 @@
     "message": "正在迁移恢复记录……"
   },
   "app.splash.starting": {
-    "message": "正在启动 Axolotl 启动器……"
+    "message": "正在启动 Axolotl Legacy……"
   },
   "app.splash.updating-app-directory": {
     "message": "正在更新应用目录……"
@@ -19230,7 +19275,7 @@
     "message": "背景"
   },
   "app.theme-suite.built-in-description": {
-    "message": "默认的 Axolotl 配色，跟随所选的浅色、深色或 OLED 模式。"
+    "message": "默认的 Axolotl Legacy 配色，跟随所选的浅色、深色或 OLED 模式。"
   },
   "app.theme-suite.built-in-name": {
     "message": "内置主题"
@@ -19698,19 +19743,19 @@
     "message": "此版本暂未内置更新公告，请前往官网查看完整更新日志。"
   },
   "app.update-announcement.unknown-title": {
-    "message": "Axolotl Launcher 已更新"
+    "message": "Axolotl Legacy 已更新"
   },
   "app.update-announcement.version": {
     "message": "版本 {version}"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Axolotl Launcher v{version} 更新已下载完成！立即重启更新，或退出时自动安装。"
+    "message": "Axolotl Legacy v{version} 更新已下载完成！立即重启更新，或退出时自动安装。"
   },
   "app.update-popup.body.manual": {
-    "message": "Axolotl Launcher v{version} 现已发布。当前这份启动器无法自行更新，请从官网下载新版本，或通过包管理器更新。"
+    "message": "Axolotl Legacy v{version} 现已发布。当前这份启动器无法自行更新，请从官网下载新版本，或通过包管理器更新。"
   },
   "app.update-popup.body.metered": {
-    "message": "Axolotl Launcher v{version} 现已发布！由于你正在使用按流量计费的网络，该更新未自动下载。"
+    "message": "Axolotl Legacy v{version} 现已发布！由于你正在使用按流量计费的网络，该更新未自动下载。"
   },
   "app.update-popup.changelog": {
     "message": "更新日志"
@@ -19758,7 +19803,7 @@
     "message": "断开连接"
   },
   "app.vps.add-node.agent-body": {
-    "message": "Axolotl 将直接通过系统原生 ssh-agent 完成认证，全程不读取也不保存任何私钥。"
+    "message": "Axolotl Legacy 将直接通过系统原生 ssh-agent 完成认证，全程不读取也不保存任何私钥。"
   },
   "app.vps.add-node.agent-header": {
     "message": "使用系统原生 ssh-agent"
@@ -20085,7 +20130,7 @@
     "message": "编辑 VPS 主机"
   },
   "app.vps.error.already-running-external": {
-    "message": "目录“{dir}”中已有运行中的 Java 服务端进程（PID {pid}），请先停止该进程后再由 Axolotl 启动。"
+    "message": "目录“{dir}”中已有运行中的 Java 服务端进程（PID {pid}），请先停止该进程后再由 Axolotl Legacy 启动。"
   },
   "app.vps.error.demote-chpasswd-failed": {
     "message": "通过 chpasswd 为用户“{username}”设置密码失败：{detail}"
@@ -20124,7 +20169,7 @@
     "message": "已创建远端用户“{username}”并配置认证，但验证登录失败（远端账户已保留未删除，请检查 sshd 的 AllowUsers/AllowGroups/PasswordAuthentication 配置，或稍后手动添加“{username}”）：{detail}"
   },
   "app.vps.error.external-console-readonly": {
-    "message": "该实例由外部进程启动，缺少 Axolotl 输入管道；当前控制台仅支持只读查看日志。"
+    "message": "该实例由外部进程启动，缺少 Axolotl Legacy 输入管道；当前控制台仅支持只读查看日志。"
   },
   "app.vps.error.external-kill-denied-pid": {
     "message": "无法强制结束其他用户的外部运行实例（PID {pid}）。"
@@ -20184,7 +20229,7 @@
     "message": "主机显示名称不能为空。"
   },
   "app.vps.error.readonly-start-denied": {
-    "message": "当前 SSH 账号对目录“{dir}”没有写入权限，无法由 Axolotl 启动该实例。"
+    "message": "当前 SSH 账号对目录“{dir}”没有写入权限，无法由 Axolotl Legacy 启动该实例。"
   },
   "app.vps.files.binary-preview-unsupported": {
     "message": "远程 SFTP 暂不支持直接预览二进制文件，请使用「另存为...」下载到本地查看。"
@@ -20682,7 +20727,7 @@
     "message": "存档"
   },
   "app.vps.root-demote.allow-restriction-body": {
-    "message": "Axolotl 严禁自动改写 /etc/ssh/sshd_config。请管理员先在服务器中将“{username}”加入 AllowUsers / AllowGroups 后再重试。"
+    "message": "Axolotl Legacy 严禁自动改写 /etc/ssh/sshd_config。请管理员先在服务器中将“{username}”加入 AllowUsers / AllowGroups 后再重试。"
   },
   "app.vps.root-demote.allow-restriction-header": {
     "message": "检测到 sshd 存在 AllowUsers / AllowGroups 限制"

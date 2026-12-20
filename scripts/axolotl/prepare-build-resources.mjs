@@ -6,8 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { blockbenchBuildInputs } from './build-blockbench-skin-editor.mjs'
-import { app, files, output, root, run, sha256 } from './desktop-build-utils.mjs'
+import { files, output, root, run, sha256 } from './desktop-build-utils.mjs'
 
 const { values } = parseArgs({
     options: {
@@ -17,7 +16,6 @@ const { values } = parseArgs({
     },
 })
 const directory = path.resolve(values.output)
-const blockbench = path.join(root, 'third-party/blockbench')
 const inputs = [
     'packages/app-lib/java/src',
     'packages/app-lib/java/gradle',
@@ -27,25 +25,11 @@ const inputs = [
     'packages/app-lib/java/gradlew',
     'packages/app-lib/java/gradlew.bat',
     'scripts/axolotl/prepare-build-resources.mjs',
-    'scripts/axolotl/build-blockbench-skin-editor.mjs',
     'scripts/axolotl/desktop-build-utils.mjs',
-    'scripts/axolotl/sync-blockbench-skin-editor.mjs',
-    ...[...blockbenchBuildInputs, 'css', 'font', 'index.html'].map(
-        (file) => `third-party/blockbench/${file}`,
-    ),
 ]
 const inputHash = createHash('sha256')
-const repositoryInputs = inputs.filter((input) => !input.startsWith('third-party/'))
-const blockbenchInputs = inputs
-    .filter((input) => input.startsWith('third-party/'))
-    .map((input) => input.replace('third-party/blockbench/', ''))
-for (const [cwd, paths] of [
-    [root, repositoryInputs],
-    [blockbench, blockbenchInputs],
-]) {
-    output('git', ['diff', '--exit-code', 'HEAD', '--', ...paths], cwd)
-    inputHash.update(output('git', ['ls-tree', '-r', 'HEAD', '--', ...paths], cwd))
-}
+output('git', ['diff', '--exit-code', 'HEAD', '--', ...inputs], root)
+inputHash.update(output('git', ['ls-tree', '-r', 'HEAD', '--', ...inputs], root))
 const source = inputHash.digest('hex')
 const manifestPath = path.join(directory, 'manifest.json')
 
@@ -56,8 +40,7 @@ function verify() {
     }
     if (!manifest.files || typeof manifest.files !== 'object')
         throw new Error('Invalid resource manifest')
-    const actualFiles = ['java', 'blockbench']
-        .flatMap((name) => files(path.join(directory, name)))
+    const actualFiles = files(path.join(directory, 'java'))
         .concat(path.join(directory, 'contributors.json'))
         .map((file) => path.relative(directory, file).replaceAll('\\', '/'))
     if (
@@ -66,12 +49,7 @@ function verify() {
     ) {
         throw new Error('Prepared resources contain unexpected files')
     }
-    for (const required of [
-        'java/theseus.jar',
-        'java/authlib-injector.jar',
-        'blockbench/dist/skin.bundle.js.gz',
-        'contributors.json',
-    ]) {
+    for (const required of ['java/theseus.jar', 'java/authlib-injector.jar', 'contributors.json']) {
         if (!manifest.files[required]) throw new Error(`Missing prepared resource: ${required}`)
     }
     for (const [relative, checksum] of Object.entries(manifest.files)) {
@@ -85,18 +63,6 @@ function verify() {
 if (values.verify || values.consume) {
     verify()
     if (values.consume) {
-        const destination = path.join(app, 'resources/blockbench-skin')
-        fs.mkdirSync(destination, { recursive: true })
-        for (const file of files(path.join(directory, 'blockbench'))) {
-            const target = path.join(
-                destination,
-                path.relative(path.join(directory, 'blockbench'), file),
-            )
-            if (!fs.existsSync(target) || sha256(file) !== sha256(target)) {
-                fs.mkdirSync(path.dirname(target), { recursive: true })
-                fs.copyFileSync(file, target)
-            }
-        }
         const contributors = path.join(root, 'apps/app-frontend/src/data/about/contributors.json')
         if (sha256(contributors) !== sha256(path.join(directory, 'contributors.json'))) {
             fs.copyFileSync(path.join(directory, 'contributors.json'), contributors)
@@ -116,19 +82,12 @@ if (values.verify || values.consume) {
     for (const name of ['theseus.jar', 'authlib-injector.jar']) {
         fs.copyFileSync(path.join(javaBuild, 'libs', name), path.join(directory, 'java', name))
     }
-    run('npm', ['ci', '--no-audit', '--no-fund'], { cwd: blockbench })
-    run('npm', ['run', 'build-skin'], { cwd: blockbench })
-    run(process.execPath, ['scripts/axolotl/sync-blockbench-skin-editor.mjs'])
-    fs.cpSync(path.join(app, 'resources/blockbench-skin'), path.join(directory, 'blockbench'), {
-        recursive: true,
-    })
     fs.copyFileSync(
         path.join(root, 'apps/app-frontend/src/data/about/contributors.json'),
         path.join(directory, 'contributors.json'),
     )
     const checksums = Object.fromEntries(
-        ['java', 'blockbench']
-            .flatMap((name) => files(path.join(directory, name)))
+        files(path.join(directory, 'java'))
             .concat(path.join(directory, 'contributors.json'))
             .map((file) => [path.relative(directory, file).replaceAll('\\', '/'), sha256(file)]),
     )

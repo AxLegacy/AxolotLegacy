@@ -236,6 +236,11 @@ html.transparent-window body {
         var(--color-purple-highlight-opaque) var(--opacity-ratio-keep-25),
         transparent
     );
+    --color-gold-highlight: color-mix(
+        in srgb,
+        var(--color-gold-highlight-opaque) var(--opacity-ratio-keep-25),
+        transparent
+    );
     // The highlight family renders at 25% of the baseline in the theme this
     // palette paints by default; the light theme's pink tint is the one at 22%
     // (`variables.scss`), and a single rule cannot tell the two apart. The light
@@ -276,6 +281,11 @@ html.transparent-window body {
     --color-purple-bg: color-mix(
         in srgb,
         var(--color-purple-bg-opaque) var(--opacity-ratio-keep-20),
+        transparent
+    );
+    --color-gold-bg: color-mix(
+        in srgb,
+        var(--color-gold-bg-opaque) var(--opacity-ratio-keep-20),
         transparent
     );
     --color-pink-bg: color-mix(
@@ -449,6 +459,11 @@ html.has-custom-background body {
         var(--color-purple-highlight-opaque) var(--opacity-ratio-keep-25),
         transparent
     );
+    --color-gold-highlight: color-mix(
+        in srgb,
+        var(--color-gold-highlight-opaque) var(--opacity-ratio-keep-25),
+        transparent
+    );
     // The highlight family renders at 25% of the baseline in the theme this
     // palette paints by default; the light theme's pink tint is the one at 22%
     // (`variables.scss`), and a single rule cannot tell the two apart. The light
@@ -489,6 +504,11 @@ html.has-custom-background body {
     --color-purple-bg: color-mix(
         in srgb,
         var(--color-purple-bg-opaque) var(--opacity-ratio-keep-20),
+        transparent
+    );
+    --color-gold-bg: color-mix(
+        in srgb,
+        var(--color-gold-bg-opaque) var(--opacity-ratio-keep-20),
         transparent
     );
     --color-pink-bg: color-mix(
@@ -547,6 +567,11 @@ html.light.has-custom-background body {
     --color-purple-bg: color-mix(
         in srgb,
         var(--color-purple-bg-opaque) var(--opacity-ratio-keep-10),
+        transparent
+    );
+    --color-gold-bg: color-mix(
+        in srgb,
+        var(--color-gold-bg-opaque) var(--opacity-ratio-keep-10),
         transparent
     );
     --color-pink-bg: color-mix(

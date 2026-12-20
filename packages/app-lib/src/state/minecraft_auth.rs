@@ -129,7 +129,7 @@ pub async fn login_begin_with_redirect(
     let challenge = BASE64_URL_SAFE_NO_PAD.encode(result);
     let mut auth_request_uri = Url::parse(MICROSOFT_AUTHORIZE_URL)?;
     auth_request_uri.query_pairs_mut().extend_pairs([
-        ("client_id", MICROSOFT_CLIENT_ID),
+        ("client_id", microsoft_client_id()),
         ("response_type", "code"),
         ("redirect_uri", redirect_uri),
         ("response_mode", "query"),
@@ -150,13 +150,14 @@ pub async fn login_begin_with_redirect(
 
 #[tracing::instrument(skip_all, level = "info")]
 pub async fn browser_login_begin() -> crate::Result<MinecraftLoginFlow> {
-    login_begin_with_redirect(BROWSER_AUTH_REPLY_URL).await
+    let reply_url = browser_auth_reply_url();
+    login_begin_with_redirect(&reply_url).await
 }
 
 #[tracing::instrument(skip_all, level = "info")]
 pub async fn device_login_begin() -> crate::Result<MinecraftDeviceLoginFlow> {
     let mut query = HashMap::new();
-    query.insert("client_id", MICROSOFT_CLIENT_ID);
+    query.insert("client_id", microsoft_client_id());
     query.insert("scope", REQUESTED_SCOPE);
 
     let res = auth_retry(|| {
@@ -196,7 +197,7 @@ pub async fn device_login_poll(
     handle: &Handle,
 ) -> crate::Result<MinecraftDeviceLoginPoll> {
     let mut query = HashMap::new();
-    query.insert("client_id", MICROSOFT_CLIENT_ID);
+    query.insert("client_id", microsoft_client_id());
     query.insert("device_code", device_code);
     query.insert("grant_type", "urn:ietf:params:oauth:grant-type:device_code");
 
@@ -1226,16 +1227,37 @@ impl DeviceTokenPair {
     }
 }
 
-const MICROSOFT_CLIENT_ID: &str = "c7104738-eff0-4fc9-a4ad-59e2c72ec691";
+const DEFAULT_MICROSOFT_CLIENT_ID: &str =
+    "c7104738-eff0-4fc9-a4ad-59e2c72ec691";
+const DEFAULT_BROWSER_AUTH_CALLBACK_PORT: u16 = 53682;
 const AUTH_REPLY_URL: &str = "https://login.live.com/oauth20_desktop.srf";
-const BROWSER_AUTH_REPLY_URL: &str =
-    "http://127.0.0.1:53682/oauth/microsoft/callback";
 const MICROSOFT_AUTHORIZE_URL: &str =
     "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize";
 const MICROSOFT_TOKEN_URL: &str =
     "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
 const REQUESTED_SCOPE: &str = "XboxLive.signin offline_access";
-pub const MINECRAFT_SERVICES_USER_AGENT: &str = "Axolotl Launcher";
+pub const MINECRAFT_SERVICES_USER_AGENT: &str = "Axolotl Legacy";
+
+pub fn microsoft_client_id() -> &'static str {
+    option_env!("AXLEGACY_MICROSOFT_CLIENT_ID")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or(DEFAULT_MICROSOFT_CLIENT_ID)
+}
+
+pub fn browser_auth_callback_port() -> u16 {
+    option_env!("AXLEGACY_MICROSOFT_CALLBACK_PORT")
+        .and_then(|value| value.trim().parse::<u16>().ok())
+        .filter(|&port| port != 0)
+        .unwrap_or(DEFAULT_BROWSER_AUTH_CALLBACK_PORT)
+}
+
+fn browser_auth_reply_url() -> String {
+    format!(
+        "http://127.0.0.1:{}/oauth/microsoft/callback",
+        browser_auth_callback_port()
+    )
+}
 
 pub struct RequestWithDate<T> {
     pub date: DateTime<Utc>,
@@ -1275,7 +1297,7 @@ async fn oauth_token(
     redirect_uri: &str,
 ) -> Result<RequestWithDate<OAuthToken>, MinecraftAuthenticationError> {
     let mut query = HashMap::new();
-    query.insert("client_id", MICROSOFT_CLIENT_ID);
+    query.insert("client_id", microsoft_client_id());
     query.insert("code", code);
     query.insert("code_verifier", verifier);
     query.insert("grant_type", "authorization_code");
@@ -1324,7 +1346,7 @@ async fn oauth_refresh(
     refresh_token: &str,
 ) -> Result<RequestWithDate<OAuthToken>, MinecraftAuthenticationError> {
     let mut query = HashMap::new();
-    query.insert("client_id", MICROSOFT_CLIENT_ID);
+    query.insert("client_id", microsoft_client_id());
     query.insert("refresh_token", refresh_token);
     query.insert("grant_type", "refresh_token");
     query.insert("scope", REQUESTED_SCOPE);

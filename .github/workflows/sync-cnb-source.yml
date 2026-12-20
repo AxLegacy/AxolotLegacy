@@ -26,7 +26,7 @@ jobs:
     # Pushes made by Dependabot never receive repository secrets, so the mirror
     # cannot authenticate. Its dependency branches are mirrored once the content
     # reaches a branch or tag pushed by a maintainer.
-    if: ${{ github.actor != 'dependabot[bot]' }}
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -51,7 +51,7 @@ jobs:
             exit 1
           fi
 
-          cnb_url="${CNB_REPO_URL_HTTPS:-https://cnb.cool/axlmc/Axolotl.git}"
+          cnb_url="${CNB_REPO_URL_HTTPS:?Set the Legacy CNB repository explicitly}"
           token_user="${CNB_TOKEN_USER_NAME:-cnb}"
           auth="$(printf '%s:%s' "$token_user" "$CNB_TOKEN" | base64 -w0)"
           git_cnb() {

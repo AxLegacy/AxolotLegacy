@@ -148,8 +148,10 @@ const sourceOptions = computed(() => [
         icon: GlobeIcon,
     })),
 ])
-const lockedSourceCount = computed(
-    () => SCHEMATIC_SOURCES.filter((entry) => entry.requiresLogin && !connected.value).length,
+const lockedSourceCount = computed(() =>
+    account.value?.available
+        ? SCHEMATIC_SOURCES.filter((entry) => entry.requiresLogin && !connected.value).length
+        : 0,
 )
 const currentSort = computed<SchematicSort>(
     () =>

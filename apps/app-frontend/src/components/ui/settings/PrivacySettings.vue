@@ -11,7 +11,6 @@ import {
     get as getSettings,
     getPrivacySettings,
     setDiscordRpcEnabled,
-    setTelemetryEnabled,
     update as updateSettings,
 } from '@/helpers/settings'
 
@@ -23,7 +22,6 @@ import SettingsSection from './SettingsSection.vue'
 const { formatMessage } = useVIntl()
 const { handleError } = injectNotificationManager()
 const privacy = ref(await getPrivacySettings())
-const telemetrySaving = ref(false)
 const discordSaving = ref(false)
 const schemeSaving = ref(false)
 const allowExternalScheme = ref((await getSettings()).allow_external_scheme)
@@ -53,15 +51,6 @@ const messages = defineMessages({
         id: 'app.settings.privacy.security-title',
         defaultMessage: 'Security',
     },
-    telemetry: {
-        id: 'app.settings.privacy.telemetry',
-        defaultMessage: 'Allow telemetry',
-    },
-    telemetryDescription: {
-        id: 'app.settings.privacy.telemetry-description',
-        defaultMessage:
-            'Send one anonymous daily activity signal to improve usage statistics. Minecraft logs and account credentials are never uploaded.',
-    },
     discordRpc: {
         id: 'app.settings.privacy.discord-rpc',
         defaultMessage: 'Discord Rich Presence',
@@ -77,7 +66,7 @@ const messages = defineMessages({
     externalSchemeDescription: {
         id: 'app.settings.privacy.external-scheme-description',
         defaultMessage:
-            'Respond to axolotl:// links from browsers and other apps. Turning this off blocks launches, installs and page jumps from outside.',
+            'Respond to axlegacy:// links from browsers and other apps. Turning this off blocks launches, installs and page jumps from outside.',
     },
     privilegedScheme: {
         id: 'app.settings.privacy.privileged-scheme',
@@ -86,46 +75,13 @@ const messages = defineMessages({
     privilegedSchemeDescription: {
         id: 'app.settings.privacy.privileged-scheme-description',
         defaultMessage:
-            'Let axolotl:// links change settings and stop game processes. Turning this on requires reading a risk warning; every action still asks for your confirmation.',
-    },
-    dataHandling: {
-        id: 'app.settings.privacy.data-handling',
-        defaultMessage:
-            'Telemetry uses a random installation identifier and sends only a daily activity signal. Turning telemetry off clears pending data immediately.',
+            'Let axlegacy:// links change settings and stop game processes. Turning this on requires reading a risk warning; every action still asks for your confirmation.',
     },
 })
 const saveStatus = computed(() => {
-    if (
-        telemetrySaving.value ||
-        discordSaving.value ||
-        schemeSaving.value ||
-        privilegedSaving.value
-    )
-        return 'saving'
+    if (discordSaving.value || schemeSaving.value || privilegedSaving.value) return 'saving'
     return lastSaveState.value
 })
-
-async function updateTelemetry(value: boolean) {
-    if (telemetrySaving.value) return
-    const previous = privacy.value.telemetry
-    privacy.value.telemetry = value
-    telemetrySaving.value = true
-    lastSaveState.value = 'idle'
-    retrySave.value = undefined
-    try {
-        const saved = await setTelemetryEnabled(value)
-        privacy.value.telemetry = saved.telemetry
-        privacy.value.consent_version = saved.consent_version
-        lastSaveState.value = 'saved'
-    } catch (error) {
-        privacy.value.telemetry = previous
-        retrySave.value = () => void updateTelemetry(value)
-        lastSaveState.value = 'error'
-        handleError(error)
-    } finally {
-        telemetrySaving.value = false
-    }
-}
 
 async function updateExternalScheme(value: boolean) {
     if (schemeSaving.value) return
@@ -205,25 +161,6 @@ async function updateDiscordRpc(value: boolean) {
             </template>
             <SettingsRow>
                 <template #label>
-                    <span id="settings-target-privacy-telemetry" tabindex="-1">
-                        {{ formatMessage(messages.telemetry) }}
-                    </span>
-                </template>
-                <template #description>{{ formatMessage(messages.telemetryDescription) }}</template>
-                <template #copy>
-                    <PinnedOverrideHint key-name="telemetry" @cleared="reloadSettings" />
-                </template>
-                <template #control>
-                    <Toggle
-                        id="privacy-telemetry"
-                        :model-value="privacy.telemetry"
-                        :disabled="telemetrySaving"
-                        @update:model-value="(value) => updateTelemetry(!!value)"
-                    />
-                </template>
-            </SettingsRow>
-            <SettingsRow>
-                <template #label>
                     <span id="settings-target-privacy-discord-rpc" tabindex="-1">
                         {{ formatMessage(messages.discordRpc) }}
                     </span>
@@ -244,7 +181,6 @@ async function updateDiscordRpc(value: boolean) {
                 </template>
             </SettingsRow>
         </SettingsSection>
-        <p class="settings-page-note">{{ formatMessage(messages.dataHandling) }}</p>
         <SettingsSection
             :title="formatMessage(messages.securityTitle)"
             title-id="settings-target-privacy"
@@ -304,12 +240,3 @@ async function updateDiscordRpc(value: boolean) {
     </div>
     <PrivilegedConsentModal ref="privilegedConsentModal" />
 </template>
-
-<style scoped>
-.settings-page-note {
-    margin: 0;
-    color: var(--color-text-tertiary);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-}
-</style>
