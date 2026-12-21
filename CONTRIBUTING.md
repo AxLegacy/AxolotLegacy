@@ -252,11 +252,50 @@ node scripts/axolotl/create-release-notes.mjs v1.10.0-beta.4 release-preview.md
 
 1. 将标签版本写入桌面应用构建配置。
 2. 在 GitHub 托管的 Windows、macOS 和 Linux runner 上并行构建安装包。
-3. 使用仓库 Secrets 中的 Tauri 私钥生成签名更新包。
-4. 生成并校验包含全部桌面平台的 `latest.json`。
+3. 使用仓库 Secrets 中的 Tauri 私钥生成签名更新包（未配置签名私钥时，按整包发布模式产出全平台安装包，不生成 `latest.json`）。
+4. 若启用了签名更新包，生成并校验包含全部桌面平台的 `latest.json`。
 5. 校验成功后将草稿 Release 转为正式发布。
-6. GitHub Release 发布完成后，将安装包、更新清单和 Release 信息镜像到 CNB，并同步镜像到 Gitlink、OSS。
+6. GitHub Release 发布完成后，按仓库开关将安装包、更新清单（如有）和 Release 信息镜像到 CNB 与 Gitee；若开启完整外部发布，还会同步到 GitLink、Aliyun OSS、更新服务器、官网与 Discord。
 
-源码分支和标签也由 GitHub Actions 在 push 和删除事件后直接同步到 CNB。CNB 仓库不运行定时同步或标签流水线，避免在 GitHub 构建尚未完成时占用 CNB 构建时长。
+源码分支和标签在开启 CNB 源码同步开关后，由 [`.github/workflows/sync-cnb-source.yml`](.github/workflows/sync-cnb-source.yml) 在 push 和删除事件后直接同步到 CNB。CNB 仓库不运行定时同步或标签流水线，避免在 GitHub 构建尚未完成时占用 CNB 构建时长。
 
-> 注意：自动更新公钥已固化在客户端中，私钥只保存在 GitHub Actions Secrets 中，切勿提交到仓库。
+### 镜像发布与源码同步配置（GitHub Secrets & Variables）
+
+仓库的所有外部发布与国内镜像任务默认关闭，可在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中按需独立开启，也支持通过 `Axolotl release` 的 `workflow_dispatch`（指定 `tag` 与 `target`，如 `cnb`、`gitee`、`all`）在不重新编译的前提下补发已发布的 GitHub Release。
+
+#### 功能开关（Repository Variables）
+
+| 变量名                             | 说明                                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `AXLEGACY_ENABLE_CNB_MIRROR`       | 设为 `true` 时，在 GitHub Release 发布后自动执行 `mirror-cnb`（独立于总开关）                                                      |
+| `AXLEGACY_ENABLE_GITEE_MIRROR`     | 设为 `true` 时，在 GitHub Release 发布后自动执行 `mirror-gitee`（独立于总开关）                                                    |
+| `AXLEGACY_ENABLE_CNB_SOURCE_SYNC`  | 设为 `true` 时，启用 [`.github/workflows/sync-cnb-source.yml`](.github/workflows/sync-cnb-source.yml) 自动同步源码分支与标签到 CNB |
+| `AXLEGACY_ENABLE_EXTERNAL_PUBLISH` | 总开关，设为 `true` 时同时启用 CNB、Gitee 以及更新服务器、官网数据同步、GitLink、Aliyun OSS 与 Discord 通知                        |
+
+#### CNB 镜像配置（`mirror-cnb` / `sync-cnb-source`）
+
+- **Variables**：
+  - `CNB_REPO_SLUG`：目标 CNB 仓库 slug（如 `AxLegacy/AxolotLegacy`），用于 API 调用与构造下载链接。
+- **Secrets**：
+  - `CNB_REPO_URL_HTTPS`：目标 CNB 仓库的 HTTPS Git 地址（显式必填，不从默认值猜测）。
+  - `CNB_TOKEN`：具有代码推送与 Release 管理权限的 CNB 访问令牌。
+  - `CNB_TOKEN_USER_NAME`：HTTPS Basic Auth 用户名（可选，默认 `cnb`）。
+- **整包发布模式**：[`scripts/axolotl/cnb-release.mjs`](scripts/axolotl/cnb-release.mjs) 会对每个从 GitHub 下载的资产校验字节大小与 SHA-256。若 GitHub Release 不含 `latest.json`，自动按整包模式镜像所有安装包而不推送 `update` 分支；若存在 `latest.json`，则校验并重写下载地址后同步发布到 `update` 分支（仅正式最新版）。
+
+#### Gitee 镜像配置（`mirror-gitee`）
+
+- **Variables**：
+  - `GITEE_REPO_SLUG`：目标 Gitee 仓库 slug（如 `owner/repo`，必填）。
+  - `GITEE_TOKEN_USER_NAME`：与 `GITEE_TOKEN` 对应的 Gitee 账号名，用于推送标签（必填）。
+  - `GITEE_REPO_PRIVATE`：目标 Gitee 仓库为私有时设为 `true`，允许发布后校验步骤携带令牌读取（默认 `false`，公开仓库走无令牌校验）。
+  - `CNB_REPO_SLUG`：可选；配置后，超过体积上限的安装包会在 Gitee Release 正文里自动附带 CNB 国内高速镜像直链。
+- **Secrets**：
+  - `GITEE_TOKEN`：具有仓库推送与 Release 权限的 Gitee 私人令牌（必填）。
+- **附件与清理策略**：[`scripts/axolotl/gitee-release.mjs`](scripts/axolotl/gitee-release.mjs) 仅镜像面向用户的安装包（自动过滤 `.sig`、`latest.json`、`*.AppImage.tar.gz`、`*.nsis.zip`）。默认单文件上限为 `95 MiB`（可通过 `GITEE_MAX_ASSET_BYTES` 覆盖），超限文件不会强传，而是在 Release 正文中插入带 CNB / GitHub 直链的下载区块；发布完成后默认自动清理旧版本，仅保留最新 1 个正式版与最新 1 个预发布版（可通过 `GITEE_PRUNE=false` 关闭）。
+
+#### 私有仓库 CI 与缓存说明
+
+- [`.github/workflows/prepare-rust-cache.yml`](.github/workflows/prepare-rust-cache.yml) 在私有仓库的 `push` 事件下自动跳过，避免消耗私有仓库 10 倍计费的 macOS 构建分钟数；需要时可手动 `workflow_dispatch`，仓库转为公开后自动恢复。
+- [`.github/workflows/axolotl-ci.yml`](.github/workflows/axolotl-ci.yml) 在私有仓库期间跳过重型 Linux `desktop` 与 `coverage` Rust 作业（私有仓库免费 runner 仅 2 vCPU / 7 GiB RAM），保留 `guardrails`、`frontend` 与 `resources` 门禁；仓库转为公开后自动恢复全量云端 Rust CI 与覆盖率检查。
+
+> 注意：若后续启用自动更新签名，公钥需固化在客户端配置中，私钥只保存在 GitHub Actions Secrets 中，切勿提交到仓库。
