@@ -2,6 +2,7 @@
   <!-- <img src="./apps/app/icons/128x128.png" width="128" height="128" alt="Axolotl Legacy Logo" /> -->
   <img src="./.github/assets/AXLegacy_cover.png" height="512" alt="Axolotl Legacy" />
   <h1>Axolotl Legacy</h1>
+</div>
 
 > [!IMPORTANT]
 > **Axolotl Legacy** 是由社区独立维护的 **Tauri 旧版分支**。如果你希望体验官方正在重构的 GPUI 新版，请移步至 [官方仓库](https://github.com/Axolotl-Launcher/Axolotl)。
