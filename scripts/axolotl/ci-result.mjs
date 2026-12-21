@@ -3,7 +3,7 @@
 
 import { pathToFileURL } from 'node:url'
 
-export function validateCiResults(jobs) {
+export function validateCiResults(jobs, { skipDesktopRust = false } = {}) {
     const failures = []
     const requireResult = (name, expected) => {
         if (jobs[name]?.result !== expected)
@@ -18,20 +18,22 @@ export function validateCiResults(jobs) {
         if (!['true', 'false'].includes(outputs[name]))
             failures.push(`Invalid ${name} scope output: ${outputs[name]}`)
     }
-    for (const [name, scope] of [
-        ['frontend', 'frontend'],
-        ['resources', 'desktop'],
-        ['desktop', 'desktop'],
-        ['coverage', 'desktop'],
+    for (const [name, scope, enabled] of [
+        ['frontend', 'frontend', true],
+        ['resources', 'desktop', true],
+        ['desktop', 'desktop', !skipDesktopRust],
+        ['coverage', 'desktop', !skipDesktopRust],
     ]) {
-        requireResult(name, outputs[scope] === 'true' ? 'success' : 'skipped')
+        requireResult(name, enabled && outputs[scope] === 'true' ? 'success' : 'skipped')
     }
     if (failures.length) throw new Error(failures.join('\n'))
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
     try {
-        validateCiResults(JSON.parse(process.env.RESULTS))
+        validateCiResults(JSON.parse(process.env.RESULTS), {
+            skipDesktopRust: process.env.SKIP_PRIVATE_DESKTOP_RUST === 'true',
+        })
     } catch (error) {
         console.error(error.message)
         process.exitCode = 1

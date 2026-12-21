@@ -242,4 +242,45 @@ test('CI result rejects skipped selected jobs and cancelled runs before establis
         () => validateCiResults({ ...jobs, changes: { result: 'success', outputs: {} } }),
         /Invalid desktop scope/,
     )
+
+    const privateRepoJobs = {
+        ...jobs,
+        desktop: { result: 'skipped' },
+        coverage: { result: 'skipped' },
+    }
+    assert.doesNotThrow(() => validateCiResults(privateRepoJobs, { skipDesktopRust: true }))
+    assert.throws(
+        () =>
+            validateCiResults(
+                { ...privateRepoJobs, resources: { result: 'skipped' } },
+                { skipDesktopRust: true },
+            ),
+        /resources: expected success/,
+    )
+    assert.throws(
+        () =>
+            validateCiResults(
+                { ...privateRepoJobs, frontend: { result: 'skipped' } },
+                { skipDesktopRust: true },
+            ),
+        /frontend: expected success/,
+    )
+    for (const result of ['failure', 'cancelled']) {
+        assert.throws(
+            () =>
+                validateCiResults(
+                    { ...privateRepoJobs, desktop: { result } },
+                    { skipDesktopRust: true },
+                ),
+            /desktop: expected skipped/,
+        )
+        assert.throws(
+            () =>
+                validateCiResults(
+                    { ...privateRepoJobs, coverage: { result } },
+                    { skipDesktopRust: true },
+                ),
+            /coverage: expected skipped/,
+        )
+    }
 })
