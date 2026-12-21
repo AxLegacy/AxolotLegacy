@@ -115,24 +115,24 @@ regex = "1.12.2"
 reqwest = { version = "0.13.4", default-features = false }
 rgb = "0.8.52"
 ring = "0.17.14"
-russh = { version = "0.66.1", default-features = false, features = [
-  "ring",
-  "flate2",
-  "cipher-aes-cbc",
-  "cipher-aes-ctr",
-  "cipher-aes-gcm",
-  "kex-dh",
-  "kex-ecdh",
-  "key-ecdsa",
-  "key-rsa",
-  "key-encryption",
-  "hash-sha1",
-] }
-russh-sftp = "4.0.0"
 rmcp = { version = "3.7.0", default-features = false, features = [
   "server",
   "transport-streamable-http-server"
 ] }
+russh = { version = "0.66.1", default-features = false, features = [
+  "cipher-aes-cbc",
+  "cipher-aes-ctr",
+  "cipher-aes-gcm",
+  "flate2",
+  "hash-sha1",
+  "kex-dh",
+  "kex-ecdh",
+  "key-ecdsa",
+  "key-encryption",
+  "key-rsa",
+  "ring",
+] }
+russh-sftp = "4.0.0"
 rustls = { version = "0.23.42", default-features = false, features = [
   "ring",
   "std",
