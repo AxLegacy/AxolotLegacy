@@ -79,8 +79,8 @@ span attribute; use identifiers and stable categories instead.
 
 OTLP export is one consumer of the contract; local diagnostics are another. When
 the developer setting **Observability MCP** is enabled, the launcher installs an
-in-process capture sink and starts a second MCP server on `127.0.0.1:5220/mcp`,
-next to the launcher tools MCP on 5219. It needs no collector and no
+in-process capture sink and starts a second MCP server on `127.0.0.1:5230/mcp`,
+next to the launcher tools MCP on 5229. It needs no collector and no
 `AXOLOTL_OBSERVABILITY` switch.
 
 - `packages/app-lib/src/observability/capture.rs` keeps the last 512 structured

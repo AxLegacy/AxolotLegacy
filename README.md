@@ -1,3 +1,7 @@
+<!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+
 <div align="center">
   <!-- <img src="./apps/app/icons/128x128.png" width="128" height="128" alt="Axolotl Legacy Logo" /> -->
   <img src="./.github/assets/AXLegacy_cover.png" height="512" alt="Axolotl Legacy" />

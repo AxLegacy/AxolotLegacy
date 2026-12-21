@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: Contributor Covenant contributors -->
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 
-# Axolotl Launcher 行为准则
+# Axolotl Legacy 行为准则
 
 ## 我们的承诺
 
@@ -36,7 +36,7 @@
 
 ## 适用范围
 
-本行为准则适用于 Axolotl Launcher 的所有官方社区空间，包括本仓库的 Issue、Pull Request、代码审查、讨论区、文档、官方账号和官方 QQ 群等。参与者在公开场合代表本项目时也应遵守本准则。
+本行为准则适用于 Axolotl Legacy 的所有官方社区空间，包括本仓库的 Issue、Pull Request、代码审查、讨论区、文档和相关社区频道等。参与者在公开场合代表本项目时也应遵守本准则。
 
 本项目使用的第三方平台可能另有自己的规则；遵守这些规则不能成为违反本行为准则的理由。本准则也不限制对代码、设计或项目决策进行善意、基于事实的批评。
 
@@ -66,7 +66,7 @@
 
 ---
 
-# Axolotl Launcher Code of Conduct
+# Axolotl Legacy Code of Conduct
 
 ## Our Pledge
 
@@ -100,7 +100,7 @@ The following behaviors are unacceptable in the community:
 
 ## Scope
 
-This Code of Conduct applies to all official community spaces of Axolotl Launcher, including Issues, Pull Requests, code reviews, discussion forums, documentation, official accounts, and official QQ groups in this repository. Participants should also adhere to this Code of Conduct when representing the project in public.
+This Code of Conduct applies to all official community spaces of Axolotl Legacy, including Issues, Pull Requests, code reviews, discussion forums, documentation, and community channels for this repository. Participants should also adhere to this Code of Conduct when representing the project in public.
 
 Third-party platforms used by this project may have their own rules; compliance with those rules does not constitute a valid reason for violating this Code of Conduct. This Code also does not restrict good-faith, fact-based criticism of code, design, or project decisions.
 

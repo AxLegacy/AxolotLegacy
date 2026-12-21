@@ -2,9 +2,9 @@
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-# Axolotl Launcher Monorepo
+# Axolotl Legacy Monorepo
 
-Axolotl contains a Vue 3 desktop frontend and a Rust / Tauri shell. Turborepo (`turbo.jsonc`) and pnpm workspaces (`pnpm-workspace.yaml`) coordinate the packages. Frontend styling uses Tailwind CSS v3. The official website lives in the separate `Axolotl-Launcher/Axolotl-Website` repository.
+Axolotl Legacy contains a Vue 3 desktop frontend and a Rust / Tauri shell. Turborepo (`turbo.jsonc`) and pnpm workspaces (`pnpm-workspace.yaml`) coordinate the packages. Frontend styling uses Tailwind CSS v3. Axolotl Legacy is a community-maintained Tauri fork of Axolotl Launcher; see [COPYING.md](COPYING.md) for upstream attribution and brand boundaries.
 
 ## Instruction Routing
 

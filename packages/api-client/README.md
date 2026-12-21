@@ -78,7 +78,7 @@ import { getVersion } from '@tauri-apps/api/app'
 import { AuthFeature, TauriModrinthClient } from '@modrinth/api-client'
 
 const client = new TauriModrinthClient({
-  userAgent: async () => `Axolotl-Launcher/${await getVersion()}`,
+  userAgent: async () => `Axolotl-Legacy/${await getVersion()}`,
   features: [new AuthFeature({ token: process.env.MODRINTH_TOKEN })],
 })
 

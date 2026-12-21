@@ -3,7 +3,7 @@
 
 # 贡献指南 (Contributing)
 
-感谢你对 Axolotl Launcher 及其相关内容感兴趣！在提交代码前，请先阅读以下指南。
+感谢你对 Axolotl Legacy 及其相关内容感兴趣！在提交代码前，请先阅读以下指南。
 
 我们希望所有参与者都能在友善、包容的环境中协作。请先阅读[行为准则 (CODE_OF_CONDUCT.md)](CODE_OF_CONDUCT.md)，了解社区期望和问题报告方式。
 
@@ -69,13 +69,12 @@ Bash 中可用 `export SCHED_ARTIFACT_DIR="$(mktemp -d)"` 准备目录。CI 在 
 
 CI 的 `coverage` 作业用 [`cargo-llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov) 在 Linux 上测量 workspace 的行覆盖率，`scripts/axolotl/rust-coverage.mjs` 是本地与 CI 共用的唯一入口。产物在 `target/coverage/` 下（`lcov.info`、`total.txt`、`summary.txt`、`html/`），CI 把它整个作为 `rust-coverage` 工件上传，保留 7 天。
 
-本地先准备工具与构建前置条件（子模块缺失时 `apps/app` 的构建脚本会失败；跳过 Blockbench 皮肤编辑器可以省下一次前端构建）：
+本地先准备工具与构建前置条件（子模块缺失时 `apps/app` 的构建脚本会失败）：
 
 ```powershell
 cargo install cargo-llvm-cov --version 0.9.1 --locked
 rustup component add llvm-tools-preview
 git submodule update --init --recursive
-$env:AXOLOTL_SKIP_BLOCKBENCH_BUILD = "1"
 ```
 
 运行方式：
