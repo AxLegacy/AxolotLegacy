@@ -824,5 +824,37 @@ console.log('forced download defaults and established preferences')
     }
 }
 
+console.log('legacy gold accent default and established preferences')
+{
+    const migration = '20261220150000_default-accent-color-legacy-gold.sql'
+    const previous = fs.readdirSync(migrationsDir)
+        .filter((name) => name.endsWith('.sql') && name < migration)
+        .sort()
+    for (const [label, onboarded, initial, expected] of [
+        ['fresh-pink', 0, 'pink', 'gold'],
+        ['established-pink', 1, 'pink', 'pink'],
+        ['fresh-blue', 0, 'blue', 'blue'],
+    ]) {
+        const file = path.join(directory, `accent-default-${label}.db`)
+        const { database, apply } = migratedDatabase(file, previous)
+        database.prepare('UPDATE settings SET onboarded = ?, accent_color = ?')
+            .run(onboarded, initial)
+        const before = database.prepare('SELECT * FROM settings').get()
+        apply(migration)
+        const after = database.prepare('SELECT * FROM settings').get()
+        check(`${label} gets the expected accent color`, after.accent_color === expected)
+        assert.deepEqual({ ...after }, { ...before, accent_color: expected })
+        check(`${label} keeps valid foreign keys`, database.prepare('PRAGMA foreign_key_check').all().length === 0)
+        database.close()
+
+        const result = run(['--db', file, '--to', '20261220150000', '--apply'])
+        check(`${label} can downgrade the accent migration`, result.status === 0, result.output)
+        const upgraded = new DatabaseSync(file)
+        upgraded.exec(fs.readFileSync(path.join(migrationsDir, migration), 'utf8'))
+        check(`${label} can reapply the accent migration`, upgraded.prepare('SELECT accent_color FROM settings').get().accent_color === expected)
+        upgraded.close()
+    }
+}
+
 fs.rmSync(directory, { recursive: true, force: true })
 console.log('\nAll downgrade script checks passed.')

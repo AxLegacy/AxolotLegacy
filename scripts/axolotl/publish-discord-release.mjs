@@ -40,8 +40,28 @@ export async function loadAnnouncement(source, tag) {
     return announcement
 }
 
-export function updateServerDownloadUrl(tag, filename) {
-    return `https://update.axlmc.org/dist/${encodeURIComponent(releaseVersion(tag))}/${encodeURIComponent(filename)}`
+export function updateServerBaseUrl(value = process.env.UPDATE_SERVER_URL) {
+    const trimmed = typeof value === 'string' ? value.trim().replace(/\/+$/, '') : ''
+    let parsed
+    try {
+        parsed = new URL(trimmed)
+    } catch {
+        throw new Error('UPDATE_SERVER_URL must be configured as an https:// URL')
+    }
+    if (
+        parsed.protocol !== 'https:' ||
+        parsed.username ||
+        parsed.password ||
+        parsed.search ||
+        parsed.hash
+    ) {
+        throw new Error('UPDATE_SERVER_URL must be configured as an https:// URL')
+    }
+    return trimmed
+}
+
+export function updateServerDownloadUrl(tag, filename, baseUrl = updateServerBaseUrl()) {
+    return `${updateServerBaseUrl(baseUrl)}/dist/${encodeURIComponent(releaseVersion(tag))}/${encodeURIComponent(filename)}`
 }
 
 function isDiscordInstaller(asset) {
@@ -133,7 +153,7 @@ function splitDescriptions(text) {
 export function buildReleaseNotification(
     release,
     announcement,
-    { repository, notice = null } = {},
+    { repository, notice = null, updateServerUrl = updateServerBaseUrl() } = {},
 ) {
     const tag = release.tag_name
     verifyRelease(release, tag, { published: true })
@@ -160,7 +180,7 @@ export function buildReleaseNotification(
         ) {
             throw new Error(`Invalid installer metadata: ${asset.name}`)
         }
-        const value = `[更新服务器](${updateServerDownloadUrl(tag, asset.name)}) · [GitHub](${asset.browser_download_url})`
+        const value = `[更新服务器](${updateServerDownloadUrl(tag, asset.name, updateServerUrl)}) · [GitHub](${asset.browser_download_url})`
         if (value.length > 1024) throw new Error('Installer filename is too long for Discord')
         return {
             name: `${installerLabel(asset.name)} · ${(asset.size / MiB).toFixed(1)} MiB`,
@@ -447,14 +467,20 @@ export async function publishDiscordRelease({
 
 export async function waitForUpdateServer(
     release,
-    { fetchImpl = fetch, sleep = setTimeout, attempts = 24 } = {},
+    {
+        fetchImpl = fetch,
+        sleep = setTimeout,
+        attempts = 24,
+        updateServerUrl = updateServerBaseUrl(),
+    } = {},
 ) {
+    const baseUrl = updateServerBaseUrl(updateServerUrl)
     const version = releaseVersion(release.tag_name)
     const installers = release.assets.filter(isDiscordInstaller)
     for (let attempt = 0; attempt < attempts; attempt++) {
         try {
             const response = await fetchImpl(
-                `https://update.axlmc.org/api/versions/${encodeURIComponent(version)}`,
+                `${baseUrl}/api/versions/${encodeURIComponent(version)}`,
                 { signal: AbortSignal.timeout(15000) },
             )
             if (response.ok) {

@@ -16,11 +16,14 @@ import {
     loadAnnouncement,
     publishDiscordRelease,
     releaseImage,
+    updateServerBaseUrl,
     updateServerDownloadUrl,
     uploadLimit,
     waitForUpdateServer,
 } from './publish-discord-release.mjs'
 import { assetDownloadUrl, githubRepository } from './release-utils.mjs'
+
+process.env.UPDATE_SERVER_URL = 'https://update.example.test'
 
 const repository = githubRepository()
 const tag = 'v2.3.4-beta.1'
@@ -126,8 +129,10 @@ test('one notification contains bilingual text and both direct links for every i
 test('mirror links follow the website route, omit v and encode filenames', () => {
     assert.equal(
         updateServerDownloadUrl(tag, 'Axolotl x64.deb'),
-        'https://update.axlmc.org/dist/2.3.4-beta.1/Axolotl%20x64.deb',
+        'https://update.example.test/dist/2.3.4-beta.1/Axolotl%20x64.deb',
     )
+    assert.throws(() => updateServerBaseUrl(''), /UPDATE_SERVER_URL/)
+    assert.throws(() => updateServerBaseUrl('http://update.example.test'), /UPDATE_SERVER_URL/)
 })
 
 test('only Modern Windows installers are uploaded or linked; NSIS and legacy EXEs are excluded', async () => {
@@ -350,7 +355,7 @@ test('large files use mirror and GitHub links in the same text message without d
     assert.ok(
         mock.sent[0].payload.embeds[0].fields.every(
             (field) =>
-                field.value.includes('update.axlmc.org') && field.value.includes('github.com'),
+                field.value.includes('update.example.test') && field.value.includes('github.com'),
         ),
     )
 })
@@ -517,7 +522,7 @@ test('waits for matching published mirror artifacts and bounds incomplete-public
         attempts: 3,
         sleep: async (delay) => delays.push(delay),
         fetchImpl: async (url) => {
-            assert.equal(url, 'https://update.axlmc.org/api/versions/2.3.4-beta.1')
+            assert.equal(url, 'https://update.example.test/api/versions/2.3.4-beta.1')
             calls++
             if (calls === 1) return new Response('', { status: 404 })
             if (calls === 2) return Response.json({ status: 'pending', artifacts: [] })

@@ -88,7 +88,7 @@ function setup(label) {
     const files = [
         ['Axolotl Legacy.exe', fs.readFileSync(next)],
         ['axolotl-updater.exe', fs.readFileSync(helper)],
-        ['resources/blockbench-skin/index.html', Buffer.from('new resources')],
+        ['resources/seed-map/LICENSE.cubiomes.txt', Buffer.from('fixture license')],
         ['resources/seed-map/axolotl-cubiomes.dll', Buffer.from('fixture native resource')],
     ]
     const inventory = files.map(([file, bytes]) => {

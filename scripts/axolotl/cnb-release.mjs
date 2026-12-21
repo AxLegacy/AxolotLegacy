@@ -24,7 +24,7 @@ if (isExcludedRelease(tag)) {
 }
 const apiEndpoint = (process.env.CNB_API_ENDPOINT || 'https://api.cnb.cool').replace(/\/$/, '')
 releaseVersion(tag)
-const repo = process.env.CNB_REPO_SLUG || 'axlmc/Axolotl'
+const repo = process.env.CNB_REPO_SLUG || 'AxLegacy/AxolotLegacy'
 const token = process.env.CNB_TOKEN
 const tokenUser = process.env.CNB_TOKEN_USER_NAME || 'cnb'
 const repoUrl = process.env.CNB_REPO_URL_HTTPS || `https://cnb.cool/${repo}.git`

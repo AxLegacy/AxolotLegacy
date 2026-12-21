@@ -817,16 +817,12 @@ fn main() {
 
     tracing::info!("Initialized tracing subscriber. Loading Axolotl Legacy!");
 
-    let mut builder = tauri::Builder::default()
-        .register_uri_scheme_protocol(
-            "axolotl-theme",
-            move |context, request| {
-                api::theme_pack::protocol_response(
-                    context.app_handle(),
-                    &request,
-                )
-            },
-        );
+    let mut builder = tauri::Builder::default().register_uri_scheme_protocol(
+        "axolotl-theme",
+        move |context, request| {
+            api::theme_pack::protocol_response(context.app_handle(), &request)
+        },
+    );
 
     #[cfg(feature = "updater")]
     {

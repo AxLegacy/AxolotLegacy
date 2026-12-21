@@ -78,7 +78,7 @@ features = [
   "macos-private-api",
   "protocol-asset",
   "tray-icon",
-  "unstable"
+  "unstable",
 ]
 
 [dev-dependencies]

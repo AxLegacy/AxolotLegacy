@@ -136,9 +136,7 @@ fn component(value: &str) -> bool {
 }
 
 fn program_path(path: &str) -> bool {
-    (path == HELPER
-        || path.starts_with("resources/blockbench-skin/")
-        || path.starts_with("resources/seed-map/"))
+    (path == HELPER || path.starts_with("resources/seed-map/"))
         && path.split('/').all(component)
 }
 
@@ -244,7 +242,6 @@ pub(crate) fn prepare(
         }
         if entry.is_dir() {
             if relative == "resources"
-                || relative == "resources/blockbench-skin"
                 || relative == "resources/seed-map"
                 || program_path(&format!("{relative}/file"))
             {
@@ -712,7 +709,7 @@ mod tests {
             ("AxLegacy/Axolotl Legacy.exe", executable.as_slice()),
             ("AxLegacy/axolotl-updater.exe", executable.as_slice()),
             (
-                "AxLegacy/resources/blockbench-skin/index.html",
+                "AxLegacy/resources/seed-map/LICENSE.cubiomes.txt",
                 b"new resources".as_slice(),
             ),
             (
@@ -740,15 +737,14 @@ mod tests {
         fs::write(root.path().join(".AxLegacy/app.db"), b"user database")
             .unwrap();
         fs::write(root.path().join("user-file.txt"), b"unrelated").unwrap();
-        fs::create_dir_all(root.path().join("resources/blockbench-skin"))
-            .unwrap();
+        fs::create_dir_all(root.path().join("resources/seed-map")).unwrap();
         fs::write(
-            root.path().join("resources/blockbench-skin/index.html"),
+            root.path().join("resources/seed-map/LICENSE.cubiomes.txt"),
             b"old resources",
         )
         .unwrap();
         fs::write(
-            root.path().join("resources/blockbench-skin/user.txt"),
+            root.path().join("resources/seed-map/user.txt"),
             b"user resource",
         )
         .unwrap();
@@ -762,7 +758,7 @@ mod tests {
         );
         assert_eq!(fs::read(root.join("user-file.txt")).unwrap(), b"unrelated");
         assert_eq!(
-            fs::read(root.join("resources/blockbench-skin/user.txt")).unwrap(),
+            fs::read(root.join("resources/seed-map/user.txt")).unwrap(),
             b"user resource"
         );
     }
@@ -781,6 +777,7 @@ mod tests {
             "Axolotl\\resources\\evil",
             "/AxLegacy/evil",
             "Other/file",
+            "AxLegacy/resources/blockbench-skin/index.html",
             "AxLegacy/resources/seed-map/AXOLOTL-CUBIOMES.DLL",
         ] {
             assert!(
@@ -855,8 +852,10 @@ mod tests {
         assert_eq!(backups.len(), 1);
         assert_eq!(fs::read(backups[0].path()).unwrap(), pe(1));
         assert_eq!(
-            fs::read(root.path().join("resources/blockbench-skin/index.html"))
-                .unwrap(),
+            fs::read(
+                root.path().join("resources/seed-map/LICENSE.cubiomes.txt")
+            )
+            .unwrap(),
             b"new resources"
         );
         assert_eq!(
@@ -864,7 +863,7 @@ mod tests {
                 prepared
                     .stage
                     .path()
-                    .join("previous/resources/blockbench-skin/index.html")
+                    .join("previous/resources/seed-map/LICENSE.cubiomes.txt")
             )
             .unwrap(),
             b"old resources"
@@ -882,15 +881,17 @@ mod tests {
             prepared
                 .stage
                 .path()
-                .join("payload/resources/blockbench-skin/index.html"),
+                .join("payload/resources/seed-map/LICENSE.cubiomes.txt"),
             b"tampered",
         )
         .unwrap();
         assert!(activate(root.path(), prepared.stage.path(), &target).is_err());
         assert_eq!(fs::read(target).unwrap(), pe(1));
         assert_eq!(
-            fs::read(root.path().join("resources/blockbench-skin/index.html"))
-                .unwrap(),
+            fs::read(
+                root.path().join("resources/seed-map/LICENSE.cubiomes.txt")
+            )
+            .unwrap(),
             b"old resources"
         );
         assert!(!root.path().join(MARKER).exists());
@@ -946,7 +947,7 @@ mod tests {
             );
             assert_eq!(
                 fs::read(
-                    root.path().join("resources/blockbench-skin/index.html")
+                    root.path().join("resources/seed-map/LICENSE.cubiomes.txt")
                 )
                 .unwrap(),
                 if committed {

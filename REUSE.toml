@@ -154,6 +154,7 @@ path = [
   "packages/app-lib/migrations/20261110120000_scheduler-tags.sql",
   "packages/app-lib/migrations/20261113120000_default-force-multiconnection-downloads.sql",
   "packages/app-lib/migrations/20261114120000_theme-suite.sql",
+  "packages/app-lib/migrations/20261220150000_default-accent-color-legacy-gold.sql",
 ]
 SPDX-FileCopyrightText = "2026 Axolotl Team"
 SPDX-License-Identifier = "GPL-3.0-only"
@@ -639,11 +640,15 @@ SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = [
-  ".github/assets/axolotl_cover.png",
   "apps/app-frontend/public/models/axl_label.glb",
   "apps/app-frontend/public/models/axolotl.gltf",
 ]
 SPDX-FileCopyrightText = "2026 Garbage Human Studio"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+[[annotations]]
+path = ".github/assets/AXLegacy_cover.png"
+SPDX-FileCopyrightText = "2026 AxLegacy Community"
 SPDX-License-Identifier = "GPL-3.0-only"
 
 [[annotations]]
@@ -774,7 +779,6 @@ path = [
   "apps/app-frontend/src/assets/lab/recipe-generator-tool-cover.avif",
   "apps/app-frontend/src/assets/lab/schematic-preview-cover.avif",
   "apps/app-frontend/src/assets/lab/seed-map-tool-cover.avif",
-  "apps/app-frontend/src/assets/lab/skin-editor-tool-cover.webp",
   "apps/app-frontend/src/assets/lab/stronghold-tool-cover.png",
   "apps/app-frontend/src/assets/loading/cube.webp",
   "apps/app-frontend/src/components/lab/recipe-generator/bg/brewing.svg",

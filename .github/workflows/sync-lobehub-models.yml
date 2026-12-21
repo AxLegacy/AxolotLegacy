@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   sync:
+    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

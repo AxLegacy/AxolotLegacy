@@ -180,12 +180,12 @@ test('generate stable tagged URLs from draft assets and verify the repository an
         for (const update of Object.values(cnbManifest.platforms)) {
             update.url = update.url.replace(
                 'https://github.com/AxLegacy/AxolotLegacy/releases/download/',
-                'https://cnb.cool/axlmc/Axolotl/-/releases/download/',
+                'https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/',
             )
         }
         cnbManifest.artifacts.portable.url = cnbManifest.artifacts.portable.url.replace(
             'https://github.com/AxLegacy/AxolotLegacy/releases/download/',
-            'https://cnb.cool/axlmc/Axolotl/-/releases/download/',
+            'https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/',
         )
         fs.writeFileSync(outputPath, JSON.stringify(cnbManifest))
         const cnbResult = verify(undefined, 'cnb')

@@ -15,7 +15,7 @@ const OUTPUT_PATH = fileURLToPath(
 function requestHeaders() {
     const headers = {
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'Axolotl-Launcher-Contributors-Sync',
+        'User-Agent': 'Axolotl-Legacy-Contributors-Sync',
     }
     const token = process.env.AXOLOTL_GITHUB_TOKEN || process.env.GITHUB_TOKEN
     if (token) {

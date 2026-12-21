@@ -89,7 +89,10 @@ mod tests {
             ("v1.2.3", "io.github.axlegacy.launcher-v1.2.3"),
         ] {
             assert_eq!(
-                data_dir_identifier("io.github.axlegacy.launcher", Some(suffix)),
+                data_dir_identifier(
+                    "io.github.axlegacy.launcher",
+                    Some(suffix)
+                ),
                 expected,
                 "unexpected identifier for suffix {suffix:?}"
             );
@@ -111,8 +114,10 @@ mod tests {
             ".....",
             "..-.-",
         ] {
-            let identifier =
-                data_dir_identifier("io.github.axlegacy.launcher", Some(suffix));
+            let identifier = data_dir_identifier(
+                "io.github.axlegacy.launcher",
+                Some(suffix),
+            );
 
             assert!(
                 !identifier.contains(['/', '\\', ':']),
@@ -139,7 +144,10 @@ mod tests {
         // one. The identifier always carries the prefix, so it never is.
         for suffix in ["CON", "NUL", "PRN", "AUX", "COM1", "LPT1"] {
             assert_eq!(
-                data_dir_identifier("io.github.axlegacy.launcher", Some(suffix)),
+                data_dir_identifier(
+                    "io.github.axlegacy.launcher",
+                    Some(suffix)
+                ),
                 format!("io.github.axlegacy.launcher-{suffix}")
             );
         }
@@ -159,7 +167,10 @@ mod tests {
             ("版本", "io.github.axlegacy.launcher"),
         ] {
             assert_eq!(
-                data_dir_identifier("io.github.axlegacy.launcher", Some(suffix)),
+                data_dir_identifier(
+                    "io.github.axlegacy.launcher",
+                    Some(suffix)
+                ),
                 expected,
                 "unexpected identifier for suffix {suffix:?}"
             );
@@ -182,7 +193,10 @@ mod tests {
     fn data_dir_identifier_ignores_unusable_suffixes() {
         for suffix in ["", "   ", "..", "--", "///", "..-.-"] {
             assert_eq!(
-                data_dir_identifier("io.github.axlegacy.launcher", Some(suffix)),
+                data_dir_identifier(
+                    "io.github.axlegacy.launcher",
+                    Some(suffix)
+                ),
                 "io.github.axlegacy.launcher",
                 "suffix {suffix:?} should have been ignored"
             );
@@ -191,12 +205,17 @@ mod tests {
 
     #[test]
     fn data_dir_identifier_bounds_the_suffix_length() {
-        let identifier =
-            data_dir_identifier("io.github.axlegacy.launcher", Some(&"a".repeat(200)));
+        let identifier = data_dir_identifier(
+            "io.github.axlegacy.launcher",
+            Some(&"a".repeat(200)),
+        );
 
         assert_eq!(
             identifier,
-            format!("io.github.axlegacy.launcher-{}", "a".repeat(MAX_DATA_DIR_SUFFIX_LEN))
+            format!(
+                "io.github.axlegacy.launcher-{}",
+                "a".repeat(MAX_DATA_DIR_SUFFIX_LEN)
+            )
         );
     }
 }

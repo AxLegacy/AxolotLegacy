@@ -27,8 +27,7 @@ use theseus::{
 use tokio::time::Instant;
 use url::Url;
 
-const DEFAULT_UPDATE_LATEST_URL: &str =
-    "https://github.com/AxLegacy/AxolotLegacy/releases/latest/download/latest.json";
+const DEFAULT_UPDATE_LATEST_URL: &str = "https://github.com/AxLegacy/AxolotLegacy/releases/latest/download/latest.json";
 const DEFAULT_UPDATE_ARTIFACT_BASE: &str =
     "https://github.com/AxLegacy/AxolotLegacy/";
 const GITHUB_RELEASE_BASE: &str =
@@ -488,10 +487,8 @@ fn update_artifact_url(relative_path: &str) -> Result<Url> {
     }
     let base = Url::parse(update_artifact_base_url())
         .map_err(|error| Error::Network(error.to_string()))?;
-    let expected_prefix = format!(
-        "{}/dist/",
-        base.path().trim_end_matches('/')
-    );
+    let expected_prefix =
+        format!("{}/dist/", base.path().trim_end_matches('/'));
     let url = base
         .join(relative_path)
         .map_err(|error| Error::Network(error.to_string()))?;
@@ -2235,10 +2232,9 @@ mod tests {
 
     #[test]
     fn github_fallback_preserves_the_catalog_version_and_artifact_name() {
-        let url = update_artifact_url(
-            "dist/1.11.2-beta.3/Axolotl%20Legacy.nsis.zip",
-        )
-        .unwrap();
+        let url =
+            update_artifact_url("dist/1.11.2-beta.3/Axolotl%20Legacy.nsis.zip")
+                .unwrap();
         assert_eq!(
             github_release_artifact_url(&url).unwrap().as_str(),
             "https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.11.2-beta.3/Axolotl%20Legacy.nsis.zip",

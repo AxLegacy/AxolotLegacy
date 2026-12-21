@@ -1157,9 +1157,9 @@ fn legacy_download_source(enabled: bool) -> DownloadSourceMode {
 
 /// Accent color used for interactive controls and highlights.
 ///
-/// Serialized as a plain string: either a preset name (`pink`, `orange`, ...)
+/// Serialized as a plain string: either a preset name (`gold`, `pink`, `orange`, ...)
 /// or `custom:#rrggbb` for a user-defined color. Unknown values fall back to
-/// [`AccentColor::Pink`], keeping older builds forward-compatible.
+/// [`AccentColor::Gold`], keeping older builds forward-compatible.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AccentColor {
     Gold,
@@ -1186,7 +1186,7 @@ impl AccentColor {
                 if Self::is_valid_custom(value) {
                     value
                 } else {
-                    "pink"
+                    "gold"
                 }
             }
         }
@@ -1195,6 +1195,7 @@ impl AccentColor {
     pub fn from_string(string: &str) -> AccentColor {
         match string {
             "gold" => AccentColor::Gold,
+            "pink" => AccentColor::Pink,
             "orange" => AccentColor::Orange,
             "green" => AccentColor::Green,
             "blue" => AccentColor::Blue,
@@ -1202,7 +1203,7 @@ impl AccentColor {
             "system" => AccentColor::System,
             other => match Self::parse_custom(other) {
                 Some(custom) => custom,
-                None => AccentColor::Pink,
+                None => AccentColor::Gold,
             },
         }
     }
@@ -1762,7 +1763,7 @@ mod tests {
     }
 
     #[test]
-    fn accent_color_falls_back_to_pink_on_invalid_values() {
+    fn accent_color_falls_back_to_gold_on_invalid_values() {
         for value in [
             "",
             "magenta",
@@ -1771,7 +1772,7 @@ mod tests {
             "custom:#db2777aa",
             "custom:#db277g",
         ] {
-            assert_eq!(AccentColor::from_string(value), AccentColor::Pink);
+            assert_eq!(AccentColor::from_string(value), AccentColor::Gold);
         }
     }
 
@@ -1793,10 +1794,10 @@ mod tests {
     }
 
     #[test]
-    fn accent_color_serializes_invalid_custom_as_pink() {
+    fn accent_color_serializes_invalid_custom_as_gold() {
         let invalid = AccentColor::Custom("not-a-color".to_owned());
-        assert_eq!(invalid.as_str(), "pink");
-        assert_eq!(serde_json::to_string(&invalid).unwrap(), "\"pink\"");
+        assert_eq!(invalid.as_str(), "gold");
+        assert_eq!(serde_json::to_string(&invalid).unwrap(), "\"gold\"");
     }
 
     #[test]

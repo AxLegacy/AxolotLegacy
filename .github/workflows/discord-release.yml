@@ -74,6 +74,7 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_MAX_UPLOAD_MIB: ${{ vars.DISCORD_MAX_UPLOAD_MIB || '20' }}
           DISCORD_NOTIFY_ROLE_ID: ${{ vars.DISCORD_NOTIFY_ROLE_ID }}
+          UPDATE_SERVER_URL: ${{ vars.UPDATE_SERVER_URL }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
         run: |
           args=()

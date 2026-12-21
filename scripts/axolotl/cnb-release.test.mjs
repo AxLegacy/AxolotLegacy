@@ -79,15 +79,15 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
             if (value === 'https://api.github.com/repos/Example/Fork/releases/tags/' + tag) return json(release)
             if (value === 'https://api.github.com/repos/Example/Fork/releases/latest') return json({ tag_name: 'v1.9.8', draft: false, prerelease: false })
             if (release.assets.some(asset => asset.browser_download_url === value)) return new Response('data')
-            if (value === 'https://api.cnb.cool/axlmc/Axolotl/-/releases/tags/' + tag) return json({}, 404)
-            if (value === 'https://api.cnb.cool/axlmc/Axolotl/-/releases' && options.method === 'POST') return json({ id: 456 })
+            if (value === 'https://api.cnb.cool/AxLegacy/AxolotLegacy/-/releases/tags/' + tag) return json({}, 404)
+            if (value === 'https://api.cnb.cool/AxLegacy/AxolotLegacy/-/releases' && options.method === 'POST') return json({ id: 456 })
             if (value.endsWith('/asset-upload-url')) return json({ upload_url: 'https://upload.example/file', verify_url: '/verify' })
             if (value === 'https://upload.example/file') {
                 for await (const chunk of options.body) assert(chunk.length > 0)
                 return new Response('')
             }
             if (value === 'https://api.cnb.cool/verify?ttl=0') return new Response('')
-            if (value === 'https://api.cnb.cool/axlmc/Axolotl/-/releases/456' && options.method === 'PATCH') {
+            if (value === 'https://api.cnb.cool/AxLegacy/AxolotLegacy/-/releases/456' && options.method === 'PATCH') {
                 const body = JSON.parse(options.body)
                 assert.equal(body.prerelease, true)
                 assert.equal(body.make_latest, 'false')
@@ -114,7 +114,7 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
                 CNB_TOKEN: 'test-token',
                 GITHUB_REPOSITORY: 'Example/Fork',
                 CNB_API_ENDPOINT: 'https://api.cnb.cool',
-                CNB_REPO_SLUG: 'axlmc/Axolotl',
+                CNB_REPO_SLUG: 'AxLegacy/AxolotLegacy',
                 GITHUB_API_BASE_URL: '',
                 GITHUB_RELEASE_BASE_URL: '',
             },
@@ -125,15 +125,15 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
     assert.equal(output.version, '1.11.0-beta.1')
     assert.equal(
         output.platforms['darwin-aarch64'].url,
-        `https://cnb.cool/axlmc/Axolotl/-/releases/download/${tag}/${names[0]}`,
+        `https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/${tag}/${names[0]}`,
     )
     assert.equal(
         output.platforms['windows-aarch64'].url,
-        `https://cnb.cool/axlmc/Axolotl/-/releases/download/${tag}/${names[5]}`,
+        `https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/${tag}/${names[5]}`,
     )
     assert.equal(
         output.artifacts['portable-arm64'].url,
-        `https://cnb.cool/axlmc/Axolotl/-/releases/download/${tag}/${names[6]}`,
+        `https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/${tag}/${names[6]}`,
     )
     delete output.artifacts['portable-arm64']
     assert.deepEqual(output.artifacts, {
@@ -141,7 +141,7 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
             platform: 'windows-x86_64',
             name: names[4],
             sha256: 'a'.repeat(64),
-            url: `https://cnb.cool/axlmc/Axolotl/-/releases/download/${tag}/${names[4]}`,
+            url: `https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/${tag}/${names[4]}`,
         },
     })
 })
