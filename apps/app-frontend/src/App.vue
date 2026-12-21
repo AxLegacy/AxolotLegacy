@@ -3457,7 +3457,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
             class="app-sidebar mt-px shrink-0 flex flex-col border-0 border-l-[1px] border-[--brand-gradient-border] border-solid"
         >
             <button
-                v-if="!forceSidebar && !forceSidebarHidden && !hideSidebarForPage"
+                v-if="!forceSidebar && !forceSidebarHidden"
                 v-tooltip.left="
                     sidebarToggled
                         ? formatMessage(messages.collapseSidebar)

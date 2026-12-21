@@ -2,8 +2,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 <script setup lang="ts">
-import { AxolotlBrandConfig } from '@/config'
-
 import { ExternalIcon, ShieldIcon, SpinnerIcon } from '@modrinth/assets'
 import {
     Button,
@@ -16,6 +14,7 @@ import {
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { ref } from 'vue'
 
+import { AxolotlBrandConfig } from '@/config'
 import { type PrivacySettings, savePrivacySettings } from '@/helpers/settings'
 
 const emit = defineEmits<{

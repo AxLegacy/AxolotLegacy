@@ -15,6 +15,7 @@ import {
     ScaleIcon,
     UsersIcon,
 } from '@modrinth/assets'
+import axolotlVisual from '@modrinth/assets/branding/axolotl.png'
 import { Avatar, Button, defineMessages, useVIntl } from '@modrinth/ui'
 import { getVersion } from '@tauri-apps/api/app'
 import {
@@ -28,7 +29,6 @@ import {
     shallowRef,
 } from 'vue'
 
-import axolotlVisual from '@modrinth/assets/branding/axolotl.png'
 import AfdianIcon from '@/assets/external/afdian.png'
 import QqIcon from '@/assets/external/qq.svg?component'
 import EasterEggContributorsModal from '@/components/ui/easteregg/EasterEggContributorsModal.vue'
