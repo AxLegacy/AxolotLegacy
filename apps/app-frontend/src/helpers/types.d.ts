@@ -210,14 +210,7 @@ type AppSettings = {
 
     theme: 'dark' | 'light' | 'oled' | 'system'
     accent_color:
-        | 'gold'
-        | 'pink'
-        | 'orange'
-        | 'green'
-        | 'blue'
-        | 'purple'
-        | 'system'
-        | `custom:#${string}`
+        'gold' | 'pink' | 'orange' | 'green' | 'blue' | 'purple' | 'system' | `custom:#${string}`
     default_page: 'Home' | 'DiscoverContent' | 'Library'
     collapsed_navigation: boolean
     advanced_rendering: boolean

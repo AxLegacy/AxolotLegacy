@@ -148,12 +148,8 @@ test('adjacent armor parts and trims follow a strict non-interleaving depth hier
         'body',
         { reliefOffset: TRIM_RELIEF_OFFSET },
     )!.boundingBox!.max.x
-    const chestBodyX = createSolidArmorGeometry(
-        bodySource,
-        filledArmorPixels(),
-        'outer',
-        'body',
-    )!.boundingBox!.max.x
+    const chestBodyX = createSolidArmorGeometry(bodySource, filledArmorPixels(), 'outer', 'body')!
+        .boundingBox!.max.x
     assert.ok(bodyLeggingsTrimX < chestBodyX)
 })
 

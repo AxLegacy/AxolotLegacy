@@ -667,7 +667,15 @@ html {
     --color-gradient-button-bg: linear-gradient(180deg, #1b1b20 0%, #25262b 100%);
 }
 
-:is(.accent-gold, .accent-pink, .accent-orange, .accent-green, .accent-blue, .accent-purple, .accent-custom) {
+:is(
+    .accent-gold,
+    .accent-pink,
+    .accent-orange,
+    .accent-green,
+    .accent-blue,
+    .accent-purple,
+    .accent-custom
+) {
     --color-focus-ring: var(--color-brand);
     --brand-gradient-bg: linear-gradient(
         0deg,

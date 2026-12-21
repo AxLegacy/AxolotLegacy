@@ -172,13 +172,11 @@ const messages = defineMessages({
     },
     chaseTheSkiesSectionTooltip: {
         id: 'app.skins.section.chase-the-skies.tooltip',
-        defaultMessage:
-            'Official skin pack celebrating the Minecraft "Chase the Skies" game drop.',
+        defaultMessage: 'Official skin pack celebrating the Minecraft "Chase the Skies" game drop.',
     },
     theCopperAgeSectionTooltip: {
         id: 'app.skins.section.the-copper-age.tooltip',
-        defaultMessage:
-            'Official skin pack celebrating the Minecraft "The Copper Age" game drop.',
+        defaultMessage: 'Official skin pack celebrating the Minecraft "The Copper Age" game drop.',
     },
     mountsOfMayhemSectionTooltip: {
         id: 'app.skins.section.mounts-of-mayhem.tooltip',

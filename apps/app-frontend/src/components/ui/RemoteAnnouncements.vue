@@ -228,9 +228,7 @@ async function refresh() {
     try {
         if (!endpoint) {
             const [version, channel] = await Promise.all([getVersion(), getUpdateChannel()])
-            endpoint = new URL(
-                import.meta.env.VITE_AXLEGACY_ANNOUNCEMENTS_URL,
-            )
+            endpoint = new URL(import.meta.env.VITE_AXLEGACY_ANNOUNCEMENTS_URL)
             endpoint.searchParams.set('version', version)
             endpoint.searchParams.set('channel', channel === 'release' ? 'stable' : 'beta')
             cacheKey = stateKey + ':cache:' + endpoint.href

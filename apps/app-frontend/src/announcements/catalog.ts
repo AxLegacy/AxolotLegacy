@@ -54,7 +54,8 @@ export const launcherAnnouncements: readonly LauncherAnnouncement[] = [
                 {
                     'en-US':
                         'Added automatic detection of upstream Axolotl Launcher v1 installations for one-click instance import.',
-                    'zh-CN': '新增自动探测上游官方 Axolotl Launcher v1 数据目录，方便老用户一键导入实例。',
+                    'zh-CN':
+                        '新增自动探测上游官方 Axolotl Launcher v1 数据目录，方便老用户一键导入实例。',
                 },
             ],
             changed: [

@@ -201,13 +201,25 @@ test('separates overlapping torso, sleeve, and leg depths without dropping the u
     withMockSkinPixels((texture, setPixels) => {
         setPixels(new Uint8ClampedArray(64 * 64 * 4).fill(255))
         const model = new THREE.Group()
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        const body = new THREE.Mesh(
+            new THREE.BoxGeometry(0.5, 0.75, 0.25),
+            new THREE.MeshStandardMaterial(),
+        )
         body.name = 'Body_2'
-        const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        const rightLeg = new THREE.Mesh(
+            new THREE.BoxGeometry(0.25, 0.75, 0.25),
+            new THREE.MeshStandardMaterial(),
+        )
         rightLeg.name = 'Right_Leg_2'
-        const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        const leftLeg = new THREE.Mesh(
+            new THREE.BoxGeometry(0.25, 0.75, 0.25),
+            new THREE.MeshStandardMaterial(),
+        )
         leftLeg.name = 'Left_Leg_2'
-        const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 0.25), new THREE.MeshStandardMaterial())
+        const rightArm = new THREE.Mesh(
+            new THREE.BoxGeometry(0.25, 0.75, 0.25),
+            new THREE.MeshStandardMaterial(),
+        )
         rightArm.name = 'Right_Arm_2'
         model.add(body, rightLeg, leftLeg, rightArm)
 
