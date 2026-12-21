@@ -464,6 +464,7 @@ const os = ref('')
 const isDevEnvironment = ref(false)
 
 const isMaximized = ref(false)
+const isFullscreen = ref(false)
 const appearanceReady = ref(false)
 const cssWindowBorder = ref(false)
 const windowAppearance = createWindowAppearanceController(
@@ -494,6 +495,16 @@ function applyWindowAppearance() {
         decorated: nativeDecorations.value,
         maximized: isMaximized.value,
     })
+}
+
+async function refreshFullscreenState() {
+    try {
+        const fullscreen = await getCurrentWindow().isFullscreen()
+        isFullscreen.value = fullscreen
+        document.documentElement.classList.toggle('is-fullscreen', fullscreen)
+    } catch (error) {
+        console.warn('Failed to refresh fullscreen state', error)
+    }
 }
 
 watch(
@@ -596,6 +607,7 @@ let unlistenLightweightModeError: (() => void) | undefined
 let unlistenSystemAccentColor: (() => void) | undefined
 let maximizedStateTimer: ReturnType<typeof setTimeout> | undefined
 let unlistenWindowResize: (() => void) | undefined
+let unlistenWindowFocus: (() => void) | undefined
 let stopNativeEditMenu: (() => void) | undefined
 const minecraftCrashModal = ref()
 const missingJavaModal = ref<InstanceType<typeof MissingJavaModal>>()
@@ -967,6 +979,8 @@ onUnmounted(async () => {
     stopNativeEditMenu?.()
     if (maximizedStateTimer) clearTimeout(maximizedStateTimer)
     unlistenWindowResize?.()
+    unlistenWindowFocus?.()
+    document.documentElement.classList.remove('is-fullscreen')
     stopNativeTrafficLightAnchorTracking()
     window.removeEventListener('keydown', handleGlobalKeydown, true)
     window.removeEventListener('mousedown', handleShortcutMouse, true)
@@ -1669,6 +1683,9 @@ async function setupApp(directoryMoveWarning?: DirectoryMoveWarning | null) {
     if (defaultPageRoute && defaultPageRoute !== '/') await router.push(defaultPageRoute)
 
     os.value = await getOS()
+    const osType = await getOsType()
+    document.documentElement.classList.add(osType === 'macos' ? 'mac' : 'windows')
+    await refreshFullscreenState()
     const dev = await isDev()
     isDevEnvironment.value = dev
     pendingUpdateAnnouncementVersion.value = pending_update_toast_for_version
@@ -1805,22 +1822,19 @@ async function setupApp(directoryMoveWarning?: DirectoryMoveWarning | null) {
             maximizedStateTimer = undefined
             try {
                 isMaximized.value = await getCurrentWindow().isMaximized()
+                await refreshFullscreenState()
                 await applyWindowAppearance()
             } catch (error) {
                 console.warn('Failed to refresh maximized state after resize', error)
             }
         }, 100)
     })
+    unlistenWindowFocus = await getCurrentWindow().onFocusChanged(() => {
+        void refreshFullscreenState()
+    })
 
     stopNativeEditMenu?.()
     stopNativeEditMenu = installNativeEditMenuBoundary(!dev)
-
-    const osType = await getOsType()
-    if (osType === 'macos') {
-        document.getElementsByTagName('html')[0].classList.add('mac')
-    } else {
-        document.getElementsByTagName('html')[0].classList.add('windows')
-    }
 
     await drop_classify_progress_listener((payload: DropClassifyProgressPayload) => {
         if (dropProcessingNotificationId.value === null) return
@@ -4329,6 +4343,10 @@ body.modrinth-console-fullscreen-active .app-sidebar {
 .mac {
     .app-grid-statusbar {
         padding-left: 5rem;
+    }
+
+    &.is-fullscreen .app-grid-statusbar {
+        padding-left: 0.25rem;
     }
 }
 

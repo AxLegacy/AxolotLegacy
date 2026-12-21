@@ -1,10 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Axolotl Team
 // SPDX-License-Identifier: GPL-3.0-only
 
-use objc2::{MainThreadMarker, rc::Retained};
-use objc2_app_kit::NSView;
+use std::{cell::RefCell, ffi::c_void, ptr::NonNull};
+
+use block2::RcBlock;
+use objc2::{MainThreadMarker, rc::Retained, runtime::ProtocolObject};
+use objc2_app_kit::{NSView, NSWindow, NSWindowDidExitFullScreenNotification};
+use objc2_foundation::{
+    NSNotification, NSNotificationCenter, NSObjectProtocol, NSOperationQueue,
+};
 use serde::Deserialize;
 use tauri::WebviewWindow;
+
+thread_local! {
+    static FULLSCREEN_OBSERVERS: RefCell<
+        Vec<Retained<ProtocolObject<dyn NSObjectProtocol>>>,
+    > = RefCell::new(Vec::new());
+}
 
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -61,6 +73,54 @@ unsafe fn sync_webview_bounds(
     Ok(())
 }
 
+/// Let Tauri/tao re-apply the configured traffic-light inset after AppKit
+/// restores the native titlebar when leaving full screen.
+unsafe fn refresh_traffic_light_inset(webview_ptr: *mut c_void) {
+    assert!(
+        MainThreadMarker::new().is_some(),
+        "macOS webview AppKit access must run on the main thread"
+    );
+    let Some(webview) =
+        (unsafe { Retained::retain(webview_ptr.cast::<NSView>()) })
+    else {
+        return;
+    };
+    let Some(superview) = (unsafe { webview.superview() }) else {
+        return;
+    };
+    superview.setNeedsDisplay(true);
+    superview.displayIfNeeded();
+}
+
+fn observe_fullscreen_exit(window: &WebviewWindow) -> tauri::Result<()> {
+    let ns_window = window.ns_window()?;
+    let ns_window_ref = unsafe { &*ns_window.cast::<NSWindow>() };
+    let webview_window = window.clone();
+    let block = RcBlock::new(move |_notification: NonNull<NSNotification>| {
+        let target = webview_window.clone();
+        if let Err(error) = target.with_webview(|platform_webview| unsafe {
+            refresh_traffic_light_inset(platform_webview.inner())
+        }) {
+            tracing::warn!(
+                "Failed to refresh macOS traffic-light inset: {error}"
+            );
+        }
+    });
+    let token = unsafe {
+        NSNotificationCenter::defaultCenter()
+            .addObserverForName_object_queue_usingBlock(
+                Some(NSWindowDidExitFullScreenNotification),
+                Some(ns_window_ref),
+                Some(&NSOperationQueue::mainQueue()),
+                &block,
+            )
+    };
+    FULLSCREEN_OBSERVERS.with(|observers| {
+        observers.borrow_mut().push(token);
+    });
+    Ok(())
+}
+
 pub fn install(window: &WebviewWindow) -> tauri::Result<()> {
     window.with_webview(|platform_webview| {
         if let Err(error) =
@@ -68,7 +128,8 @@ pub fn install(window: &WebviewWindow) -> tauri::Result<()> {
         {
             tracing::warn!("Failed to align macOS webview bounds: {error}");
         }
-    })
+    })?;
+    observe_fullscreen_exit(window)
 }
 
 #[tracing::instrument(skip_all, level = "info")]

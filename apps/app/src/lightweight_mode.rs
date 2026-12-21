@@ -701,7 +701,7 @@ fn create_main_window(app: &AppHandle, route: &str) -> Result<(), String> {
                 .title_bar_style(tauri::TitleBarStyle::Overlay)
                 .hidden_title(true)
                 .traffic_light_position(tauri::LogicalPosition::new(
-                    15.0, 22.0,
+                    15.0, 26.0,
                 ));
         }
         builder.build().map_err(|error| error.to_string())?;

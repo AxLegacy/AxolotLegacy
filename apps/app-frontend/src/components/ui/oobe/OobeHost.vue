@@ -266,8 +266,12 @@ onMounted(focusHeading)
 <style scoped lang="scss">
 // The native traffic lights sit in the window's top-left corner; keep the same room
 // the app's own title bar leaves for them (`.mac .app-grid-statusbar` in App.vue).
-:global(.mac) .oobe-titlebar {
+:global(html.mac .oobe-titlebar) {
     padding-left: 5rem;
+}
+
+:global(html.mac.is-fullscreen .oobe-titlebar) {
+    padding-left: 1rem;
 }
 
 .oobe-glow {
