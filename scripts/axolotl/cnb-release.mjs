@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import { execFileSync } from 'node:child_process'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { Readable } from 'node:stream'
 import { portableTargets } from './create-update-manifest.mjs'
 import { isExcludedRelease, selectLatestStableRelease } from './release-policy.mjs'
 import {
@@ -163,6 +165,9 @@ async function uploadAsset(release, filePath) {
 async function loadGithubManifest() {
     const manifestUrl = `${githubReleaseBaseUrl}/${encodeURIComponent(tag)}/latest.json`
     const response = await fetch(manifestUrl)
+    if (response.status === 404) {
+        return null
+    }
     if (!response.ok) {
         throw new Error(
             `Downloading GitHub manifest failed (${response.status}): ${await response.text()}`,
@@ -176,10 +181,13 @@ async function loadGithubManifest() {
     return manifest
 }
 
-async function loadGithubRelease(url) {
+async function loadGithubRelease(url, { allowNotFound = false } = {}) {
     const response = await fetch(url, {
         headers: githubApiHeaders,
     })
+    if (allowNotFound && response.status === 404) {
+        return null
+    }
     if (!response.ok) {
         throw new Error(
             `Loading GitHub release failed (${response.status}): ${await response.text()}`,
@@ -193,7 +201,10 @@ async function getGithubRelease() {
 }
 
 async function getLatestGithubRelease() {
-    const latest = await loadGithubRelease(`${githubApiBaseUrl}/releases/latest`)
+    const latest = await loadGithubRelease(`${githubApiBaseUrl}/releases/latest`, {
+        allowNotFound: true,
+    })
+    if (!latest) return null
     if (!isExcludedRelease(latest.tag_name)) return latest
 
     for (let page = 1; ; page++) {
@@ -203,25 +214,40 @@ async function getLatestGithubRelease() {
         const release = selectLatestStableRelease(releases)
         if (release) return release
         if (releases.length < 100) {
-            throw new Error('No eligible stable GitHub release was found')
+            return null
         }
     }
 }
 
 async function mirrorGithubAsset(release, asset) {
-    const upload = await createAssetUpload(release, asset.name, asset.size)
     const response = await fetch(asset.browser_download_url)
-    if (!response.ok || !response.body) {
+    if (!response.ok) {
         throw new Error(
             `Downloading ${asset.name} failed (${response.status}): ${await response.text()}`,
         )
     }
+    const bytes = Buffer.from(await response.arrayBuffer())
+    if (bytes.length !== asset.size) {
+        throw new Error(
+            `Downloaded ${asset.name} size ${bytes.length} does not match expected ${asset.size}`,
+        )
+    }
+    if (typeof asset.digest === 'string' && asset.digest.startsWith('sha256:')) {
+        const expectedDigest = asset.digest.slice('sha256:'.length).toLowerCase()
+        const actualDigest = crypto.createHash('sha256').update(bytes).digest('hex')
+        if (actualDigest !== expectedDigest) {
+            throw new Error(
+                `Downloaded ${asset.name} SHA-256 ${actualDigest} does not match expected ${expectedDigest}`,
+            )
+        }
+    }
+    const upload = await createAssetUpload(release, asset.name, bytes.length)
     const uploadResponse = await fetch(upload.upload_url, {
         method: 'PUT',
-        body: response.body,
+        body: Readable.from([bytes]),
         duplex: 'half',
         headers: {
-            'Content-Length': String(asset.size),
+            'Content-Length': String(bytes.length),
             'Content-Type': 'application/octet-stream',
         },
     })
@@ -350,14 +376,22 @@ async function finalizeRelease() {
         getLatestGithubRelease(),
     ])
     verifyRelease(githubRelease, tag, { published: true })
-    const isLatestRelease = githubRelease.tag_name === latestGithubRelease.tag_name
+    const isLatestRelease =
+        latestGithubRelease !== null && githubRelease.tag_name === latestGithubRelease.tag_name
     const release = await ensureRelease(githubRelease)
     const mirroredNames = await mirrorGithubAssets(release, githubRelease)
-    const manifest = createCnbManifest(githubManifest, mirroredNames)
-    verifyUpdateManifest(manifest, tag, 'cnb', githubRelease)
-    const manifestPath = path.join(outputDirectory, 'latest.json')
-    fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
-    await uploadAsset(release, manifestPath)
+    if (mirroredNames.size === 0) {
+        throw new Error(`GitHub release ${tag} has no downloadable assets to mirror`)
+    }
+
+    let manifestPath = null
+    if (githubManifest) {
+        const manifest = createCnbManifest(githubManifest, mirroredNames)
+        verifyUpdateManifest(manifest, tag, 'cnb', githubRelease)
+        manifestPath = path.join(outputDirectory, 'latest.json')
+        fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+        await uploadAsset(release, manifestPath)
+    }
 
     const prerelease = tag.includes('-')
     await apiRequest(`${apiEndpoint}/${repo}/-/releases/${release.id}`, {
@@ -371,8 +405,10 @@ async function finalizeRelease() {
             make_latest: isLatestRelease ? 'true' : 'false',
         }),
     })
-    if (isLatestRelease) {
+    if (manifestPath && isLatestRelease) {
         publishUpdateBranch(manifestPath)
+    } else if (!manifestPath) {
+        console.log(`Published full-package CNB release ${tag} without updater manifest`)
     } else {
         console.log(`Skipped update branch for non-latest GitHub release ${tag}`)
     }

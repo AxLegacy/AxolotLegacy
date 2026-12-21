@@ -145,3 +145,89 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
         },
     })
 })
+
+test('CNB mirrors full-package releases when latest.json and a prior stable release are absent', (t) => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'axolotl-cnb-fullpkg-test-'))
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+    const tag = 'v1.12.0-beta.1'
+    const payload = 'installer-bytes'
+    const digest = 'sha256:6b2e927323f3c421265f97d31e534fb82301a1632c2079803f78b6144ec901d6'
+    const release = {
+        id: 200,
+        tag_name: tag,
+        name: `Axolotl Legacy ${tag}`,
+        body: 'Release notes',
+        draft: false,
+        prerelease: true,
+        published_at: '2026-12-21T12:00:00Z',
+        assets: [
+            {
+                name: 'Axolotl_Legacy_1.12.0-beta.1_x64_modern-setup.exe',
+                size: Buffer.byteLength(payload),
+                digest,
+                browser_download_url: `https://github.com/Example/Fork/releases/download/${tag}/Axolotl_Legacy_1.12.0-beta.1_x64_modern-setup.exe`,
+            },
+        ],
+    }
+    const preloader = `
+        import assert from 'node:assert/strict'
+        import crypto from 'node:crypto'
+        const tag = ${JSON.stringify(tag)}
+        const payload = ${JSON.stringify(payload)}
+        const release = ${JSON.stringify(release)}
+        release.assets[0].digest = 'sha256:' + crypto.createHash('sha256').update(payload).digest('hex')
+        const json = (value, status = 200) => new Response(JSON.stringify(value), { status })
+        let uploaded = 0
+        globalThis.fetch = async (url, options = {}) => {
+            const value = String(url)
+            if (value === 'https://github.com/Example/Fork/releases/download/' + tag + '/latest.json') return new Response('', { status: 404 })
+            if (value === 'https://api.github.com/repos/Example/Fork/releases/tags/' + tag) return json(release)
+            if (value === 'https://api.github.com/repos/Example/Fork/releases/latest') return new Response('', { status: 404 })
+            if (value === release.assets[0].browser_download_url) return new Response(payload)
+            if (value === 'https://api.cnb.cool/Axolotl_Legacy/AxLegacy/-/releases/tags/' + tag) return json({}, 404)
+            if (value === 'https://api.cnb.cool/Axolotl_Legacy/AxLegacy/-/releases' && options.method === 'POST') return json({ id: 789 })
+            if (value.endsWith('/asset-upload-url')) return json({ upload_url: 'https://upload.example/full', verify_url: '/verify' })
+            if (value === 'https://upload.example/full') {
+                uploaded++
+                return new Response('')
+            }
+            if (value === 'https://api.cnb.cool/verify?ttl=0') return new Response('')
+            if (value === 'https://api.cnb.cool/Axolotl_Legacy/AxLegacy/-/releases/789' && options.method === 'PATCH') {
+                const body = JSON.parse(options.body)
+                assert.equal(body.draft, false)
+                assert.equal(body.prerelease, true)
+                assert.equal(body.make_latest, 'false')
+                assert.equal(uploaded, 1)
+                return json({})
+            }
+            throw new Error('Unexpected request: ' + value)
+        }
+    `
+    const result = spawnSync(
+        process.execPath,
+        [
+            '--import',
+            `data:text/javascript,${encodeURIComponent(preloader)}`,
+            path.join(import.meta.dirname, 'cnb-release.mjs'),
+            'finalize',
+            tag,
+            directory,
+        ],
+        {
+            encoding: 'utf8',
+            timeout: 15000,
+            env: {
+                ...process.env,
+                CNB_TOKEN: 'test-token',
+                GITHUB_REPOSITORY: 'Example/Fork',
+                CNB_API_ENDPOINT: 'https://api.cnb.cool',
+                CNB_REPO_SLUG: 'Axolotl_Legacy/AxLegacy',
+                GITHUB_API_BASE_URL: '',
+                GITHUB_RELEASE_BASE_URL: '',
+            },
+        },
+    )
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /Published full-package CNB release/)
+    assert.equal(fs.existsSync(path.join(directory, 'latest.json')), false)
+})

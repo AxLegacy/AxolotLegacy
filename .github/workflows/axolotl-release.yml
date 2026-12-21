@@ -21,6 +21,7 @@ on:
           - update-server
           - website
           - cnb
+          - gitee
           - gitlink
           - aliyunoss
           - discord
@@ -75,7 +76,7 @@ jobs:
           node --test scripts/axolotl/release-policy.test.mjs scripts/axolotl/windows-package-architecture.test.mjs
           node --test scripts/axolotl/aliyunoss-release.test.mjs
           node --test scripts/axolotl/set-version.test.mjs
-          node --test scripts/axolotl/update-manifest.test.mjs scripts/axolotl/finalize-github-release.test.mjs scripts/axolotl/publish-update-server.test.mjs scripts/axolotl/cnb-release.test.mjs scripts/axolotl/gitlink-release.test.mjs scripts/axolotl/create-website-release-metadata.test.mjs
+          node --test scripts/axolotl/update-manifest.test.mjs scripts/axolotl/finalize-github-release.test.mjs scripts/axolotl/publish-update-server.test.mjs scripts/axolotl/cnb-release.test.mjs scripts/axolotl/gitee-release.test.mjs scripts/axolotl/gitlink-release.test.mjs scripts/axolotl/create-website-release-metadata.test.mjs
           node scripts/axolotl/create-update-server-catalog.test.mjs
           node scripts/axolotl/check-migrations.mjs --release
           node scripts/axolotl/brand-guard.mjs
@@ -450,7 +451,7 @@ jobs:
   mirror-cnb:
     name: Mirror release to CNB
     needs: verify-and-publish
-    if: ${{ vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true' && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'cnb') }}
+    if: ${{ (vars.AXLEGACY_ENABLE_CNB_MIRROR == 'true' || vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true') && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'cnb') }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
@@ -468,6 +469,7 @@ jobs:
           path: release-check
       - name: Mirror published release to CNB
         env:
+          CNB_REPO_SLUG: ${{ vars.CNB_REPO_SLUG }}
           CNB_REPO_URL_HTTPS: ${{ secrets.CNB_REPO_URL_HTTPS }}
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
           CNB_TOKEN_USER_NAME: ${{ secrets.CNB_TOKEN_USER_NAME }}
@@ -493,8 +495,65 @@ jobs:
             "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
 
           node scripts/axolotl/cnb-release.mjs finalize "${RELEASE_TAG}" cnb-release/final
-          node scripts/axolotl/verify-update-manifest.mjs \
-            cnb-release/final/latest.json "${RELEASE_TAG}" cnb
+          if [[ -f cnb-release/final/latest.json ]]; then
+            node scripts/axolotl/verify-update-manifest.mjs \
+              cnb-release/final/latest.json "${RELEASE_TAG}" cnb
+          fi
+
+  mirror-gitee:
+    name: Mirror release to Gitee
+    needs: verify-and-publish
+    if: ${{ (vars.AXLEGACY_ENABLE_GITEE_MIRROR == 'true' || vars.AXLEGACY_ENABLE_EXTERNAL_PUBLISH == 'true') && !cancelled() && needs.verify-and-publish.result == 'success' && (github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'gitee') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Download published release metadata
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: published-release-metadata
+          path: release-check
+      - name: Mirror published release to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_REPO_SLUG: ${{ vars.GITEE_REPO_SLUG }}
+          GITEE_TOKEN_USER_NAME: ${{ vars.GITEE_TOKEN_USER_NAME }}
+          CNB_REPO_SLUG: ${{ vars.CNB_REPO_SLUG }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_SHA: ${{ needs.verify-and-publish.outputs.release-sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GITEE_TOKEN:-}" ]]; then
+            echo "GITEE_TOKEN is not configured"
+            exit 1
+          fi
+          repo_slug="${GITEE_REPO_SLUG:?Set GITEE_REPO_SLUG explicitly}"
+          token_user="${GITEE_TOKEN_USER_NAME:?Set GITEE_TOKEN_USER_NAME explicitly}"
+          gitee_url="https://gitee.com/${repo_slug}.git"
+          auth="$(printf '%s:%s' "$token_user" "$GITEE_TOKEN" | base64 -w0)"
+          git_gitee() {
+            git -c "http.extraHeader=Authorization: Basic $auth" "$@"
+          }
+
+          git fetch origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          test "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" = "$RELEASE_SHA"
+          git_gitee push --force "$gitee_url" \
+            "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+
+          node scripts/axolotl/gitee-release.mjs finalize "${RELEASE_TAG}" gitee-release/final
+      - name: Verify mirrored Gitee release
+        env:
+          GITEE_REPO_SLUG: ${{ vars.GITEE_REPO_SLUG }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_ALLOW_PRIVATE_VERIFY: ${{ vars.GITEE_REPO_PRIVATE || 'false' }}
+        run: node scripts/axolotl/gitee-release.mjs verify "${RELEASE_TAG}"
 
   mirror-aliyunoss:
     name: Mirror release to Aliyun OSS

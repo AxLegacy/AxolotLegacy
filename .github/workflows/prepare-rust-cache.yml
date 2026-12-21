@@ -26,7 +26,9 @@ concurrency:
 
 jobs:
   dependencies:
-    if: github.ref == 'refs/heads/main'
+    # Private repositories consume paid/limited macOS 10x minutes on push;
+    # keep automatic cache warming for public repos and allow manual dispatch.
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !github.event.repository.private) }}
     strategy:
       fail-fast: false
       matrix:
