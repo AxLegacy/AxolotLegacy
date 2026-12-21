@@ -285,7 +285,16 @@ onUnmounted(() => window.clearInterval(timer))
         >
             {{ dateLabel }}
         </span>
-        <div v-if="showHeading" ref="greetingGroup" class="group flex min-w-0 items-center gap-2">
+        <div
+            v-if="showHeading"
+            ref="greetingGroup"
+            class="group min-w-0 items-center"
+            :class="
+                variant === 'minimal' && editable
+                    ? 'home-greeting-minimal-group relative inline-flex max-w-full justify-center'
+                    : 'flex gap-2'
+            "
+        >
             <h1
                 class="m-0 max-w-full break-words font-extrabold text-[var(--color-text-primary)]"
                 :class="[
@@ -295,7 +304,9 @@ onUnmounted(() => window.clearInterval(timer))
                           ? 'text-[2rem] leading-tight tracking-tight'
                           : 'text-2xl',
                     editable
-                        ? 'cursor-pointer rounded-lg transition-transform duration-150 group-hover:-translate-y-0.5 group-focus-within:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow'
+                        ? variant === 'minimal'
+                            ? 'home-greeting-minimal-heading cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow'
+                            : 'cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow'
                         : '',
                 ]"
                 :style="headingStyle"
@@ -311,7 +322,12 @@ onUnmounted(() => window.clearInterval(timer))
             <button
                 v-if="editable"
                 type="button"
-                class="m-0 shrink-0 cursor-pointer border-0 bg-transparent p-1 text-[var(--color-text-tertiary)] opacity-0 transition-[opacity,color] duration-150 hover:text-[var(--color-text-primary)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow group-hover:opacity-100 group-focus-within:opacity-100"
+                class="m-0 shrink-0 cursor-pointer border-0 bg-transparent p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
+                :class="
+                    variant === 'minimal'
+                        ? 'home-greeting-minimal-edit'
+                        : 'opacity-0 transition-[opacity,color] duration-150 group-hover:opacity-100 group-focus-within:opacity-100'
+                "
                 :aria-label="formatMessage(messages.editGreeting)"
                 @click="requestEdit"
             >
@@ -332,5 +348,50 @@ onUnmounted(() => window.clearInterval(timer))
     font-family: var(--home-greeting-font-family, var(--font-standard));
     font-size: var(--home-greeting-font-size, 1.375rem);
     line-height: 1.35;
+}
+
+.home-greeting-minimal-heading {
+    transform: translate3d(0, 0, 0);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.home-greeting-minimal-group:hover .home-greeting-minimal-heading,
+.home-greeting-minimal-group:focus-within .home-greeting-minimal-heading {
+    transform: translate3d(-1rem, 0, 0);
+}
+
+.home-greeting-minimal-edit {
+    position: absolute;
+    top: 50%;
+    left: calc(100% - 0.5rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-0.5rem, -50%, 0) scale(0.86);
+    transition:
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 150ms ease;
+}
+
+.home-greeting-minimal-group:hover .home-greeting-minimal-edit,
+.home-greeting-minimal-group:focus-within .home-greeting-minimal-edit {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, -50%, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-greeting-minimal-heading,
+    .home-greeting-minimal-edit {
+        transition-duration: 120ms;
+    }
+
+    .home-greeting-minimal-edit {
+        transform: translate3d(0, -50%, 0);
+    }
 }
 </style>
