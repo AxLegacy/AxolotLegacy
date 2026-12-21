@@ -458,9 +458,11 @@ fn pre_pkce_pending_flows_are_discarded_without_losing_the_connection() {
             .is_none()
     );
     assert!(read_connection(&store).unwrap().as_ref() == Some(&saved));
-    assert!(
-        summary(read_connection(&store).unwrap(), &restarted, 100).available
-    );
+    let current_summary =
+        summary(read_connection(&store).unwrap(), &restarted, 100);
+    assert_eq!(current_summary.available, shimu_client_id().is_some());
+    assert_eq!(current_summary.status, AccountStatus::Connected);
+    assert_eq!(current_summary.user, Some(saved.user));
     // Discarding an incompatible flow leaves the session ready for a fresh login.
     assert!(
         restarted
