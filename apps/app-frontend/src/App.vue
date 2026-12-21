@@ -3403,7 +3403,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
             >
                 {{ formatMessage(messages.authUnreachableBody) }}
             </Admonition>
-            <div class="page-transition-grid grid min-h-full">
+            <div class="page-transition-grid grid min-h-full min-w-0">
                 <RouterView v-slot="{ Component, route: pageRoute }">
                     <!--
                         Enter animation is keyed only on the route (see getPageTransitionKey).
@@ -3876,9 +3876,12 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 .app-grid-layout {
     display: grid;
     grid-template: 'status status' 'nav dummy';
-    grid-template-columns: auto 1fr;
+    grid-template-columns: var(--left-bar-width) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
     //z-index: 0;
     background-color: var(--surface-3);
     height: 100vh;
@@ -3954,6 +3957,11 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 .app-grid-statusbar {
     grid-area: status;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
     padding-right: var(--window-controls-width, 0px);
     position: relative;
     z-index: 200;
@@ -3981,7 +3989,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
     --right-bar-width: 0px;
 
     display: grid;
-    grid-template-columns: 1fr var(--right-bar-width);
+    grid-template-columns: minmax(0, 1fr) var(--right-bar-width);
     // 显式行高：让 .app-viewport 的 height: 100% 有确定参照（隐式 auto 行会使百分比高度失效）
     grid-template-rows: 1fr;
 
@@ -4204,6 +4212,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 .app-viewport {
     flex-grow: 1;
+    min-width: 0;
     height: 100%;
     overflow: auto;
     overflow-x: hidden;

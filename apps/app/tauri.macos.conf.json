@@ -10,8 +10,13 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 15,
+          "y": 22
+        },
         "fullscreen": false,
         "height": 800,
         "resizable": true,
