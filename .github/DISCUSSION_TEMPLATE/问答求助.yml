@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 AxLegacy Community
+# SPDX-License-Identifier: GPL-3.0-only
+
+title: '[求助] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎在 Axolotl Legacy 社区提问！请尽量交代以下 **4 项信息**，方便大家快速帮你定位。
+        上传截图或日志前，请记得隐藏账号、API Key、访问令牌等敏感隐私信息。
+        如果确认是可稳定复现的启动器 Bug，请直接提交 [错误报告 Issue](https://github.com/AxLegacy/AxolotLegacy/issues/new?template=bug-report.yml)。
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: 问题分类
+      description: 选择最贴近你当前疑问的主题
+      options:
+        - 安装与更新
+        - 游戏启动 / Java / 崩溃排查
+        - 资源下载 / CurseForge / 整合包
+        - 联机功能
+        - AI 助手 / 翻译配置
+        - 界面与个性化设置
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem_details
+    attributes:
+      label: 1. 问题的详细说明
+      description: 请清楚描述「我想要做什么」、「我已经做了什么」以及「在什么操作的途中出了什么问题」（预期结果与实际结果的差异）。
+      placeholder: |
+        - 我想要做什么：
+        - 我已经做了什么：
+        - 预期结果与实际结果的差异：
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 2. 设备与环境信息
+      description: 请填写操作系统与架构、Axolotl Legacy 版本（可在「设置 → 关于」查看）；若涉及游戏启动或崩溃，请补充 Minecraft 版本、模组加载器与 Java 版本。
+      placeholder: 例如：Windows 11 x64，Axolotl Legacy v1.11.x；Minecraft 1.21.1 + Fabric + Java 21
+    validations:
+      required: false
+
+  - type: textarea
+    id: config_screenshots
+    attributes:
+      label: 3. 相关配置截图
+      description: 提供与当前问题相关的界面、实例设置或修改过的全局设置截图（注意隐藏账号、API Key、访问令牌等敏感隐私信息）。
+      placeholder: 可直接将截图拖放到此处上传……
+    validations:
+      required: false
+
+  - type: textarea
+    id: full_logs
+    attributes:
+      label: 4. 完整运行日志
+      description: |
+        若遇到报错或崩溃，请提供从启动开始到报错为止的完整日志（切忌只截几行局部报错）。
+        推荐前往「设置 → 日志与诊断 → 导出日志…」，勾选「系统与环境摘要」（涉及游戏崩溃请同时勾选「最近的实例日志」与「崩溃分析」），将导出的日志压缩包直接拖入此处上传。
+      placeholder: 可直接拖入导出的日志压缩包 / 完整日志文件，或粘贴完整日志文本……
+    validations:
+      required: false

@@ -1,5 +1,19 @@
 # SPDX-FileCopyrightText: Rinth, Inc. and Modrinth contributors
 # SPDX-FileCopyrightText: 2026 Axolotl Team
+# SPDX-FileCopyrightText: 2026 AxLegacy Community
 # SPDX-License-Identifier: GPL-3.0-only
 
-blank_issues_enabled: true
+blank_issues_enabled: false
+contact_links:
+  - name: 🙋 使用求助与问答
+    url: https://github.com/AxLegacy/AxolotLegacy/discussions/categories/%E9%97%AE%E7%AD%94%E6%B1%82%E5%8A%A9
+    about: 安装、启动、联机、AI / CurseForge 配置等使用疑问，请前往 Discussions 问答板块
+  - name: 💡 想法交流与投票
+    url: https://github.com/AxLegacy/AxolotLegacy/discussions/categories/%E6%83%B3%E6%B3%95%E4%BA%A4%E6%B5%81
+    about: 尚在构思中的点子、界面讨论或社区调研，欢迎先在 Discussions 发起讨论
+  - name: 💬 社区综合交流
+    url: https://github.com/AxLegacy/AxolotLegacy/discussions/categories/%E7%BB%BC%E5%90%88%E4%BA%A4%E6%B5%81
+    about: 日常交流、分享首页布局与使用技巧，请前往综合交流板块
+  - name: 🧭 上游官方仓库（GPUI 新版）
+    url: https://github.com/Axolotl-Launcher/Axolotl
+    about: 如果你需要反馈官方正在重构的 GPUI 新版，请移步上游官方仓库

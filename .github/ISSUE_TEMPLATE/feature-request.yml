@@ -10,6 +10,7 @@ body:
     attributes:
       value: |
         感谢你为 Axolotl Legacy 提出建议。请重点描述使用场景和希望解决的问题。
+        如果只是一个初步构想、想先听听社区意见，也可以前往 [Discussions 想法板块](https://github.com/AxLegacy/AxolotLegacy/discussions/categories/%E6%83%B3%E6%B3%95%E4%BA%A4%E6%B5%81) 发起讨论。
 
   - type: checkboxes
     id: confirmations

@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 AxLegacy Community
+# SPDX-License-Identifier: GPL-3.0-only
+
+title: '[想法] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎分享关于 Axolotl Legacy 的新点子或体验改进方向！
+        这里适合开放讨论、收集社区意见；如果已有非常明确的需求方案，也可以直接提交 [功能建议 Issue](https://github.com/AxLegacy/AxolotLegacy/issues/new?template=feature-request.yml)。
+
+  - type: textarea
+    id: background
+    attributes:
+      label: 想法背景 / 现有痛点
+      description: 你在平时使用中遇到了什么不顺手的地方，或为什么会想到这个点子？
+      placeholder: 每次使用……功能时，觉得……不太方便……
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 大致设想
+      description: 描述你心目中理想的效果或使用体验，不需要非常完整，方便大家一起补充。
+      placeholder: 如果能够……，就可以……
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 参考案例或补充信息
+      description: 可以附上截图、草图或其他启动器/软件的参考设计。
+    validations:
+      required: false
