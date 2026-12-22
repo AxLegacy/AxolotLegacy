@@ -207,6 +207,10 @@ vi.mock('@modrinth/ui', async () => {
             retryButton: { defaultMessage: 'Retry' },
             backButton: { defaultMessage: 'Back' },
             installButton: { defaultMessage: 'Install' },
+            installedLabel: { defaultMessage: 'Installed' },
+            installingLabel: { defaultMessage: 'Installing...' },
+            loadingLabel: { defaultMessage: 'Loading...' },
+            selectedLabel: { defaultMessage: 'Selected' },
             followButton: { defaultMessage: 'Follow' },
             reportButton: { defaultMessage: 'Report' },
             changelogLabel: { defaultMessage: 'Changelog' },
@@ -559,6 +563,8 @@ it('shows the project while release data is still loading', async () => {
             expect(wrapper.get('[data-testid="project-header"] h1').text()).toBe('Pack'),
         )
         expect(wrapper.find('[data-testid="project-skeleton"]').exists()).toBe(false)
+        expect(wrapper.get('[data-testid="project-header"]').text()).toContain('Loading...')
+        expect(wrapper.get('[data-testid="project-header"]').text()).not.toContain('Installing...')
         resolveVersions([])
         await flushPromises()
     } finally {

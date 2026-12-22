@@ -148,7 +148,13 @@ vi.mock('@modrinth/ui', () => ({
     ),
     defineMessage: (value: unknown) => value,
     defineMessages: (value: unknown) => value,
-    commonMessages: { retryButton: { defaultMessage: 'Retry' } },
+    commonMessages: {
+        retryButton: { defaultMessage: 'Retry' },
+        installButton: { defaultMessage: 'Install' },
+        installingLabel: { defaultMessage: 'Installing...' },
+        loadingLabel: { defaultMessage: 'Loading...' },
+        selectedLabel: { defaultMessage: 'Selected' },
+    },
     usesTargetGameVersion: () => true,
     injectNotificationManager: () => ({ handleError: api.handleError, addNotification: vi.fn() }),
     useVIntl: () => ({

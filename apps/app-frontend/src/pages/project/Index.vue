@@ -931,12 +931,19 @@ const projectInstallContext = computed(() => {
     return null
 })
 
-const installButtonLoading = computed(
+const installButtonInstalling = computed(
     () =>
         installing.value ||
+        (cartProjectKey.value ? contentSelection.isInstalling(cartProjectKey.value) : false),
+)
+const installButtonPreparing = computed(
+    () =>
         versionsLoading.value ||
         instanceContextLoading.value ||
-        (cartProjectKey.value ? contentSelection.isInstalling(cartProjectKey.value) : false),
+        (!projectClassificationReady.value && !classificationFailed.value),
+)
+const installButtonLoading = computed(
+    () => installButtonInstalling.value || installButtonPreparing.value,
 )
 const installButtonInstalled = computed(
     () =>
@@ -955,7 +962,8 @@ const installButtonDisabled = computed(
 )
 const installButtonLabel = computed(() => {
     if (installButtonInstalled.value) return formatMessage(commonMessages.installedLabel)
-    if (installButtonLoading.value) return formatMessage(commonMessages.installingLabel)
+    if (installButtonInstalling.value) return formatMessage(commonMessages.installingLabel)
+    if (installButtonPreparing.value) return formatMessage(commonMessages.loadingLabel)
     if (cartProjectSelected.value) return formatMessage(commonMessages.selectedLabel)
     return formatMessage(commonMessages.installButton)
 })

@@ -94,20 +94,27 @@
                         size="xl"
                         :disabled="installing || cartProjectInstalling || !filesReady"
                         @click="installSelected(null)"
-                        ><SpinnerIcon v-if="installing" class="animate-spin" />
+                        ><SpinnerIcon
+                            v-if="
+                                installing || cartProjectInstalling || (!filesReady && !filesFailed)
+                            "
+                            class="animate-spin"
+                        />
                         <PlusIcon v-else-if="isWorldMap || cartProjectSelected" />
                         <DownloadIcon v-else />
                         {{
                             formatMessage(
                                 installing || cartProjectInstalling
                                     ? commonMessages.installingLabel
-                                    : cartProjectSelected
-                                      ? commonMessages.selectedLabel
-                                      : isWorldMap
-                                        ? instanceId
-                                            ? commonMessages.installButton
-                                            : messages.addToAnInstance
-                                        : commonMessages.installButton,
+                                    : !filesReady && !filesFailed
+                                      ? commonMessages.loadingLabel
+                                      : cartProjectSelected
+                                        ? commonMessages.selectedLabel
+                                        : isWorldMap
+                                          ? instanceId
+                                              ? commonMessages.installButton
+                                              : messages.addToAnInstance
+                                          : commonMessages.installButton,
                             )
                         }}
                     </Button>
