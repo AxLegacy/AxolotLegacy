@@ -126,9 +126,9 @@ async function copyAddress() {
                             {{ node.username }}@{{ node.host }}:{{ node.port }}
                         </span>
                         <button
+                            v-tooltip="formatMessage(messages.copyAddress)"
                             type="button"
                             class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0.5 text-[var(--color-text-tertiary)] transition-colors hover:text-[var(--color-text-primary)]"
-                            :title="formatMessage(messages.copyAddress)"
                             :aria-label="formatMessage(messages.copyAddress)"
                             @click.stop="copyAddress"
                         >

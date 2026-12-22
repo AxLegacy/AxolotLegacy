@@ -10,9 +10,9 @@
     >
         <template #trigger>
             <button
+                v-tooltip="firstJobTitle"
                 type="button"
                 :aria-label="formatMessage(messages.downloads)"
-                :title="firstJobTitle"
                 :class="[
                     'inline-flex h-9 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-solid border-transparent px-2.5 text-base font-semibold leading-5 text-[var(--color-text-primary)] transition-colors',
                     activeJobs.length || hasLegacyDownload
@@ -30,7 +30,6 @@
                     <span
                         v-if="firstJobSpeed"
                         class="min-w-0 truncate text-xs text-[var(--color-text-tertiary)]"
-                        :title="`${formatBytes(firstJobSpeed)}/s`"
                     >
                         {{ formatBytes(firstJobSpeed) }}/s
                     </span>

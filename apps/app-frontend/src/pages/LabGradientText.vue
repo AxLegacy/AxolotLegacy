@@ -678,12 +678,12 @@ function formatAdapterName(adapterId: GradientFormatId): string {
                             <Button
                                 v-for="format in TEXT_FORMATS"
                                 :key="format"
+                                v-tooltip="formatLabel(format)"
                                 :highlighted="activeTextFormats.includes(format)"
                                 circular
                                 icon-only
                                 size="2xs"
                                 type="quiet"
-                                :title="formatLabel(format)"
                                 :label="formatLabel(format)"
                                 @mousedown.prevent
                                 @click="formatText(format)"
@@ -722,11 +722,11 @@ function formatAdapterName(adapterId: GradientFormatId): string {
                         </div>
                         <div class="flex items-center gap-1">
                             <Button
+                                v-tooltip="formatMessage(messages.randomizeColors)"
                                 type="quiet"
                                 size="2xs"
                                 circular
                                 icon-only
-                                :title="formatMessage(messages.randomizeColors)"
                                 :aria-label="formatMessage(messages.randomizeColors)"
                                 @click="randomizeColors"
                                 ><RefreshCwIcon />
@@ -772,34 +772,34 @@ function formatAdapterName(adapterId: GradientFormatId): string {
                             />
                             <div class="flex items-center gap-1">
                                 <Button
+                                    v-tooltip="formatMessage(messages.moveColorUp)"
                                     type="quiet"
                                     size="2xs"
                                     circular
                                     icon-only
-                                    :title="formatMessage(messages.moveColorUp)"
                                     :aria-label="formatMessage(messages.moveColorUp)"
                                     :disabled="index === 0"
                                     @click="moveColor(index, -1)"
                                     ><ArrowUpIcon />
                                 </Button>
                                 <Button
+                                    v-tooltip="formatMessage(messages.moveColorDown)"
                                     type="quiet"
                                     size="2xs"
                                     circular
                                     icon-only
-                                    :title="formatMessage(messages.moveColorDown)"
                                     :aria-label="formatMessage(messages.moveColorDown)"
                                     :disabled="index === colors.length - 1"
                                     @click="moveColor(index, 1)"
                                     ><ArrowDownIcon />
                                 </Button>
                                 <Button
+                                    v-tooltip="formatMessage(messages.removeColor)"
                                     type="quiet"
                                     color="red"
                                     size="2xs"
                                     circular
                                     icon-only
-                                    :title="formatMessage(messages.removeColor)"
                                     :aria-label="formatMessage(messages.removeColor)"
                                     :disabled="colors.length <= 1"
                                     @click="removeColor(index)"
@@ -880,12 +880,12 @@ function formatAdapterName(adapterId: GradientFormatId): string {
                                     </span>
                                 </button>
                                 <Button
+                                    v-tooltip="formatMessage(messages.deletePreset)"
                                     type="quiet"
                                     color="red"
                                     size="2xs"
                                     circular
                                     icon-only
-                                    :title="formatMessage(messages.deletePreset)"
                                     :aria-label="formatMessage(messages.deletePreset)"
                                     @click="deletePreset(preset.id)"
                                     ><TrashIcon />

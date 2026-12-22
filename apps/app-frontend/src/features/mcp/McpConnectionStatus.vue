@@ -15,11 +15,11 @@ const { formatMessage } = useVIntl()
 <template>
     <button
         v-if="connectedClient"
+        v-tooltip="formatMessage(messages.disconnect, { client: connectedClient })"
         type="button"
         data-tauri-drag-region-exclude
         data-testid="mcp-connection-status"
         :aria-label="formatMessage(messages.disconnect, { client: connectedClient })"
-        :title="formatMessage(messages.disconnect, { client: connectedClient })"
         class="mx-1 inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-solid border-[var(--color-brand)] bg-surface-3 px-2.5 text-sm font-semibold text-[var(--color-text-primary)] hover:bg-surface-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         @click="disconnect"
     >

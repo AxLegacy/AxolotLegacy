@@ -63,10 +63,24 @@ it('uses named batch titles in the trigger, menu and progress accessibility labe
         ]),
         legacyDownloads: ref([]),
     }
-    const wrapper = mount(DownloadCenterButton, { global: { directives: { tooltip: () => {} } } })
+    const wrapper = mount(DownloadCenterButton, {
+        global: {
+            directives: {
+                tooltip: (element, binding) => {
+                    const value =
+                        typeof binding.value === 'string'
+                            ? binding.value
+                            : (binding.value?.content ?? '')
+                    if (value) element.setAttribute('data-tooltip', value)
+                    else element.removeAttribute('data-tooltip')
+                },
+            },
+        },
+    })
     try {
         const title = 'Install content: Sodium (2 items)'
-        expect(wrapper.get('[title]').attributes('title')).toBe(title)
+        expect(wrapper.get('[data-tooltip]').attributes('data-tooltip')).toBe(title)
+        expect(wrapper.find('[title]').exists()).toBe(false)
         expect(wrapper.get('[role="progressbar"]').attributes('aria-label')).toBe(title)
         expect(wrapper.text().split(title)).toHaveLength(3)
         expect(wrapper.text()).not.toContain('Install resources')

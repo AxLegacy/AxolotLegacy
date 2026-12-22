@@ -134,13 +134,13 @@ function install(fileName: string) {
     </Button>
     <Button
         v-else-if="files.length <= 1 || !instanceId"
+        v-tooltip="installLabel"
         color="brand"
         :type="prominent ? 'colored' : 'outlined'"
         :size="compact ? '2xs' : prominent ? 'xl' : 'md'"
         :icon-only="compact"
         :circular="compact"
         :label="installLabel"
-        :title="installLabel"
         :disabled="busy || checkingInstalled || allInstalled"
         @click.stop="install(files[0]?.name ?? '')"
     >
@@ -152,13 +152,13 @@ function install(fileName: string) {
     <PopoutMenu v-else placement="bottom-end">
         <template #trigger>
             <Button
+                v-tooltip="installLabel"
                 color="brand"
                 :type="prominent ? 'colored' : 'outlined'"
                 :size="compact ? '2xs' : prominent ? 'xl' : 'md'"
                 :icon-only="compact"
                 :circular="compact"
                 :label="installLabel"
-                :title="installLabel"
                 :disabled="busy || checkingInstalled || allInstalled"
             >
                 <SpinnerIcon v-if="busy" class="animate-spin motion-reduce:animate-none" />

@@ -36,18 +36,18 @@ const messages = defineMessages({
         </div>
         <div class="flex shrink-0 items-center gap-1" data-tauri-drag-region-exclude>
             <button
+                v-tooltip="formatMessage(commonMessages.backButton)"
                 type="button"
                 :aria-label="formatMessage(commonMessages.backButton)"
-                :title="formatMessage(commonMessages.backButton)"
                 class="cursor-pointer p-0 m-0 text-[var(--color-text-primary)] border-none bg-surface-4 rounded-full flex items-center justify-center w-6 h-6 hover:brightness-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand transition-all"
                 @click="router.back()"
             >
                 <LeftArrowIcon aria-hidden="true" />
             </button>
             <button
+                v-tooltip="formatMessage(messages.forward)"
                 type="button"
                 :aria-label="formatMessage(messages.forward)"
-                :title="formatMessage(messages.forward)"
                 class="cursor-pointer p-0 m-0 text-[var(--color-text-primary)] border-none bg-surface-4 rounded-full flex items-center justify-center w-6 h-6 hover:brightness-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand transition-all"
                 @click="router.forward()"
             >

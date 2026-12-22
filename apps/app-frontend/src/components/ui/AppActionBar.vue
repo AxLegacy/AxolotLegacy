@@ -176,10 +176,12 @@
             <template v-if="selectedProcess">
                 <OnlineIndicatorIcon class="shrink-0" />
                 <router-link
-                    v-tooltip="formatMessage(messages.viewInstance)"
+                    v-tooltip="
+                        `${formatMessage(messages.viewInstance)}: ${selectedProcess.instance.name}`
+                    "
                     :to="`/instance/${encodeURIComponent(selectedProcess.instance.id)}`"
                     class="max-w-[12rem] truncate text-[var(--color-text-primary)] hover:underline"
-                    :title="selectedProcess.instance.name"
+                    :aria-label="selectedProcess.instance.name"
                 >
                     {{ selectedProcess.instance.name }}
                 </router-link>
@@ -276,8 +278,11 @@
             <template v-else>
                 <span class="size-2 shrink-0 rounded-full bg-[var(--color-text-tertiary)]" />
                 <span
+                    v-tooltip="{
+                        content: formatMessage(messages.noInstancesRunning),
+                        onlyWhenTruncated: true,
+                    }"
                     class="max-w-[12rem] truncate text-[var(--color-text-tertiary)]"
-                    :title="formatMessage(messages.noInstancesRunning)"
                 >
                     {{ formatMessage(messages.noInstancesRunning) }}
                 </span>

@@ -90,10 +90,10 @@
                 <ConsoleFilterPills v-model="activeFilters" @toggle="handleFilterToggle" />
                 <div class="ml-auto flex flex-wrap items-center gap-2">
                     <Button
+                        v-tooltip="formatMessage(consoleMessages.toggleWrap)"
                         :type="wrapLines ? 'chip' : 'quiet'"
                         :color="wrapLines ? 'brand' : undefined"
                         :aria-pressed="wrapLines"
-                        :title="formatMessage(consoleMessages.toggleWrap)"
                         @click="wrapLines = !wrapLines"
                     >
                         <WrapTextIcon />

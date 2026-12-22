@@ -3303,6 +3303,9 @@ function selectDimension(dimension: SeedMapDimension) {
                             <button
                                 v-for="badge in structureBadges(visibleSize)"
                                 :key="badge.id"
+                                v-tooltip="
+                                    `${featureResultLabel(badge.feature)} · ${badge.feature.x}, ${badge.feature.z}`
+                                "
                                 type="button"
                                 class="absolute z-[6] flex h-8 items-center gap-2 rounded-lg border border-surface-4 bg-surface-3 px-2 text-xs font-semibold text-[var(--color-text-primary)] shadow-md hover:bg-surface-4"
                                 :class="{ 'ring-2 ring-brand': selectedFeatureKey === badge.id }"
@@ -3311,7 +3314,6 @@ function selectDimension(dimension: SeedMapDimension) {
                                     top: `${badge.y}px`,
                                     width: `${badge.width}px`,
                                 }"
-                                :title="`${featureResultLabel(badge.feature)} · ${badge.feature.x}, ${badge.feature.z}`"
                                 :aria-pressed="selectedFeatureKey === badge.id"
                                 data-testid="seed-map-structure-badge"
                                 @pointerdown.stop

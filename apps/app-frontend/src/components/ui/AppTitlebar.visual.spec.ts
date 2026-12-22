@@ -280,7 +280,8 @@ it('keeps navigation and all active actions inside the window with long names', 
     await waitFor(() => wrapper.find('a[href="/instance/demo"]').exists())
     const instanceLink = wrapper.get('a[href="/instance/demo"]').element as HTMLElement
     const header = wrapper.getComponent(AppTitlebar).element as HTMLElement
-    expect(instanceLink.title).toBe(fixture.instanceName)
+    expect(instanceLink.getAttribute('aria-label')).toBe(fixture.instanceName)
+    expect(instanceLink.hasAttribute('title')).toBe(false)
     expect(instanceLink.scrollWidth).toBeGreaterThan(instanceLink.clientWidth)
     expect(instanceLink.getBoundingClientRect().width).toBeLessThanOrEqual(192)
     const initialFontSize = document.documentElement.style.fontSize

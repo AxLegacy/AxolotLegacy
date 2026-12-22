@@ -366,9 +366,9 @@ const projectTabs = computed(() =>
             </template>
             <template #search-bar-actions>
                 <Button
+                    v-tooltip="selectedInstance?.name"
                     size="md"
                     class="flex min-w-0 items-center gap-2"
-                    :title="selectedInstance?.name"
                     :disabled="instanceQuery.isPending.value || instanceQuery.isError.value"
                     @click="picker?.show()"
                 >
