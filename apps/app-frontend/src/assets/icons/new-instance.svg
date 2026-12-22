@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generator: Adobe Illustrator 26.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
 <svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 viewBox="0 0 786.4 652" style="enable-background:new 0 0 786.4 652;" xml:space="preserve">
+	 viewBox="274 120 424 424" style="enable-background:new 274 120 424 424;" xml:space="preserve">
 <style type="text/css">
-	.st0{fill:#E59CC3;}
-	.st1{fill:#F0579A;}
-	.st2{fill:#D982AD;}
-	.st3{fill:#FED5EB;}
-	.st4{fill:#FEBAD8;}
-	.st5{fill:#DF3177;}
-	.st6{fill:#D772A4;}
-	.st7{fill:#FCC1E0;}
-	.st8{fill:#FE4592;}
-	.st9{fill:#A12D72;}
-	.st10{fill:#D6518C;}
-	.st11{fill:#FE3D8C;}
-	.st12{fill:#FE71B1;}
-	.st13{fill:#E03178;}
-	.st14{fill:#FD71B2;}
-	.st15{fill:#FEB8DA;}
-	.st16{fill:#FED6EB;}
-	.st17{fill:#E79EC5;}
-	.st18{fill:#E7A1C6;}
-	.st19{fill:#43147C;}
-	.st20{fill:#FE60A4;}
-	.st21{fill:#E589BD;}
-	.st22{fill:#E65895;}
-	.st23{fill:#DC73A6;}
+	.st0{fill:#B59721;}
+	.st1{fill:#A46B0A;}
+	.st2{fill:#90751C;}
+	.st3{fill:#FFE125;}
+	.st4{fill:#FFD13D;}
+	.st5{fill:#744005;}
+	.st6{fill:#9B7217;}
+	.st7{fill:#F3C934;}
+	.st8{fill:#C68B12;}
+	.st9{fill:#65430C;}
+	.st10{fill:#866015;}
+	.st11{fill:#A86A06;}
+	.st12{fill:#D49A14;}
+	.st13{fill:#805005;}
+	.st14{fill:#E2AA20;}
+	.st15{fill:#FFD747;}
+	.st16{fill:#FFE63A;}
+	.st17{fill:#B99A27;}
+	.st18{fill:#BEA132;}
+	.st19{fill:#2B0644;}
+	.st20{fill:#D6A022;}
+	.st21{fill:#B39424;}
+	.st22{fill:#A57810;}
+	.st23{fill:#99751B;}
 	.st24{fill:none;stroke:#231815;stroke-miterlimit:10;}
-	.st25{fill:#FE6DAF;}
-	.st26{fill:#C64F8D;}
+	.st25{fill:#D69A16;}
+	.st26{fill:#806018;}
 	.st27{fill:#94E6E4;}
 	.st28{fill:#FFFFFF;}
+	.st29{fill:#18D7F0;}
+	.st30{fill:#8AF4FF;}
+	.st31{fill:#141418;}
 </style>
 <polygon class="st0" points="657.7,289.9 593,283.6 592,294.9 573.2,294.9 573.2,304.9 549.7,304.9 549.7,324.7 573.2,324.7
 	573.2,327.3 605.4,327.3 605.4,334.7 629.7,334.7 629.7,327.3 646.5,327.3 646.5,319.3 657.7,319.3 "/>
@@ -87,9 +90,7 @@
 <polyline class="st16" points="491.9,381.7 347.6,359.7 402,332.7 535.3,349.5 491.9,381.7 "/>
 <polygon class="st17" points="535.3,349.5 536,449 491.2,484 491.9,381.7 "/>
 <polygon class="st18" points="535.7,461.7 617.8,405.4 616.1,325.9 535.4,373 "/>
-<polygon class="st19" points="370.6,428.5 349,424.6 348.4,400.1 370.1,403.3 "/>
 <polygon class="st20" points="436.4,445.8 395.3,439.8 395.3,415.7 436.2,422.2 "/>
-<polygon class="st19" points="491.4,447 467.6,442.7 466.9,418.1 491.6,421.7 "/>
 <rect x="535.4" y="373" class="st21" width="15.3" height="70.3"/>
 <polygon class="st6" points="533.1,393.4 523.3,402.3 523.1,387.7 533.1,387.7 "/>
 <g>
@@ -167,14 +168,61 @@
 <polygon class="st5" points="665.7,305.9 655,312.2 655,296.9 665.7,291.4 "/>
 <polygon class="st21" points="607.7,393.7 593.5,404 593.4,384.9 607.7,375.1 "/>
 <polygon class="st26" points="607.7,413.1 593.5,423.9 593.5,404 607.7,393.7 "/>
-<rect x="271.7" y="351.5" class="st27" width="27.5" height="27.5"/>
-<rect x="220.2" y="318.3" class="st27" width="34" height="34"/>
-<rect x="254.4" y="249.4" class="st27" width="52.4" height="52.4"/>
-<rect x="94.8" y="109.9" class="st27" width="136.9" height="136.9"/>
-<rect x="132.2" y="168.9" class="st28" width="62.2" height="18.8"/>
-<rect x="132.2" y="168.9" transform="matrix(6.123234e-17 -1 1 6.123234e-17 -15.0469 341.549)" class="st28" width="62.2" height="18.8"/>
-<rect x="274.1" y="255.4" class="st28" width="26.4" height="8.1"/>
-<rect x="283.3" y="264.5" transform="matrix(6.123234e-17 -1 1 6.123234e-17 27.9014 564.9697)" class="st28" width="26.4" height="8.1"/>
-<rect x="286.1" y="356.5" transform="matrix(6.123234e-17 -1 1 6.123234e-17 -70.4699 650.6785)" class="st28" width="8.1" height="8.1"/>
-<rect x="237.2" y="324.5" transform="matrix(6.123234e-17 -1 1 6.123234e-17 -87.3191 572.919)" class="st28" width="11.3" height="11.3"/>
+<!-- Sleeping cyan pixel drool -->
+<polygon class="st29" points="423.8,443.5 434.2,445.4 434.4,476.6 424.1,474.7"/>
+<polygon class="st29" points="425.0,472.8 434.4,474.6 434.4,485.6 425.1,483.9"/>
+<polygon class="st30" points="423.9,446.5 427.7,447.2 427.8,471.3 424.0,470.6"/>
+<polygon class="st30" points="426.2,476.1 430.1,476.8 430.2,481.8 426.2,481.1"/>
+<!-- Pixel sunglasses (Deal With It) -->
+<polygon class="st31" points="491.7,416.5 525.0,391.3 525.0,400.4 491.6,425.8"/>
+<polygon class="st31" points="520.6,403.0 525.0,399.7 525.1,408.0 520.7,411.4"/>
+<polygon class="st31" points="342.6,392.2 497.8,417.5 497.8,425.8 342.8,400.1"/>
+<polygon class="st31" points="342.8,399.6 355.1,401.7 355.3,409.7 343.0,407.6"/>
+<polygon class="st28" points="354.7,401.6 361.1,402.7 361.2,410.7 354.8,409.6"/>
+<polygon class="st31" points="360.6,402.6 367.0,403.6 367.1,411.7 360.8,410.6"/>
+<polygon class="st28" points="366.6,403.6 372.9,404.6 373.1,412.6 366.7,411.6"/>
+<polygon class="st31" points="372.5,404.6 414.5,411.5 414.6,419.6 372.6,412.6"/>
+<polygon class="st31" points="426.0,413.4 438.3,415.4 438.4,423.6 426.1,421.5"/>
+<polygon class="st28" points="437.9,415.4 444.3,416.4 444.3,424.6 437.9,423.5"/>
+<polygon class="st31" points="443.8,416.4 450.2,417.4 450.2,425.6 443.9,424.5"/>
+<polygon class="st28" points="449.8,417.3 456.2,418.4 456.2,426.6 449.8,425.5"/>
+<polygon class="st31" points="455.7,418.3 497.8,425.3 497.7,433.6 455.7,426.5"/>
+<polygon class="st31" points="348.9,408.1 361.2,410.2 361.4,418.2 349.1,416.1"/>
+<polygon class="st28" points="360.8,410.1 367.1,411.2 367.3,419.2 360.9,418.1"/>
+<polygon class="st31" points="366.7,411.1 373.1,412.2 373.2,420.2 366.9,419.1"/>
+<polygon class="st28" points="372.6,412.1 379.0,413.2 379.1,421.2 372.8,420.1"/>
+<polygon class="st31" points="378.6,413.1 414.6,419.1 414.7,427.2 378.7,421.1"/>
+<polygon class="st31" points="426.1,421.0 444.3,424.1 444.3,432.3 426.1,429.2"/>
+<polygon class="st28" points="443.9,424.0 450.2,425.1 450.2,433.3 443.9,432.2"/>
+<polygon class="st31" points="449.8,425.0 456.2,426.1 456.2,434.3 449.8,433.2"/>
+<polygon class="st28" points="455.7,426.0 462.1,427.1 462.1,435.3 455.7,434.2"/>
+<polygon class="st31" points="461.7,427.0 491.8,432.1 491.7,440.4 461.7,435.2"/>
+<polygon class="st31" points="355.0,416.6 367.3,418.7 367.4,426.7 355.2,424.6"/>
+<polygon class="st28" points="366.8,418.6 373.2,419.7 373.3,427.7 367.0,426.6"/>
+<polygon class="st31" points="372.8,419.6 379.1,420.7 379.3,428.7 372.9,427.6"/>
+<polygon class="st28" points="378.7,420.6 385.1,421.7 385.2,429.7 378.8,428.6"/>
+<polygon class="st31" points="384.6,421.6 408.8,425.7 408.8,433.8 384.7,429.7"/>
+<polygon class="st31" points="432.0,429.7 450.2,432.8 450.2,441.0 432.1,437.8"/>
+<polygon class="st28" points="449.8,432.7 456.2,433.8 456.2,442.0 449.8,440.9"/>
+<polygon class="st31" points="455.7,433.7 462.1,434.8 462.1,443.0 455.7,441.9"/>
+<polygon class="st28" points="461.7,434.7 468.0,435.8 468.0,444.0 461.6,442.9"/>
+<polygon class="st31" points="467.6,435.7 485.8,438.8 485.7,447.1 467.6,444.0"/>
+<polygon class="st31" points="361.1,425.1 402.9,432.3 403.0,440.4 361.2,433.1"/>
+<polygon class="st31" points="438.0,438.4 479.8,445.6 479.8,453.8 438.0,446.5"/>
+<!-- Sleeping pixel Zzz -->
+<rect x="452.0" y="240.0" width="30.4" height="6.4" class="st27"/>
+<rect x="470.0" y="246.0" width="6.4" height="6.4" class="st27"/>
+<rect x="464.0" y="252.0" width="6.4" height="6.4" class="st27"/>
+<rect x="458.0" y="258.0" width="6.4" height="6.4" class="st27"/>
+<rect x="452.0" y="264.0" width="30.4" height="6.4" class="st27"/>
+<rect x="496.0" y="192.0" width="39.4" height="8.2" class="st27"/>
+<rect x="519.4" y="199.8" width="8.2" height="8.2" class="st27"/>
+<rect x="511.6" y="207.6" width="8.2" height="8.2" class="st27"/>
+<rect x="503.8" y="215.4" width="8.2" height="8.2" class="st27"/>
+<rect x="496.0" y="223.2" width="39.4" height="8.2" class="st27"/>
+<rect x="550.0" y="134.0" width="49.4" height="10.2" class="st27"/>
+<rect x="579.4" y="143.8" width="10.2" height="10.2" class="st27"/>
+<rect x="569.6" y="153.6" width="10.2" height="10.2" class="st27"/>
+<rect x="559.8" y="163.4" width="10.2" height="10.2" class="st27"/>
+<rect x="550.0" y="173.2" width="49.4" height="10.2" class="st27"/>
 </svg>

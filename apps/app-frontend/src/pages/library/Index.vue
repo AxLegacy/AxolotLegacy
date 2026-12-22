@@ -80,8 +80,8 @@ if (!instances.value) await load().catch(() => {})
 
     .icon {
         svg {
-            width: 10rem;
-            height: 10rem;
+            width: 11.5rem;
+            height: 11.5rem;
         }
     }
 }
