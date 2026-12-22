@@ -1087,6 +1087,11 @@ watch(instanceRevision, async () => {
     --home-heat-ring: var(--color-text-primary);
 }
 
+/* Let edge cells' outward selection ring and hover scale paint into the card padding. */
+.home-calendar.home-widget-frame {
+    overflow: visible;
+}
+
 /*
  * Over a background picture the empty step also takes a share of the page
  * colour, the same share the text halo takes: none at full widget opacity, a

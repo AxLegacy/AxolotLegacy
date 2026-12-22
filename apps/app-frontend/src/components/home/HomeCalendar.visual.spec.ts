@@ -246,6 +246,7 @@ it('stretches the month across the card, left-aligned with the title', async () 
     const card = wrapper.get('.home-calendar').element.getBoundingClientRect()
     const grid = wrapper.get('.home-heat-month[role="grid"]').element.getBoundingClientRect()
     const title = wrapper.get('.home-widget-frame-header').element.getBoundingClientRect()
+    expect(getComputedStyle(wrapper.get('.home-calendar').element).overflow).toBe('visible')
     expect(Math.abs(grid.left - title.left)).toBeLessThan(1)
     // Seven columns always take the full width: the right edge mirrors the left.
     expect(Math.abs(card.right - grid.right - (grid.left - card.left))).toBeLessThan(1)
