@@ -21,8 +21,8 @@ trap 'rm -f "$build_log"' EXIT
 
 # Instantiate the launcher once and pick the pnpm dependency derivation out of
 # its derivation closure, so only that fixed-output derivation gets built.
-wrapper_drv="$(nix eval --raw --accept-flake-config "$repository_root#axolotl-launcher.drvPath")" || {
-  echo "error: cannot evaluate ${repository_root}#axolotl-launcher.drvPath" >&2
+wrapper_drv="$(nix eval --raw --accept-flake-config "$repository_root#axolotl-legacy.drvPath")" || {
+  echo "error: cannot evaluate ${repository_root}#axolotl-legacy.drvPath" >&2
   exit 1
 }
 
