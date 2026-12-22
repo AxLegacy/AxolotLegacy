@@ -7,7 +7,6 @@ use futures::StreamExt;
 pub(super) enum Format {
     Openai,
     Anthropic,
-    Ollama,
     Google,
 }
 
@@ -27,7 +26,6 @@ pub(super) async fn read(
         .get(reqwest::header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
         .is_some_and(|value| value.contains("application/json"))
-        && !matches!(format, Format::Ollama)
     {
         let value = checked_json(response, provider).await?;
         let result = match format {
@@ -93,14 +91,10 @@ impl Parser {
         line: &str,
         emit: &(impl Fn(&str, &str) + Sync),
     ) -> crate::Result<()> {
-        let data = if matches!(self.format, Format::Ollama) {
-            line.trim()
-        } else {
-            let Some(data) = line.strip_prefix("data:") else {
-                return Ok(());
-            };
-            data.trim()
+        let Some(data) = line.strip_prefix("data:") else {
+            return Ok(());
         };
+        let data = data.trim();
         if data.is_empty() {
             return Ok(());
         }
@@ -247,23 +241,6 @@ impl Parser {
                 }
                 _ => {}
             },
-            Format::Ollama => {
-                if let Some(text) = value["message"]["content"].as_str() {
-                    Self::append(&mut self.message["content"], text);
-                    emit("delta", text);
-                }
-                if value["message"].get("thinking").is_some() {
-                    emit("thinking", "");
-                }
-                if let Some(calls) = value["message"]["tool_calls"].as_array() {
-                    for call in calls {
-                        self.calls.insert(self.calls.len(), call.clone());
-                    }
-                }
-                if value["done"] == true {
-                    self.done = true;
-                }
-            }
             Format::Google => {
                 let candidate = &value["candidates"][0];
                 if let Some(reason) = candidate["finishReason"].as_str() {
@@ -303,9 +280,12 @@ impl Parser {
                         .as_object_mut()
                         .and_then(|block| block.remove("partial_json"))
                     {
-                        block["input"] = serde_json::from_str(
-                            partial.as_str().unwrap_or("{}"),
-                        )?;
+                        let text = partial.as_str().unwrap_or("");
+                        block["input"] = if text.trim().is_empty() {
+                            json!({})
+                        } else {
+                            serde_json::from_str(text)?
+                        };
                     }
                     blocks.push(block);
                 }

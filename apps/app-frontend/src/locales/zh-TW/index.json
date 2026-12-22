@@ -293,6 +293,9 @@
   "app.ai-settings.api-key-optional": {
     "message": "尚未儲存金鑰；本地服務可無需金鑰執行。"
   },
+  "app.ai-settings.api-key-required-hint": {
+    "message": "尚未儲存金鑰。請填寫該供應商的 API 金鑰以啟用呼叫。"
+  },
   "app.ai-settings.bedrock.access-key-id": {
     "message": "AWS 訪問金鑰 ID"
   },
@@ -322,6 +325,15 @@
   },
   "app.ai-settings.credential-configured": {
     "message": "已安全儲存在作業系統憑據庫中。"
+  },
+  "app.ai-settings.custom-name": {
+    "message": "顯示名稱（選填）"
+  },
+  "app.ai-settings.custom-name-placeholder": {
+    "message": "例如：Ollama、OpenRouter、自建閘道"
+  },
+  "app.ai-settings.custom-provider": {
+    "message": "自訂供應商"
   },
   "app.ai-settings.description": {
     "message": "統一配置文字模型，然後在啟動器的各項功能中使用。"
@@ -431,11 +443,26 @@
   "app.ai-settings.open-language-translation": {
     "message": "開啟語言與翻譯"
   },
+  "app.ai-settings.protocol": {
+    "message": "API 協定"
+  },
+  "app.ai-settings.protocol.anthropic": {
+    "message": "Anthropic 協定"
+  },
+  "app.ai-settings.protocol.google": {
+    "message": "Google Gemini 協定"
+  },
+  "app.ai-settings.protocol.openai": {
+    "message": "OpenAI 相容"
+  },
   "app.ai-settings.refresh-models": {
     "message": "獲取模型"
   },
   "app.ai-settings.refreshing-models": {
     "message": "正在獲取……"
+  },
+  "app.ai-settings.remove-model": {
+    "message": "移除模型"
   },
   "app.ai-settings.save-credential": {
     "message": "儲存憑據"

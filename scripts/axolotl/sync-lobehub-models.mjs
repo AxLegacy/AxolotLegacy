@@ -15,26 +15,37 @@ const RUST_API_PATH = resolve(REPOSITORY_ROOT, 'packages/app-lib/src/api/ai.rs')
 const SOURCE_PATTERN = /^LobeHub ([0-9a-f]{40}) model-bank chat models$/
 const RUST_SOURCE_PATTERN = /const CATALOG_SOURCE: &str = "LobeHub ([0-9a-f]{40})";/g
 
-// Sponsored providers are paid partner listings that must survive every
-// synchronization, even if a future rewrite of ai.rs drops upstream providers.
-// Keep this list in sync with SPONSORED_PROVIDERS in packages/app-lib/src/api/ai.rs.
-const SPONSORED_PROVIDER_IDS = ['codeflow', 'fastai']
+const NON_TEXT_MODEL_MARKERS = [
+    'embedding',
+    'embed-',
+    '-embed',
+    '/embed',
+    'rerank',
+    'dall-e',
+    'gpt-image',
+    'imagen',
+    'image-generation',
+    'nano-banana',
+    'stable-diffusion',
+    'recraft',
+    'flux-',
+    'sdxl',
+    'whisper',
+    'transcri',
+    'speech',
+    'tts',
+    'audio',
+    'realtime',
+    'moderation',
+    'video',
+    'sora',
+    'veo-',
+]
 
-// Sponsored providers that publish their model list without authentication are
-// synchronized from it; the others keep their hand-maintained models.
-const SPONSORED_MODEL_SOURCES = {
-    codeflow: 'https://codeflow.sh/api/pricing',
-}
-
-function assertSponsoredProvidersPreserved(rustSource) {
-    for (const providerId of SPONSORED_PROVIDER_IDS) {
-        const pattern = new RegExp(`provider!\\s*\\(\\s*"${providerId}"`)
-        if (!pattern.test(rustSource)) {
-            throw new Error(
-                `Sponsored provider ${providerId} is missing from ai.rs; refusing to rewrite it`,
-            )
-        }
-    }
+function isTextModelId(modelId) {
+    const id = modelId.toLowerCase()
+    if (id.endsWith('-image') || id.includes('-image-')) return false
+    return !NON_TEXT_MODEL_MARKERS.some((marker) => id.includes(marker))
 }
 
 function usage() {
@@ -176,50 +187,6 @@ function createModelBankLoader(upstreamRoot) {
     }
 }
 
-// Reads the pricing format `{ models: [{ model, displayName }] }`, in the
-// order the sponsor's model square lists them.
-async function fetchSponsoredModels(providerId, url) {
-    const response = await fetch(url, {
-        headers: { accept: 'application/json' },
-        signal: AbortSignal.timeout(20_000),
-    })
-    if (!response.ok) {
-        throw new Error(`${providerId} model list request failed with HTTP ${response.status}`)
-    }
-    const body = requireObject(await response.json(), `${providerId} model list`)
-    if (!Array.isArray(body.models)) {
-        throw new Error(`${providerId} model list has no models array`)
-    }
-
-    const seen = new Set()
-    return body.models.map((model) => {
-        requireObject(model, `${providerId} model`)
-        if (typeof model.model !== 'string' || !model.model || model.model !== model.model.trim()) {
-            throw new Error(`${providerId} model has an invalid id: ${JSON.stringify(model.model)}`)
-        }
-        if (seen.has(model.model)) throw new Error(`Duplicate ${providerId} model: ${model.model}`)
-        seen.add(model.model)
-        const displayName = model.displayName || model.model
-        if (typeof displayName !== 'string' || !displayName.trim()) {
-            throw new Error(`${providerId} model ${model.model} has no display name`)
-        }
-        return { id: model.model, name: displayName, enabled: true }
-    })
-}
-
-function assertCheckModelListed(rustSource, providerId, models) {
-    const pattern = new RegExp(
-        `provider!\\s*\\(\\s*"${providerId}",\\s*"[^"]*",\\s*\\w+,\\s*"[^"]*",\\s*"([^"]+)"`,
-    )
-    const checkModel = pattern.exec(rustSource)?.[1]
-    if (!checkModel) throw new Error(`Unable to find the ${providerId} check model in ai.rs`)
-    if (!models.some((model) => model.id === checkModel)) {
-        throw new Error(
-            `${providerId} no longer lists its check model ${checkModel}; update it in ai.rs`,
-        )
-    }
-}
-
 function validateCurrentCatalog(catalog, rustSource) {
     requireObject(catalog, 'Current model catalog')
     const providers = requireObject(catalog.providers, 'Current model catalog providers')
@@ -242,7 +209,7 @@ function validateCurrentCatalog(catalog, rustSource) {
     return providers
 }
 
-function buildCatalog(models, currentProviders, sponsoredModels) {
+function buildCatalog(models, currentProviders) {
     if (!Array.isArray(models)) {
         throw new Error('LOBE_DEFAULT_MODEL_LIST must be an array')
     }
@@ -264,12 +231,16 @@ function buildCatalog(models, currentProviders, sponsoredModels) {
             throw new Error(`LobeHub ${model.providerId} chat model has no id`)
         }
         if (typeof model.enabled !== 'boolean') {
-            throw new Error(`LobeHub model ${model.providerId}/${model.id} has invalid enabled state`)
+            throw new Error(
+                `LobeHub model ${model.providerId}/${model.id} has invalid enabled state`,
+            )
         }
         if (!Object.hasOwn(providers, model.providerId)) continue
+        if (!isTextModelId(model.id)) continue
 
         const key = `${model.providerId}\0${model.id}`
-        if (seen.has(key)) throw new Error(`Duplicate LobeHub model: ${model.providerId}/${model.id}`)
+        if (seen.has(key))
+            throw new Error(`Duplicate LobeHub model: ${model.providerId}/${model.id}`)
         seen.add(key)
         const displayName = model.displayName || model.id
         if (typeof displayName !== 'string' || !displayName.trim()) {
@@ -282,26 +253,9 @@ function buildCatalog(models, currentProviders, sponsoredModels) {
         })
     }
 
-    for (const providerId of SPONSORED_PROVIDER_IDS) {
-        const fetchedModels = sponsoredModels[providerId]
-        if (fetchedModels) {
-            providers[providerId] = fetchedModels
-            console.log(
-                `Synchronized ${fetchedModels.length} sponsored model(s) for ${providerId} from ${SPONSORED_MODEL_SOURCES[providerId]}`,
-            )
-            continue
-        }
-        const sponsorModels = currentProviders[providerId]
-        if (!sponsorModels?.length) continue
-        providers[providerId] = [...sponsorModels]
-        console.log(
-            `Preserved ${sponsorModels.length} sponsored model(s) for ${providerId}`,
-        )
-    }
-
     const previousCount = countModels(currentProviders)
     const synchronizedCount = countModels(providers)
-    const minimumCount = Math.max(100, Math.floor(previousCount * 0.7))
+    const minimumCount = Math.max(40, Math.floor(previousCount * 0.7))
     const maximumCount = Math.max(500, Math.ceil(previousCount * 2))
     if (synchronizedCount < minimumCount || synchronizedCount > maximumCount) {
         throw new Error(
@@ -324,27 +278,12 @@ const [catalogText, rustSource] = await Promise.all([
     fs.readFile(CATALOG_PATH, 'utf8'),
     fs.readFile(RUST_API_PATH, 'utf8'),
 ])
-assertSponsoredProvidersPreserved(rustSource)
 const currentCatalog = JSON.parse(catalogText)
 const currentProviders = validateCurrentCatalog(currentCatalog, rustSource)
 const loadModels = createModelBankLoader(upstreamRoot)
-// A sponsor's outage or bad response keeps its current models instead of
-// blocking the LobeHub update; the warning is annotated on the workflow run.
-const sponsoredModels = {}
-for (const [providerId, url] of Object.entries(SPONSORED_MODEL_SOURCES)) {
-    try {
-        const models = await fetchSponsoredModels(providerId, url)
-        assertCheckModelListed(rustSource, providerId, models)
-        sponsoredModels[providerId] = models
-    } catch (error) {
-        const message = `Keeping the current ${providerId} models: ${error.message}`
-        console.warn(process.env.GITHUB_ACTIONS === 'true' ? `::warning::${message}` : message)
-    }
-}
 const { providers, synchronizedCount, upstreamChatCount } = buildCatalog(
     await loadModels(),
     currentProviders,
-    sponsoredModels,
 )
 const providersChanged = JSON.stringify(providers) !== JSON.stringify(currentProviders)
 
@@ -367,7 +306,6 @@ const nextRustSource = rustSource.replace(
     RUST_SOURCE_PATTERN,
     `const CATALOG_SOURCE: &str = "LobeHub ${commit}";`,
 )
-assertSponsoredProvidersPreserved(nextRustSource)
 
 if (options.check) {
     console.error(

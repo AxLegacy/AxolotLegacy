@@ -10,51 +10,30 @@ pub(super) async fn turn(
     turn: &ChatTurn,
     emit: &(impl Fn(&str, &str) + Sync),
 ) -> crate::Result<ChatMessage> {
-    let mut builder = if model.definition.id == "vertexai" {
-        let credentials = read_credential(
-            model.definition.id,
-            VERTEX_SERVICE_ACCOUNT_CREDENTIAL,
-        )?
-        .ok_or_else(|| {
-            input_error("Configure Vertex AI credentials".to_string())
-        })?;
-        let (account, access_token) = vertex_access_token(&credentials).await?;
-        let project = model
-            .config
-            .settings
-            .get("project")
-            .filter(|value| !value.is_empty())
-            .unwrap_or(&account.project_id);
-        let location = model
-            .config
-            .settings
-            .get("location")
-            .or_else(|| model.config.settings.get("region"))
-            .map(String::as_str)
-            .filter(|value| !value.is_empty())
-            .unwrap_or("global");
-        let base = if model.config.endpoint.is_empty() {
-            if location == "global" {
-                "https://aiplatform.googleapis.com".to_string()
-            } else {
-                format!("https://{location}-aiplatform.googleapis.com")
-            }
-        } else {
-            model.config.endpoint.clone()
-        };
-        client.post(format!("{}/v1/projects/{}/locations/{}/publishers/google/models/{}:streamGenerateContent?alt=sse", base.trim_end_matches('/'), urlencoding::encode(project), urlencoding::encode(location), urlencoding::encode(&model.model_id))).bearer_auth(access_token)
-    } else {
-        client
-            .post(format!(
-                "{}/v1beta/models/{}:streamGenerateContent?alt=sse",
-                model.config.endpoint.trim_end_matches('/'),
-                urlencoding::encode(&model.model_id)
-            ))
-            .header("x-goog-api-key", token)
-    };
+    let mut builder = client.post(format!(
+        "{}/v1beta/models/{}:streamGenerateContent?alt=sse",
+        model.config.endpoint.trim_end_matches('/'),
+        urlencoding::encode(&model.model_id)
+    ));
+    if !token.is_empty() {
+        builder = builder.header("x-goog-api-key", token);
+    }
     let (system, contents) = messages(&turn.messages);
-    let declarations = turn.tools.iter().map(|tool| json!({ "name": tool["function"]["name"], "description": tool["function"]["description"], "parameters": tool["function"]["parameters"] })).collect::<Vec<_>>();
-    let mut body = json!({ "systemInstruction": { "parts": [{ "text": system }] }, "contents": contents });
+    let declarations = turn
+        .tools
+        .iter()
+        .map(|tool| {
+            json!({
+                "name": tool["function"]["name"],
+                "description": tool["function"]["description"],
+                "parameters": tool["function"]["parameters"]
+            })
+        })
+        .collect::<Vec<_>>();
+    let mut body = json!({
+        "systemInstruction": { "parts": [{ "text": system }] },
+        "contents": contents
+    });
     if !declarations.is_empty() {
         body["tools"] = json!([{ "functionDeclarations": declarations }]);
     }

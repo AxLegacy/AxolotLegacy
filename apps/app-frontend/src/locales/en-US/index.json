@@ -293,6 +293,9 @@
   "app.ai-settings.api-key-optional": {
     "message": "No key is stored. Local providers can work without one."
   },
+  "app.ai-settings.api-key-required-hint": {
+    "message": "No key is stored yet. Enter an API key from this provider to enable requests."
+  },
   "app.ai-settings.bedrock.access-key-id": {
     "message": "AWS access key ID"
   },
@@ -322,6 +325,15 @@
   },
   "app.ai-settings.credential-configured": {
     "message": "Stored securely in the operating system credential store."
+  },
+  "app.ai-settings.custom-name": {
+    "message": "Display name (optional)"
+  },
+  "app.ai-settings.custom-name-placeholder": {
+    "message": "e.g. Ollama, OpenRouter, My Gateway"
+  },
+  "app.ai-settings.custom-provider": {
+    "message": "Custom provider"
   },
   "app.ai-settings.description": {
     "message": "Configure text models once, then use them across launcher features."
@@ -431,11 +443,26 @@
   "app.ai-settings.open-language-translation": {
     "message": "Open Language & translation"
   },
+  "app.ai-settings.protocol": {
+    "message": "API protocol"
+  },
+  "app.ai-settings.protocol.anthropic": {
+    "message": "Anthropic Messages"
+  },
+  "app.ai-settings.protocol.google": {
+    "message": "Google Gemini"
+  },
+  "app.ai-settings.protocol.openai": {
+    "message": "OpenAI compatible"
+  },
   "app.ai-settings.refresh-models": {
     "message": "Fetch models"
   },
   "app.ai-settings.refreshing-models": {
     "message": "Fetching…"
+  },
+  "app.ai-settings.remove-model": {
+    "message": "Remove model"
   },
   "app.ai-settings.save-credential": {
     "message": "Save credential"

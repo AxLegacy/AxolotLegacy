@@ -2,6 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 <script setup lang="ts">
+import { PlugIcon } from '@modrinth/assets'
 import { type Component, computed, useId } from 'vue'
 
 import { getLobeIconComponent, hasLobeIcon } from '@/data/lobeIconComponents'
@@ -37,6 +38,7 @@ const iconComponents = new Proxy({} as Record<string, Component | undefined>, {
 
 const soraGradientId = useId()
 const providerConfig = computed(() => lobeProviderIcons[props.value.toLocaleLowerCase()])
+const isCustomProvider = computed(() => props.value.toLocaleLowerCase() === 'custom')
 const isCodeFlow = computed(() => props.value.toLocaleLowerCase() === 'codeflow')
 const isFastAI = computed(() => props.value.toLocaleLowerCase() === 'fastai')
 const avatarConfig = computed(() => providerConfig.value?.avatar)
@@ -97,10 +99,12 @@ const modelAvatarStyle = computed(() => ({
     width: `${props.size}px`,
 }))
 const avatarStyle = computed(() => ({
-    background: avatarConfig.value?.background,
+    background: isCustomProvider.value ? 'var(--surface-4)' : avatarConfig.value?.background,
     borderRadius: `${Math.floor(props.size * 0.1)}px`,
-    color:
-        avatarConfig.value?.color ?? (isCodeFlow.value ? 'var(--color-text-primary)' : undefined),
+    color: isCustomProvider.value
+        ? 'var(--color-text-primary)'
+        : (avatarConfig.value?.color ??
+          (isCodeFlow.value ? 'var(--color-text-primary)' : undefined)),
     height: `${props.size}px`,
     width: `${props.size}px`,
 }))
@@ -159,6 +163,10 @@ const avatarStyle = computed(() => ({
                 transform: `scale(${avatarConfig.multiple})`,
                 width: `${size}px`,
             }"
+        />
+        <PlugIcon
+            v-else-if="isCustomProvider"
+            :style="{ height: `${Math.round(size * 0.6)}px`, width: `${Math.round(size * 0.6)}px` }"
         />
         <CodeFlowLogo v-else-if="isCodeFlow" :size="size" />
         <FastAILogo v-else-if="isFastAI" :size="size" />

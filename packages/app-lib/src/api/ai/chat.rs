@@ -3,7 +3,6 @@
 
 //! Model turns for tool-driven diagnostics. Credentials never leave Rust.
 
-mod bedrock;
 mod google;
 mod stream;
 
@@ -38,8 +37,6 @@ pub struct ChatModel {
     definition: &'static AiProviderDefinition,
     config: AiProviderConfig,
     model_id: String,
-    // A model is retained for all turns of one LogAgent analysis.
-    session_id: Uuid,
 }
 
 impl ChatModel {
@@ -66,16 +63,10 @@ impl ChatModel {
         {
             return Err(input_error("Enable the selected AI provider and model before using local LogAgent".to_string()));
         }
-        if provider_id == "githubcopilot"
-            && model_id.eq_ignore_ascii_case("auto")
-        {
-            return Err(input_error("LOCAL_LOGAGENT_UNSUPPORTED: Select an explicit tool-capable Copilot model instead of Auto.".to_string()));
-        }
         Ok(Self {
             definition: provider_definition(provider_id)?,
             config,
             model_id: model_id.to_string(),
-            session_id: Uuid::new_v4(),
         })
     }
 
@@ -111,25 +102,9 @@ impl ChatModel {
                     .user_agent(crate::launcher_user_agent()),
             )?
             .build()?;
-        let mut token =
-            read_credential(self.definition.id, API_KEY_CREDENTIAL)?
-                .unwrap_or_default();
-        let mut account_id = None;
-        if self.definition.auth_type == AiAuthType::OAuthDeviceFlow {
-            let credentials =
-                fresh_oauth_credentials(self.definition.id).await?;
-            token = if self.definition.id == "githubcopilot" {
-                credentials.bearer_token.unwrap_or_default()
-            } else {
-                credentials.access_token
-            };
-            account_id = credentials.account_id;
-        }
-        if self.definition.auth_type != AiAuthType::None
-            && token.is_empty()
-            && self.definition.id != "vertexai"
-            && self.config.protocol != AiProtocol::Bedrock
-        {
+        let token = read_credential(self.definition.id, API_KEY_CREDENTIAL)?
+            .unwrap_or_default();
+        if self.definition.auth_type == AiAuthType::ApiKey && token.is_empty() {
             return Err(input_error(format!(
                 "Configure credentials for {} before using LogAgent",
                 self.definition.name
@@ -138,35 +113,38 @@ impl ChatModel {
         if self.config.protocol == AiProtocol::Google {
             return google::turn(self, &client, token, &turn, emit).await;
         }
-        if self.config.protocol == AiProtocol::Bedrock {
-            let result = bedrock::turn(self, &client, token, &turn).await?;
-            emit("delta", &result.content);
-            return Ok(result);
-        }
-        let copilot = self.definition.id == "githubcopilot";
-        if self.definition.id == "chatgpt"
-            || (copilot && github_copilot_uses_responses(&self.model_id))
+        if self.definition.id == "openai"
+            && openai_uses_responses(&self.model_id)
         {
-            return self
-                .responses(&client, token, account_id, &turn, emit)
-                .await;
+            return self.responses(&client, token, &turn, emit).await;
         }
-        if self.config.protocol == AiProtocol::Anthropic
-            || (copilot && self.model_id.contains("claude"))
-        {
+        if self.config.protocol == AiProtocol::Anthropic {
             let (system, messages) = anthropic_messages(&turn.messages);
-            let tools = turn.tools.iter().map(|tool| json!({ "name": tool["function"]["name"], "description": tool["function"]["description"], "input_schema": tool["function"]["parameters"] })).collect::<Vec<_>>();
-            let builder = client
+            let tools = turn
+                .tools
+                .iter()
+                .map(|tool| {
+                    json!({
+                        "name": tool["function"]["name"],
+                        "description": tool["function"]["description"],
+                        "input_schema": tool["function"]["parameters"]
+                    })
+                })
+                .collect::<Vec<_>>();
+            let mut builder = client
                 .post(endpoint_with_path(&self.config.endpoint, "/v1/messages"))
-                .header("anthropic-version", "2023-06-01");
-            let builder =
-                opencode_headers(builder, self.definition.id, self.session_id);
-            let builder = if copilot {
-                copilot_headers(builder.bearer_auth(token), None)
-            } else {
-                builder.header("x-api-key", token)
-            };
-            let mut body = json!({ "model": self.model_id, "max_tokens": 4096, "stream": true, "system": system, "messages": messages });
+                .header("anthropic-version", ANTHROPIC_API_VERSION);
+            if !token.is_empty() {
+                builder = builder.header("x-api-key", token);
+            }
+            // Adaptive thinking counts toward max_tokens; 8192 avoids early truncation.
+            let mut body = json!({
+                "model": self.model_id,
+                "max_tokens": 8192,
+                "stream": true,
+                "system": system,
+                "messages": messages
+            });
             if !tools.is_empty() {
                 body["tools"] = json!(tools);
             }
@@ -178,84 +156,27 @@ impl ChatModel {
             )
             .await;
         }
-        let ollama = self.config.protocol == AiProtocol::Ollama;
-        let endpoint = if self.config.protocol == AiProtocol::Cloudflare {
-            let account = self
-                .config
-                .settings
-                .get("account_id")
-                .filter(|value| !value.is_empty())
-                .ok_or_else(|| {
-                    input_error(
-                        "Configure the Cloudflare account ID".to_string(),
-                    )
-                })?;
-            format!(
-                "{}/accounts/{}/ai/v1/chat/completions",
-                self.config.endpoint.trim_end_matches('/'),
-                urlencoding::encode(account)
-            )
-        } else if self.config.protocol == AiProtocol::Azure {
-            let deployment = self
-                .config
-                .settings
-                .get("deployment")
-                .filter(|value| !value.is_empty())
-                .unwrap_or(&self.model_id);
-            let version = self
-                .config
-                .settings
-                .get("api_version")
-                .map(String::as_str)
-                .unwrap_or("2024-10-21");
-            format!(
-                "{}/openai/deployments/{}/chat/completions?api-version={}",
-                self.config.endpoint.trim_end_matches('/'),
-                urlencoding::encode(deployment),
-                urlencoding::encode(version)
-            )
-        } else {
-            endpoint_with_path(
-                &self.config.endpoint,
-                if ollama {
-                    "/api/chat"
-                } else {
-                    "/chat/completions"
-                },
-            )
-        };
-        let mut body = json!({ "model": self.model_id, "messages": openai_messages(&turn.messages, ollama), "tools": turn.tools, "stream": true });
+        let endpoint =
+            endpoint_with_path(&self.config.endpoint, "/chat/completions");
+        let mut body = json!({
+            "model": self.model_id,
+            "messages": openai_messages(&turn.messages),
+            "tools": turn.tools,
+            "stream": true
+        });
         if turn.tools.is_empty() {
             body.as_object_mut().unwrap().remove("tools");
-        } else if !ollama {
+        } else {
             body["tool_choice"] = json!("auto");
         }
-        let mut builder = opencode_headers(
-            client.post(endpoint).json(&body),
-            self.definition.id,
-            self.session_id,
-        );
+        let mut builder = client.post(endpoint).json(&body);
         if !token.is_empty() {
-            builder = if self.config.protocol == AiProtocol::Azure
-                || (self.config.protocol == AiProtocol::AzureAi
-                    && self.definition.id != "github")
-            {
-                builder.header("api-key", token)
-            } else {
-                builder.bearer_auth(token)
-            };
-        }
-        if copilot {
-            builder = copilot_headers(builder, None);
+            builder = builder.bearer_auth(token);
         }
         stream::read(
             builder.send().await?,
             self.definition.name,
-            if ollama {
-                stream::Format::Ollama
-            } else {
-                stream::Format::Openai
-            },
+            stream::Format::Openai,
             emit,
         )
         .await
@@ -265,7 +186,6 @@ impl ChatModel {
         &self,
         client: &reqwest::Client,
         token: String,
-        account_id: Option<String>,
         turn: &ChatTurn,
         emit: &(impl Fn(&str, &str) + Sync),
     ) -> crate::Result<ChatMessage> {
@@ -273,54 +193,73 @@ impl ChatModel {
         let mut instructions = String::new();
         for message in &turn.messages {
             match message.role.as_str() {
-                "system" => { instructions.push_str(&message.content); instructions.push('\n'); }
-                "tool" => input.push(json!({ "type": "function_call_output", "call_id": message.tool_call_id, "output": message.content })),
-                "assistant" if message.opaque.is_array() => input.extend(message.opaque.as_array().unwrap().iter().cloned()),
-                "assistant" => {
-                    if !message.content.is_empty() { input.push(json!({ "role": "assistant", "content": message.content })); }
-                    for call in &message.tool_calls { input.push(json!({ "type": "function_call", "call_id": call.id, "name": call.name, "arguments": call.args.to_string() })); }
+                "system" => {
+                    instructions.push_str(&message.content);
+                    instructions.push('\n');
                 }
-                _ => input.push(json!({ "role": message.role, "content": message.content })),
+                "tool" => input.push(json!({
+                    "type": "function_call_output",
+                    "call_id": message.tool_call_id,
+                    "output": message.content
+                })),
+                "assistant" if message.opaque.is_array() => {
+                    input.extend(
+                        message.opaque.as_array().unwrap().iter().cloned(),
+                    );
+                }
+                "assistant" => {
+                    if !message.content.is_empty() {
+                        input.push(json!({
+                            "role": "assistant",
+                            "content": message.content
+                        }));
+                    }
+                    for call in &message.tool_calls {
+                        input.push(json!({
+                            "type": "function_call",
+                            "call_id": call.id,
+                            "name": call.name,
+                            "arguments": call.args.to_string()
+                        }));
+                    }
+                }
+                _ => input.push(json!({
+                    "role": message.role,
+                    "content": message.content
+                })),
             }
         }
-        let tools = turn.tools.iter().map(|tool| json!({ "type": "function", "name": tool["function"]["name"], "description": tool["function"]["description"], "parameters": tool["function"]["parameters"] })).collect::<Vec<_>>();
-        let lite = self.definition.id == "chatgpt"
-            && matches!(
-                self.model_id.as_str(),
-                "gpt-5.6-luna" | "gpt-5.6-sol" | "gpt-5.6-terra"
-            );
-        let body = if lite {
-            input.insert(0, json!({ "role": "developer", "type": "message", "content": instructions }));
-            input.insert(0, json!({ "role": "developer", "type": "additional_tools", "tools": tools }));
-            json!({ "model": self.model_id, "input": input, "tool_choice": "auto", "parallel_tool_calls": false, "reasoning": { "context": "all_turns" }, "store": false, "stream": true })
-        } else {
-            json!({ "model": self.model_id, "instructions": instructions, "input": input, "tools": tools, "tool_choice": "auto", "parallel_tool_calls": false, "include": ["reasoning.encrypted_content"], "store": false, "stream": true })
-        };
+        let tools = turn
+            .tools
+            .iter()
+            .map(|tool| {
+                json!({
+                    "type": "function",
+                    "name": tool["function"]["name"],
+                    "description": tool["function"]["description"],
+                    "parameters": tool["function"]["parameters"]
+                })
+            })
+            .collect::<Vec<_>>();
+        let mut body = json!({
+            "model": self.model_id,
+            "instructions": instructions,
+            "input": input,
+            "include": ["reasoning.encrypted_content"],
+            "store": false,
+            "stream": true
+        });
+        if !tools.is_empty() {
+            body["tools"] = json!(tools);
+            body["tool_choice"] = json!("auto");
+            body["parallel_tool_calls"] = json!(false);
+        }
         let mut builder = client
             .post(endpoint_with_path(&self.config.endpoint, "/responses"))
-            .bearer_auth(token)
             .header("Accept", "text/event-stream")
             .json(&body);
-        if self.definition.id == "chatgpt" {
-            builder = builder
-                .header(
-                    "ChatGPT-Account-Id",
-                    account_id.ok_or_else(|| {
-                        input_error(
-                            "Reconnect ChatGPT before using LogAgent"
-                                .to_string(),
-                        )
-                    })?,
-                )
-                .header("originator", "lobehub")
-                .header("session-id", Uuid::new_v4().to_string())
-                .header("version", env!("CARGO_PKG_VERSION"));
-        } else {
-            builder = copilot_headers(builder, None);
-        }
-        if lite {
-            builder = builder
-                .header("x-openai-internal-codex-responses-lite", "true");
+        if !token.is_empty() {
+            builder = builder.bearer_auth(token);
         }
         let response = builder.send().await?;
         if !response.status().is_success() {
@@ -409,18 +348,53 @@ fn validate_output(message: ChatMessage) -> crate::Result<ChatMessage> {
     Ok(message)
 }
 
-fn openai_messages(messages: &[ChatMessage], ollama: bool) -> Vec<Value> {
-    messages.iter().map(|message| {
-        let mut value = json!({ "role": message.role, "content": message.content });
-        if message.role == "tool" { value["tool_call_id"] = json!(message.tool_call_id); }
-        if !message.tool_calls.is_empty() {
-            value["tool_calls"] = json!(message.tool_calls.iter().map(|call| json!({ "id": call.id, "type": "function", "function": { "name": call.name, "arguments": if ollama { call.args.clone() } else { json!(call.args.to_string()) } } })).collect::<Vec<_>>());
-        }
-        if message.role == "assistant" {
-            for key in ["reasoning_content", "reasoning_details"] { if let Some(reasoning) = message.opaque.get(key).filter(|value| !value.is_null()) { value[key] = reasoning.clone(); } }
-        }
-        value
-    }).collect()
+fn openai_messages(messages: &[ChatMessage]) -> Vec<Value> {
+    // DeepSeek and other thinking-mode Chat Completions endpoints require
+    // `reasoning_content` to be passed back during tool-call sub-turns within
+    // the active user turn, but cleared once a new user message starts.
+    let last_user_index =
+        messages.iter().rposition(|message| message.role == "user");
+    messages
+        .iter()
+        .enumerate()
+        .map(|(index, message)| {
+            let mut value =
+                json!({ "role": message.role, "content": message.content });
+            if message.role == "tool" {
+                value["tool_call_id"] = json!(message.tool_call_id);
+            }
+            if !message.tool_calls.is_empty() {
+                value["tool_calls"] = json!(
+                    message
+                        .tool_calls
+                        .iter()
+                        .map(|call| {
+                            json!({
+                                "id": call.id,
+                                "type": "function",
+                                "function": {
+                                    "name": call.name,
+                                    "arguments": call.args.to_string()
+                                }
+                            })
+                        })
+                        .collect::<Vec<_>>()
+                );
+            }
+            if message.role == "assistant"
+                && last_user_index.is_none_or(|user_idx| index > user_idx)
+            {
+                for key in ["reasoning_content", "reasoning_details"] {
+                    if let Some(reasoning) =
+                        message.opaque.get(key).filter(|value| !value.is_null())
+                    {
+                        value[key] = reasoning.clone();
+                    }
+                }
+            }
+            value
+        })
+        .collect()
 }
 
 fn parse_openai(value: &Value) -> crate::Result<ChatMessage> {
@@ -446,7 +420,10 @@ fn parse_openai(value: &Value) -> crate::Result<ChatMessage> {
             });
         }
     }
-    result.opaque = json!({ "reasoning_content": value["reasoning_content"], "reasoning_details": value["reasoning_details"] });
+    result.opaque = json!({
+        "reasoning_content": value["reasoning_content"],
+        "reasoning_details": value["reasoning_details"]
+    });
     validate_output(result)
 }
 
@@ -579,25 +556,38 @@ mod tests {
     }
 
     #[test]
-    fn openai_round_trip_retains_tool_ids_arguments_and_reasoning() {
+    fn openai_round_trip_retains_active_turn_reasoning_and_clears_prior_turns()
+    {
         let value = json!({ "content": null, "reasoning_content": "opaque provider reasoning", "tool_calls": [{"id": "call1", "function": {"name": "read_log_file", "arguments": "{\"file_id\":\"log-1\"}"}}] });
-        let message = parse_openai(&value).unwrap();
-        assert_eq!(message.tool_calls[0].args["file_id"], "log-1");
-        let output = openai_messages(&[message], false);
+        let prior_assistant = parse_openai(&value).unwrap();
+        assert_eq!(prior_assistant.tool_calls[0].args["file_id"], "log-1");
+
+        // Active user turn with tool call loop preserves reasoning_content.
+        let active_user = ChatMessage {
+            role: "user".into(),
+            content: "Analyze crash".into(),
+            tool_calls: Vec::new(),
+            tool_call_id: None,
+            opaque: Value::Null,
+        };
+        let active_output =
+            openai_messages(&[active_user.clone(), prior_assistant.clone()]);
         assert_eq!(
-            output[0]["tool_calls"].as_array().unwrap(),
-            &value["tool_calls"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|call| {
-                    let mut call = call.clone();
-                    call["type"] = json!("function");
-                    call
-                })
-                .collect::<Vec<_>>()
+            active_output[1]["reasoning_content"],
+            value["reasoning_content"]
         );
-        assert_eq!(output[0]["reasoning_content"], value["reasoning_content"]);
+
+        // Starting a new user turn strips reasoning_content from older turns.
+        let follow_up_user = ChatMessage {
+            role: "user".into(),
+            content: "What next?".into(),
+            tool_calls: Vec::new(),
+            tool_call_id: None,
+            opaque: Value::Null,
+        };
+        let multi_turn =
+            openai_messages(&[active_user, prior_assistant, follow_up_user]);
+        assert!(multi_turn[1].get("reasoning_content").is_none());
     }
 
     #[test]
