@@ -366,17 +366,20 @@ async fn validate_ai_config(
             TranslateErrorCode::AiProviderDisabled.as_str()
         ));
     };
-    if !provider.enabled {
+    if !provider.available_for_requests {
         return Err(format!(
-            "{}: AI 提供商 {provider_id} 当前已禁用，请在 AI 设置中启用",
+            "{}: AI 提供商 {provider_id} 当前不可用，请检查启用状态、地址和授权，或重新选择供应商",
             TranslateErrorCode::AiProviderDisabled.as_str()
         ));
     }
     if model_id.trim().is_empty()
-        || !provider.models.iter().any(|model| model.id == model_id)
+        || !provider
+            .models
+            .iter()
+            .any(|model| model.enabled && model.id == model_id)
     {
         return Err(format!(
-            "{}: 请先在翻译设置或 AI 设置中选择模型",
+            "{}: 所选模型不可用，请重新选择已启用的模型",
             TranslateErrorCode::AiModelNotSelected.as_str()
         ));
     }

@@ -8,6 +8,7 @@ import { defineComponent, h, ref } from 'vue'
 import JavaSelector from './JavaSelector.vue'
 
 const selection = vi.hoisted(() => ({ confirm: vi.fn(), error: vi.fn() }))
+vi.mock('@/components/ui/JavaStorageConfirmModal.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/helpers/java-selection', () => ({ confirmJavaSelection: selection.confirm }))
 vi.mock('@/helpers/analytics', () => ({ trackEvent: vi.fn() }))
 vi.mock('@/components/ui/JavaDetectionModal.vue', () => ({ default: { render: () => null } }))

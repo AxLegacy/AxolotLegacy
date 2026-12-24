@@ -245,7 +245,10 @@ pub async fn run_repair_passes(mut context: RepairContext<'_>) -> Result<bool> {
                         &batch,
                         response.actions,
                     )?,
-                    Err(error) if is_config_failure(&error) => {
+                    Err(error)
+                        if error.code == TranslateErrorCode::Cancelled
+                            || is_config_failure(&error) =>
+                    {
                         return Err(error);
                     }
                     Err(error) if batch.len() > 1 && split_depth < 1 => {
@@ -384,11 +387,17 @@ GUI、Tooltip、聊天和配置说明选择 translate，translation 必须包含
             context.model_id,
             system_prompt,
             &prompt,
+            &context.cancel,
         )
         .await;
         let raw = match raw {
             Ok(raw) => raw,
-            Err(error) if is_config_failure(&error) => return Err(error),
+            Err(error)
+                if error.code == TranslateErrorCode::Cancelled
+                    || is_config_failure(&error) =>
+            {
+                return Err(error);
+            }
             Err(error) => {
                 last_error = Some(error.detail_message());
                 if attempt == 1 {

@@ -15,6 +15,7 @@ import { lobeProviderIcons } from '@/data/lobeProviderIcons'
 
 import CodeFlowLogo from './CodeFlowLogo.vue'
 import FastAILogo from './FastAILogo.vue'
+import GlmZLogo from './GlmZLogo.vue'
 import LobeBrandCombine from './LobeBrandCombine.vue'
 
 const props = withDefaults(
@@ -80,7 +81,7 @@ const modelBackground = computed(() => {
 const modelComponent = computed(() => {
     if (!modelMapping.value || !modelAvatar.value) return undefined
     if (
-        ['aihubmix', 'dalle', 'lg', 'nanobanana', 'sora', 'stepfun'].includes(
+        ['aihubmix', 'dalle', 'lg', 'nanobanana', 'sora', 'stepfun', 'zai'].includes(
             modelMapping.value.slug,
         )
     ) {
@@ -155,6 +156,10 @@ const avatarStyle = computed(() => ({
                 d="M1 23h6.335v-6.337H1V23zM8.832 23h6.336v-6.337H8.832V23zM8.832 15.17h6.336V8.835H8.832v6.337zM8.832 7.342h6.336V1.005H8.832v6.337zM16.665 7.337H23V1h-6.335v6.337z"
             />
         </svg>
+        <GlmZLogo
+            v-else-if="avatarConfig?.variant === 'zhipu'"
+            :style="{ transform: `scale(${avatarConfig.multiple})` }"
+        />
         <component
             :is="avatarComponent"
             v-else-if="avatarComponent && avatarConfig"
@@ -417,6 +422,10 @@ const avatarStyle = computed(() => ({
                 d="M1 23h6.335v-6.337H1V23zM8.832 23h6.336v-6.337H8.832V23zM8.832 15.17h6.336V8.835H8.832v6.337zM8.832 7.342h6.336V1.005H8.832v6.337zM16.665 7.337H23V1h-6.335v6.337z"
             />
         </svg>
+        <GlmZLogo
+            v-else-if="modelMapping?.slug === 'zai'"
+            :style="{ transform: `scale(${modelAvatar?.multiple})` }"
+        />
         <component
             :is="modelComponent"
             v-else-if="modelComponent && modelAvatar"

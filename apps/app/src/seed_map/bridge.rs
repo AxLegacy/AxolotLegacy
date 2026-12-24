@@ -34,7 +34,7 @@ pub(super) fn ensure_available() -> std::io::Result<()> {
                             unsafe extern "C" fn() -> u64,
                         > = library
                             .get(b"axolotl_seed_map_engine_revision\0")?;
-                        if version() != 2 || revision() != 0xa49d5bc5b709e6e2 {
+                        if version() != 2 || revision() != 0xc46948910da94c7a {
                             return Err(libloading::Error::IncompatibleSize);
                         }
                         let _: libloading::Symbol<*const ()> =

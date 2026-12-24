@@ -88,6 +88,8 @@ const shellBuild = await readFile('apps/app/build.rs', 'utf8')
 const pluginCapabilities = JSON.parse(await readFile('apps/app/capabilities/plugins.json', 'utf8'))
 const requiredInvariants = [
     ['product name', tauriConfig.productName === 'Axolotl Legacy'],
+    ['window title', tauriConfig.app.windows.every((window) => window.title === 'Axolotl Legacy')],
+    ['frontend product name', frontendConfig.includes("productName: 'Axolotl Legacy'")],
     ['bundle identifier', tauriConfig.identifier === 'io.github.axlegacy.launcher'],
     ['bundle publisher', tauriConfig.bundle?.publisher === 'AxLegacy'],
     [

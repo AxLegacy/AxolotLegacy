@@ -36,6 +36,8 @@ async function openPage(browser, mode) {
         },
     )
     await page.goto(pageUrl)
+    assert.match(await page.title(), /Axolotl Legacy/)
+    assert.equal(await page.locator('.titlebar-name').textContent(), 'Axolotl Legacy')
     return { page, errors }
 }
 
@@ -114,7 +116,9 @@ for (const language of ['en', 'zhCn']) {
             )
             await checkBounds(page)
             await page.locator('#secondary-action').click()
-            assert.deepEqual(await page.evaluate(() => window.testCommands.pop()), { command: 'close' })
+            assert.deepEqual(await page.evaluate(() => window.testCommands.pop()), {
+                command: 'close',
+            })
             await page.locator('#delete-app-data-row').click()
             await page.locator('#primary-action').click()
             assert.deepEqual(await page.evaluate(() => window.testCommands.pop()), {
@@ -206,8 +210,8 @@ for (const language of ['en', 'zhCn']) {
                             ? 'Install'
                             : 'Update'
                         : freshInstall
-                            ? '安装'
-                            : '更新',
+                          ? '安装'
+                          : '更新',
                 )
                 assert.equal(await page.locator('#resource-field').isVisible(), freshInstall)
                 await checkBounds(page)
@@ -216,7 +220,9 @@ for (const language of ['en', 'zhCn']) {
                 assert.equal(request.command, 'install')
                 assert.equal(request.installDir, installDir)
                 assert.equal(request.launchAfter, true)
-                await page.evaluate(() => window.axolotlInstaller.receive({ type: 'installStarted' }))
+                await page.evaluate(() =>
+                    window.axolotlInstaller.receive({ type: 'installStarted' }),
+                )
                 for (const value of [4, 26, 66, 82]) {
                     await page.evaluate(
                         (value) => window.axolotlInstaller.receive({ type: 'progress', value }),
@@ -301,7 +307,8 @@ test('long uninstall failure details scroll vertically while actions remain avai
                 height: screen.clientHeight,
                 scrollHeight: screen.scrollHeight,
                 top: screen.getBoundingClientRect().top,
-                contentTop: screen.querySelector('.screen-content-wrapper').getBoundingClientRect().top,
+                contentTop: screen.querySelector('.screen-content-wrapper').getBoundingClientRect()
+                    .top,
             }))
             assert.ok(
                 dimensions.scrollHeight > dimensions.height,

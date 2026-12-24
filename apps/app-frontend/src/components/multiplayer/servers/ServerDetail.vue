@@ -20,6 +20,7 @@ import {
 import {
     Admonition,
     Button,
+    ConfirmModal,
     defineMessages,
     injectFilePicker,
     injectNotificationManager,
@@ -37,6 +38,7 @@ import ServerIcon from '@/components/multiplayer/servers/ServerIcon.vue'
 import ServerSettingsPanel from '@/components/multiplayer/servers/ServerSettingsPanel.vue'
 import ServerStatusBadge from '@/components/multiplayer/servers/ServerStatusBadge.vue'
 import ServerTerminateButton from '@/components/multiplayer/servers/ServerTerminateButton.vue'
+import { useActionConfirmation } from '@/composables/useActionConfirmation'
 import { useMultiplayerSession } from '@/composables/useMultiplayerSession'
 import { serverSetupStatus } from '@/composables/useServerInstalls'
 import { useServerLifecycle } from '@/composables/useServerLifecycle'
@@ -55,6 +57,12 @@ const { eulaModal, eulaText, tryStartServer, acceptEula, declineEula, resumeInst
 const filePicker = injectFilePicker()
 const multiplayerSession = useMultiplayerSession()
 const { formatMessage } = useVIntl()
+const {
+    modal: actionConfirm,
+    ask: askActionConfirmation,
+    onHide: dismissAction,
+    proceed: confirmAction,
+} = useActionConfirmation()
 
 const messages = defineMessages({
     stopping: { id: 'app.servers.action.stopping', defaultMessage: 'Stopping...' },
@@ -278,7 +286,7 @@ async function shareOnline() {
         multiplayerSession.activeProvider.value &&
         multiplayerSession.activeProvider.value !== 'hongshi'
     ) {
-        if (!window.confirm(formatMessage(messages.switchWarning))) return
+        if (!(await askActionConfirmation())) return
         if (!(await multiplayerSession.switchProvider('hongshi'))) return
     }
     localStorage.setItem('axolotl-multiplayer-provider', 'hongshi')
@@ -293,6 +301,14 @@ async function shareOnline() {
 
 <template>
     <div class="multiplayer-fixed-render flex h-full min-h-0 w-full flex-col gap-3">
+        <ConfirmModal
+            ref="actionConfirm"
+            :markdown="false"
+            :title="formatMessage(messages.share)"
+            :description="formatMessage(messages.switchWarning)"
+            :on-hide="dismissAction"
+            @proceed="confirmAction"
+        />
         <div v-if="!server && isLoaded && !hasSeenServer" class="text-[var(--color-text-tertiary)]">
             {{ formatMessage(messages.notFound) }}
         </div>

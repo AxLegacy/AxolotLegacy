@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 <script setup lang="ts">
-import { ChevronRightIcon, SearchIcon, StarIcon } from '@modrinth/assets'
+import { ChevronRightIcon, SearchIcon } from '@modrinth/assets'
 import {
     Button,
     Card,
@@ -13,7 +13,7 @@ import {
     TagItem,
     useVIntl,
 } from '@modrinth/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import bannerDesignerToolCover from '@/assets/lab/banner-designer-tool-cover.png'
@@ -25,6 +25,7 @@ import recipeGeneratorToolCover from '@/assets/lab/recipe-generator-tool-cover.a
 import schematicPreviewToolCover from '@/assets/lab/schematic-preview-cover.avif'
 import seedMapToolCover from '@/assets/lab/seed-map-tool-cover.avif'
 import strongholdToolCover from '@/assets/lab/stronghold-tool-cover.png'
+import LabFavoriteStar from '@/components/lab/LabFavoriteStar.vue'
 import {
     getLabCategoryFilter,
     getLabFavoriteFilter,
@@ -44,8 +45,8 @@ const search = ref('')
 const category = ref<LabCategoryFilter>(getLabCategoryFilter())
 const favoriteFilter = ref<LabFavoriteFilter>(getLabFavoriteFilter())
 const favoriteToolIds = ref<string[]>(getLabFavoriteToolIds())
+const animatingFavorites = reactive(new Set<string>())
 // Temporarily hide the mod translation entry while retaining its route and implementation.
-const availableTools = labTools.filter((tool) => tool.id !== 'mod-translation')
 const toolCoverImages: Record<string, string> = {
     stronghold: strongholdToolCover,
     'gradient-text': gradientTextToolCover,
@@ -144,7 +145,15 @@ const favoriteFilterOptions: LabFavoriteFilter[] = ['all', 'favorite', 'unfavori
 
 watch(category, (value) => setLabCategoryFilter(value))
 watch(favoriteFilter, (value) => setLabFavoriteFilter(value))
-watch(favoriteToolIds, (ids) => setLabFavoriteToolIds(ids))
+watch(favoriteToolIds, (ids) => setLabFavoriteToolIds(ids), { flush: 'sync' })
+
+function updateFavoriteAnimation(toolId: string, playing: boolean) {
+    if (playing) {
+        if (favoriteFilter.value === 'unfavorite') animatingFavorites.add(toolId)
+    } else {
+        animatingFavorites.delete(toolId)
+    }
+}
 
 function isFavorite(toolId: string) {
     return favoriteToolIds.value.includes(toolId)
@@ -160,12 +169,13 @@ const visibleTools = computed(() => {
     const normalizedSearch = search.value.trim().toLocaleLowerCase()
     const favoriteSet = new Set(favoriteToolIds.value)
 
-    const filtered = availableTools.filter((tool) => {
+    const filtered = labTools.filter((tool) => {
         const matchingCategory = category.value === 'all' || tool.category === category.value
         const matchingFavorite =
             favoriteFilter.value === 'all' ||
             (favoriteFilter.value === 'favorite' && favoriteSet.has(tool.id)) ||
-            (favoriteFilter.value === 'unfavorite' && !favoriteSet.has(tool.id))
+            (favoriteFilter.value === 'unfavorite' &&
+                (!favoriteSet.has(tool.id) || animatingFavorites.has(tool.id)))
         const matchingSearch =
             !normalizedSearch ||
             [toolTitle(tool.id, tool.title), toolDescription(tool.id, tool.description)]
@@ -175,6 +185,8 @@ const visibleTools = computed(() => {
 
         return matchingCategory && matchingFavorite && matchingSearch
     })
+
+    if (favoriteFilter.value === 'unfavorite') return filtered
 
     const favorited = filtered.filter((tool) => favoriteSet.has(tool.id))
     const unfavorited = filtered.filter((tool) => !favoriteSet.has(tool.id))
@@ -239,11 +251,9 @@ function favoriteFilterLabel(value: LabFavoriteFilter) {
                 <p class="m-0 mt-1 text-sm text-[var(--color-text-tertiary)]">
                     {{
                         formatMessage(
-                            availableTools.length === 1
-                                ? messages.toolCount
-                                : messages.toolCountPlural,
+                            labTools.length === 1 ? messages.toolCount : messages.toolCountPlural,
                             {
-                                count: availableTools.length,
+                                count: labTools.length,
                             },
                         )
                     }}
@@ -282,27 +292,19 @@ function favoriteFilterLabel(value: LabFavoriteFilter) {
             <Card
                 v-for="tool in visibleTools"
                 :key="tool.id"
-                class="!m-0 relative flex items-end gap-4 !p-4 transition-[border-color,filter] duration-200 hover:border-surface-5 hover:brightness-[1.05]"
+                class="!m-0 relative flex items-end gap-4 !p-4 transition-colors duration-200 hover:border-surface-4 hover:bg-surface-3 focus-within:border-surface-4 focus-within:bg-surface-3"
             >
-                <button
+                <LabFavoriteStar
                     class="absolute right-4 top-4 z-20 flex size-8 items-center justify-center rounded-md text-[var(--color-text-tertiary)] transition-colors hover:text-brand focus-visible:outline-none"
-                    :aria-label="
+                    :label="
                         isFavorite(tool.id)
                             ? formatMessage(messages.favoriteRemove)
                             : formatMessage(messages.favoriteAdd)
                     "
-                    :aria-pressed="isFavorite(tool.id)"
-                    @click="toggleFavorite(tool.id)"
-                >
-                    <StarIcon
-                        class="size-5"
-                        :class="
-                            isFavorite(tool.id)
-                                ? 'fill-brand text-brand'
-                                : 'text-[var(--color-text-tertiary)]'
-                        "
-                    />
-                </button>
+                    :active="isFavorite(tool.id)"
+                    @animation-change="updateFavoriteAnimation(tool.id, $event)"
+                    @toggle="toggleFavorite(tool.id)"
+                />
 
                 <RouterLink
                     :to="tool.route"

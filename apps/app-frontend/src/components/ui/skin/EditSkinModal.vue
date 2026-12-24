@@ -105,7 +105,7 @@
                                 :id="cape.id"
                                 :key="cape.id"
                                 :texture="cape.texture"
-                                :name="cape.name || formatMessage(messages.capeFallbackName)"
+                                :name="getCapeDisplayName(cape)"
                                 :selected="selectedCape?.id === cape.id"
                                 @select="selectCape(cape)"
                             />
@@ -174,6 +174,7 @@ import { save as saveFileDialog } from '@tauri-apps/plugin-dialog'
 import { writeFile } from '@tauri-apps/plugin-fs'
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
+import { localizeCapeName } from '@/helpers/cape-names.ts'
 import {
     type Cape,
     determineModelType,
@@ -263,7 +264,7 @@ const messages = defineMessages({
     },
 })
 
-const { formatMessage } = useVIntl()
+const { formatMessage, locale } = useVIntl()
 const { handleError } = injectNotificationManager()
 
 const modal = useTemplateRef('modal')
@@ -330,11 +331,16 @@ function refreshCapeListLayout() {
     })
 }
 
+function getCapeDisplayName(cape: Cape): string {
+    return localizeCapeName(cape.name, formatMessage, formatMessage(messages.capeFallbackName))
+}
+
 const sortedCapes = computed(() => {
+    const activeLocale = locale?.value
     return [...(props.capes || [])].sort((a, b) => {
-        const nameA = (a.name || '').toLowerCase()
-        const nameB = (b.name || '').toLowerCase()
-        return nameA.localeCompare(nameB)
+        const nameA = getCapeDisplayName(a)
+        const nameB = getCapeDisplayName(b)
+        return nameA.localeCompare(nameB, activeLocale)
     })
 })
 

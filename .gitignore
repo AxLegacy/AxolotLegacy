@@ -63,7 +63,8 @@ generated
 *.d1
 *.dump.sql
 access-jwt*.txt
-/docs/
+/docs/*
+!/docs/*.md
 .vercel/
 
 .astro

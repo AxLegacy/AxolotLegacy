@@ -388,7 +388,7 @@ function onStartLongPress(instanceId: string) {
                             <div
                                 :class="{
                                     'pointer-events-none': selectMode && displayMode !== 'list',
-                                    'relative cursor-pointer select-none rounded-lg transition-all hover:brightness-90 active:scale-[0.98]': true,
+                                    'relative cursor-pointer select-none rounded-lg ring-1 ring-transparent transition-colors hover:bg-surface-3 hover:ring-surface-4 focus-within:bg-surface-3 focus-within:ring-surface-4 active:scale-[0.98]': true,
                                 }"
                                 @click.capture="
                                     (event: MouseEvent) => {
@@ -472,7 +472,7 @@ function onStartLongPress(instanceId: string) {
 
                     <div v-else class="group relative">
                         <div
-                            class="relative cursor-pointer select-none rounded-lg transition-all hover:brightness-90 active:scale-[0.98]"
+                            class="relative cursor-pointer select-none rounded-lg ring-1 ring-transparent transition-colors hover:bg-surface-3 hover:ring-surface-4 focus-within:bg-surface-3 focus-within:ring-surface-4 active:scale-[0.98]"
                             @click.capture="
                                 (event: MouseEvent) => {
                                     if (event.shiftKey && !selectMode) {

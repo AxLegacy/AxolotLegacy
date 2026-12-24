@@ -15,6 +15,7 @@ const backend = vi.hoisted(() => ({
     removeDefault: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock('@/components/ui/JavaStorageConfirmModal.vue', () => ({ default: { render: () => null } }))
 vi.mock('@tauri-apps/plugin-os', () => ({ platform: () => backend.platform }))
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(), confirm: vi.fn() }))
 vi.mock('@/helpers/settings.ts', () => ({

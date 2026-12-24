@@ -50,17 +50,19 @@ static int supports_pieces(int type, int mc) {
 }
 
 static void add_loot(cJSON *result, const Piece *piece, int chest, int mc) {
-    LootTableContext *context = NULL;
+    const LootTableContext *context = NULL;
     const char *table = piece->lootTables[chest];
     int supported = table && init_loot_table_name(&context, table, mc);
     cJSON_ReplaceItemInObject(result, "supported", cJSON_CreateBool(supported));
     cJSON *items = cJSON_AddArrayToObject(result, "items");
     cJSON *unresolved = cJSON_AddArrayToObject(result, "unresolvedTables");
     if (!supported || !context) return;
-    set_loot_seed(context, piece->lootSeeds[chest]);
-    generate_loot(context);
-    for (int i = 0; i < context->generated_item_count && i < 27; i++) {
-        const ItemStack stack = context->generated_items[i];
+    LootTableState state = {0};
+    set_loot_prng_type(&state, JAVA_RANDOM);
+    set_loot_seed(&state, piece->lootSeeds[chest]);
+    generate_loot(context, &state);
+    for (int i = 0; i < state.generated_item_count && i < 27; i++) {
+        const ItemStack stack = state.generated_items[i];
         if (stack.count <= 0) continue;
         const char *name = get_item_name(context, stack.item);
         if (!name) continue;
@@ -109,7 +111,7 @@ char *axolotl_seed_map_structure_details(
     int has_variant = getVariant(&variant, type, mc, seed, x, z, biome);
     if (has_variant && type == Nether_Fossil) {
         BlendedNoise terrain;
-        initBlendedNoise(&terrain, seed, DIM_NETHER);
+        initBlendedNoise(&terrain, seed, DIM_NETHER, mc);
         has_variant = isViableNetherFossilTerrain(x >> 4, z >> 4, &variant, &terrain, mc);
     }
     if (has_variant) {
@@ -226,20 +228,22 @@ char *axolotl_seed_map_generate_loot(
         return NULL;
     }
     free(copy);
-    set_loot_seed(&context, seed);
-    generate_loot(&context);
+    LootTableState state = {0};
+    set_loot_prng_type(&state, JAVA_RANDOM);
+    set_loot_seed(&state, seed);
+    generate_loot(&context, &state);
 
     cJSON *result = cJSON_CreateObject();
     cJSON_AddBoolToObject(result, "supported", 1);
     cJSON_AddBoolToObject(result, "estimated", 1);
-    cJSON_AddBoolToObject(result, "truncated", context.generated_item_count > 27);
+    cJSON_AddBoolToObject(result, "truncated", state.generated_item_count > 27);
     cJSON *items = cJSON_AddArrayToObject(result, "items");
     cJSON *unresolved = cJSON_AddArrayToObject(result, "unresolvedTables");
     cJSON_AddItemToArray(
         cJSON_AddArrayToObject(result, "limits"),
         cJSON_CreateString("loot_seed_estimated"));
-    for (int i = 0; i < context.generated_item_count && i < 27; i++) {
-        const ItemStack stack = context.generated_items[i];
+    for (int i = 0; i < state.generated_item_count && i < 27; i++) {
+        const ItemStack stack = state.generated_items[i];
         const char *name = get_item_name(&context, stack.item);
         if (stack.count <= 0 || !name) continue;
         cJSON *item = cJSON_CreateObject();
@@ -330,11 +334,11 @@ int32_t axolotl_seed_map_underground(
                         CaveCarverConfig config;
                         int biome = getBiomeAt(&terrain->g, 4, cx * 4, 0, cz * 4);
                         if (getCaveCarverConfig(type, mc, biome, &config) && config.dim == dimension)
-                            carveCave(seed, mc, cx, cz, config, type, biomes, &positions);
+                            carveCave(seed, mc, cx, cz, &config, type, biomes, &positions);
                     } else {
                         CanyonCarverConfig config;
                         if (getCanyonCarverConfig(type, mc, &config) && config.dim == dimension)
-                            carveCanyon(seed, mc, cx, cz, config, type, biomes, &positions);
+                            carveCanyon(seed, mc, cx, cz, &config, type, biomes, &positions);
                     }
                     for (int i = 0; i < positions.size; i++) {
                         const Pos3 p = positions.pos3s[i];

@@ -282,6 +282,19 @@ pub(crate) async fn upsert_discovered_model(
     .await
 }
 
+pub(crate) async fn remove_provider(
+    documents: &Documents<'_>,
+    provider_id: &str,
+) -> crate::Result<()> {
+    update(documents, |document| {
+        document.providers.remove(provider_id);
+        document
+            .models
+            .retain(|model| model.provider_id != provider_id);
+    })
+    .await
+}
+
 pub(crate) async fn remove_model(
     documents: &Documents<'_>,
     provider_id: &str,
@@ -553,6 +566,85 @@ mod tests {
             keys(stored["data"]["models"][0].as_object().unwrap()),
             ["model_id", "provider_id", "source"]
         );
+    }
+
+    #[tokio::test]
+    async fn custom_instances_and_same_named_models_survive_reopening() {
+        let pool = installed_pool().await;
+        let root = tempfile::tempdir().unwrap();
+        let ids = [
+            "custom",
+            "custom:00000000-0000-4000-8000-000000000001",
+            "custom:00000000-0000-4000-8000-000000000002",
+        ];
+        let mut expected = BTreeMap::new();
+        for (index, id) in ids.iter().enumerate() {
+            let config = ProviderConfig {
+                custom_name: Some(format!("Provider {index}")),
+                protocol: "openai".to_string(),
+                enabled: index == 0,
+                endpoint: format!("https://provider-{index}.example.test/v1"),
+                settings: BTreeMap::new(),
+            };
+            expected.insert(id.to_string(), config.clone());
+            // Reopen between writes to exercise the persisted document authority.
+            let reopened = documents(&root, &pool);
+            upsert_provider(&reopened, id.to_string(), config)
+                .await
+                .unwrap();
+            upsert_model(
+                &reopened,
+                id.to_string(),
+                "same-model".to_string(),
+                format!("Model {index}"),
+                index != 1,
+                "custom".to_string(),
+            )
+            .await
+            .unwrap();
+        }
+        let reopened = documents(&root, &pool);
+        let stored = read(&reopened).await.unwrap();
+        assert_eq!(stored.providers, expected);
+        assert_eq!(stored.models.len(), 3);
+        for (index, id) in ids.iter().enumerate() {
+            let model = stored
+                .models
+                .iter()
+                .find(|model| model.provider_id == *id)
+                .unwrap();
+            assert_eq!(model.model_id, "same-model");
+            assert_eq!(model.display_name, format!("Model {index}"));
+            assert_eq!(model.enabled, index != 1);
+        }
+        // Editing one instance must preserve the legacy model and its sibling.
+        upsert_model(
+            &reopened,
+            ids[1].to_string(),
+            "same-model".to_string(),
+            "Changed".to_string(),
+            true,
+            "custom".to_string(),
+        )
+        .await
+        .unwrap();
+        let final_state = read(&documents(&root, &pool)).await.unwrap();
+        assert_eq!(final_state.providers, expected);
+        for (index, id) in ids.iter().enumerate() {
+            let model = final_state
+                .models
+                .iter()
+                .find(|model| model.provider_id == *id)
+                .unwrap();
+            assert_eq!(
+                model.display_name,
+                if index == 1 {
+                    "Changed".to_string()
+                } else {
+                    format!("Model {index}")
+                }
+            );
+        }
     }
 
     fn keys(map: &serde_json::Map<String, Value>) -> Vec<&str> {

@@ -968,6 +968,13 @@ fn main() {
                     .commands(&[
                         "ai_get_catalog",
                         "ai_get_state",
+                        "ai_create_custom_provider",
+                        "ai_remove_custom_provider",
+                        "ai_openai_auth_begin",
+                        "ai_openai_auth_poll",
+                        "ai_openai_auth_cancel",
+                        "ai_openai_auth_status",
+                        "ai_openai_auth_disconnect",
                         "ai_update_settings",
                         "ai_update_provider",
                         "ai_set_api_key",

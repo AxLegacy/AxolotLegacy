@@ -228,13 +228,18 @@ export function useDropImport(options: DropImportOptions) {
         show: (instanceId?: string) => void
     } | null>(null)
     const unknownModModal = ref<{ show: () => void; hide: () => void } | null>(null)
-    type UnknownModFile = { id: string; name: string }
+    type UnknownModFile = { id: string; name: string; source?: string; known?: boolean }
     type UnknownModConfirmation = {
         files: UnknownModFile[]
         isBatch: boolean
         resolve: (approved: Set<string>) => void
     }
     const unknownModFiles = ref<UnknownModFile[]>([])
+    const reviewingDuplicates = ref(false)
+    const duplicateModNames = computed(() => {
+        const names = unknownModFiles.value.map((file) => file.name.toLowerCase())
+        return new Set(names).size !== names.length
+    })
     const queuedUnknownMods: UnknownModConfirmation[] = []
     let activeUnknownMod: UnknownModConfirmation | undefined
     let unknownModClosing = false
@@ -248,6 +253,7 @@ export function useDropImport(options: DropImportOptions) {
         }
         activeUnknownMod = queuedUnknownMods.shift()
         if (!activeUnknownMod) return
+        reviewingDuplicates.value = activeUnknownMod.files.some((file) => file.source)
         unknownModFiles.value = [...activeUnknownMod.files]
         modal.show()
     }
@@ -272,7 +278,8 @@ export function useDropImport(options: DropImportOptions) {
     }
 
     function confirmUnknownMod() {
-        if (!activeUnknownMod || unknownModFiles.value.length === 0) return
+        if (!activeUnknownMod || duplicateModNames.value || unknownModFiles.value.length === 0)
+            return
         settleUnknownMod(new Set(unknownModFiles.value.map((file) => file.id)))
         unknownModModal.value?.hide()
     }
@@ -465,6 +472,10 @@ export function useDropImport(options: DropImportOptions) {
         modLockProcesses: {
             id: 'app.drop.mod-lock-processes',
             defaultMessage: 'Processes using the file',
+        },
+        invalidJar: {
+            id: 'app.drop.invalid-jar',
+            defaultMessage: '{file} is damaged or cannot be read as a JAR.',
         },
         modInUse: {
             id: 'app.files.error.in-use',
@@ -1174,7 +1185,11 @@ export function useDropImport(options: DropImportOptions) {
                 ? error.field_name
                 : undefined
         let text = rawMessage
-        if (fieldName === 'ModFileChanged') {
+        if (rawMessage === 'InvalidModJar') {
+            text = formatMessage(messages.invalidJar, {
+                file: filePath.split(/[\\/]/).pop() || filePath,
+            })
+        } else if (fieldName === 'ModFileChanged') {
             text = formatMessage(messages.modFileChanged)
         } else if (fieldName === 'ModSnapshotFailed') {
             text = formatMessage(messages.modSnapshotFailed)
@@ -2455,7 +2470,8 @@ export function useDropImport(options: DropImportOptions) {
         }
 
         const inspections = new Map<string, ModInspection>()
-        const unknownFiles: UnknownModFile[] = []
+        const candidates: UnknownModFile[] = []
+        const counts = new Map<string, number>()
         const inspectionCancelled = new Promise<null>((resolve) => {
             stopBatchInspection = () => resolve(null)
         })
@@ -2469,18 +2485,26 @@ export function useDropImport(options: DropImportOptions) {
                 ])
                 if (!inspection || batchInstallCancelled) break
                 inspections.set(item.id, inspection)
-                if (inspection.metadata === null) {
-                    unknownFiles.push({
-                        id: item.id,
-                        name: item.sourcePath.split(/[\\/]/).pop() || item.name,
-                    })
-                }
+                const name = item.sourcePath.split(/[\\/]/).pop() || item.name
+                const key = name.toLowerCase()
+                counts.set(key, (counts.get(key) ?? 0) + 1)
+                candidates.push({
+                    id: item.id,
+                    name,
+                    source: item.sourcePath,
+                    known: inspection.metadata !== null,
+                })
             } catch (error) {
                 inspections.set(item.id, { error })
             }
         }
         stopBatchInspection?.()
         stopBatchInspection = undefined
+        const unknownFiles = candidates.flatMap((file) => {
+            if (counts.get(file.name.toLowerCase())! > 1) return [file]
+            return file.known ? [] : [{ id: file.id, name: file.name }]
+        })
+        const reviewIds = new Set(unknownFiles.map((file) => file.id))
         const approved =
             !batchInstallCancelled && unknownFiles.length
                 ? await askAboutUnknownMods(unknownFiles, true)
@@ -2502,12 +2526,7 @@ export function useDropImport(options: DropImportOptions) {
             console.log(`[BatchDrop] install start type=${item.itemType} name=${item.name}`)
             try {
                 const inspection = inspections.get(item.id)
-                if (
-                    inspection &&
-                    'metadata' in inspection &&
-                    inspection.metadata === null &&
-                    !approved.has(item.id)
-                ) {
+                if (reviewIds.has(item.id) && !approved.has(item.id)) {
                     item.installState = 'skipped'
                     skipped++
                     continue
@@ -2891,6 +2910,8 @@ export function useDropImport(options: DropImportOptions) {
         dataPackWorldModal,
         unknownModModal,
         unknownModFiles,
+        reviewingDuplicates,
+        duplicateModNames,
         removeUnknownMod,
         confirmUnknownMod,
         finishUnknownModClose,

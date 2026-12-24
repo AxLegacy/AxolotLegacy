@@ -68,6 +68,7 @@ hyper-util = { workspace = true, features = [
 iana-time-zone = { workspace = true }
 indicatif = { workspace = true, optional = true }
 itertools = { workspace = true }
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
 keyring = { workspace = true }
 launcher-observability = { workspace = true }
 local-ip-address = { workspace = true }

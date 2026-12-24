@@ -7,7 +7,7 @@ import { invoke } from '@/helpers/invoke'
 
 export type AIProtocol = 'openai' | 'anthropic' | 'google'
 
-export type AIAuthType = 'apiKey' | 'none'
+export type AIAuthType = 'apiKey' | 'none' | 'oauth'
 
 export interface AIProviderDefinition {
     id: string
@@ -37,6 +37,7 @@ export interface AIProviderConfig {
     has_api_key: boolean
     configured_credentials: string[]
     oauth_connected: boolean
+    available_for_requests?: boolean
     models: AIProviderModel[]
 }
 
@@ -101,4 +102,29 @@ export async function fetchAIModels(providerId: string): Promise<AIProviderModel
 
 export async function testAIProvider(providerId: string, modelId: string): Promise<string> {
     return await invoke('plugin:ai|ai_test_provider', { providerId, modelId })
+}
+
+export async function createAICustomProvider(): Promise<string> {
+    return await invoke('plugin:ai|ai_create_custom_provider')
+}
+
+export interface OpenAIAuthStatus {
+    connected: boolean
+    email?: string | null
+    sharing: boolean
+}
+export const getOpenAIAuthStatus = () => invoke<OpenAIAuthStatus>('plugin:ai|ai_openai_auth_status')
+export const beginOpenAIAuth = () =>
+    invoke<{ flow_id: string; authorization_url: string }>('plugin:ai|ai_openai_auth_begin')
+export const pollOpenAIAuth = (flowId: string) =>
+    invoke<{ status: 'pending' | 'connected' | 'failed'; message?: string }>(
+        'plugin:ai|ai_openai_auth_poll',
+        { flowId },
+    )
+export const cancelOpenAIAuth = (flowId: string) =>
+    invoke<void>('plugin:ai|ai_openai_auth_cancel', { flowId })
+export const disconnectOpenAIAuth = () => invoke<void>('plugin:ai|ai_openai_auth_disconnect')
+
+export async function removeAICustomProvider(providerId: string): Promise<void> {
+    await invoke('plugin:ai|ai_remove_custom_provider', { providerId })
 }

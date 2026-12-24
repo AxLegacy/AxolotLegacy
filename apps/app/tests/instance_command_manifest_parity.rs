@@ -503,3 +503,37 @@ fn settings_commands_are_registered_and_limited_to_the_main_window() {
             .any(|permission| permission == "settings:default")
     );
 }
+
+#[test]
+fn ai_custom_provider_command_matches_manifest_and_main_window_permissions() {
+    let runtime = runtime_commands(include_str!("../src/api/ai.rs"));
+    assert_eq!(
+        runtime,
+        manifest_commands(include_str!("../build.rs"), "ai")
+    );
+    assert!(runtime.contains("ai_create_custom_provider"));
+    assert!(runtime.contains("ai_remove_custom_provider"));
+    for command in [
+        "ai_openai_auth_begin",
+        "ai_openai_auth_poll",
+        "ai_openai_auth_cancel",
+        "ai_openai_auth_status",
+        "ai_openai_auth_disconnect",
+    ] {
+        assert!(runtime.contains(command));
+    }
+    let frontend = include_str!("../../app-frontend/src/helpers/ai.ts");
+    assert!(frontend.contains("plugin:ai|ai_create_custom_provider"));
+    assert!(frontend.contains("plugin:ai|ai_remove_custom_provider"));
+    let capability: serde_json::Value =
+        serde_json::from_str(include_str!("../capabilities/plugins.json"))
+            .unwrap();
+    assert_eq!(capability["webviews"], serde_json::json!(["main"]));
+    assert!(
+        capability["permissions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p == "ai:default")
+    );
+}

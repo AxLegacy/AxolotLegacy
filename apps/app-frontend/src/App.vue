@@ -1497,6 +1497,16 @@ const messages = defineMessages({
             '{file} targets {modVersion} ({modLoader}), but the instance is {instVersion} ({instLoader}).',
     },
 
+    duplicateTitle: {
+        id: 'app.drop.duplicate-title',
+        defaultMessage: 'Review mods with matching filenames',
+    },
+    duplicateBody: {
+        id: 'app.drop.duplicate-body',
+        defaultMessage:
+            'Keep only one file per name. Files marked as unknown have no recognizable metadata.',
+    },
+    unknownFile: { id: 'app.drop.unknown-file', defaultMessage: 'Unknown · {file}' },
     unknownModTitle: {
         id: 'app.drop.unknown-mod.title',
         defaultMessage: 'Review mods without recognizable metadata',
@@ -1834,7 +1844,7 @@ async function setupApp(directoryMoveWarning?: DirectoryMoveWarning | null) {
     })
 
     stopNativeEditMenu?.()
-    stopNativeEditMenu = installNativeEditMenuBoundary(!dev)
+    stopNativeEditMenu = installNativeEditMenuBoundary()
 
     await drop_classify_progress_listener((payload: DropClassifyProgressPayload) => {
         if (dropProcessingNotificationId.value === null) return
@@ -2456,6 +2466,8 @@ const {
     dataPackWorldModal,
     unknownModModal,
     unknownModFiles,
+    reviewingDuplicates,
+    duplicateModNames,
     removeUnknownMod,
     cancelUnknownMod,
     confirmUnknownMod,
@@ -3753,7 +3765,9 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
     <NewModal
         ref="unknownModModal"
-        :header="formatMessage(messages.unknownModTitle)"
+        :header="
+            formatMessage(reviewingDuplicates ? messages.duplicateTitle : messages.unknownModTitle)
+        "
         :on-hide="cancelUnknownMod"
         :on-after-hide="finishUnknownModClose"
         fade="warning"
@@ -3763,7 +3777,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
         max-width="36rem"
     >
         <div class="flex flex-col gap-4">
-            <p class="m-0">{{ formatMessage(messages.unknownModBody) }}</p>
+            <p class="m-0">
+                {{
+                    formatMessage(
+                        reviewingDuplicates ? messages.duplicateBody : messages.unknownModBody,
+                    )
+                }}
+            </p>
             <Admonition type="warning">
                 {{ formatMessage(messages.unknownModWarning) }}
             </Admonition>
@@ -3771,7 +3791,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                 <ContentInstallReviewRow
                     v-for="file in unknownModFiles"
                     :key="file.id"
-                    :title="file.name"
+                    :title="
+                        reviewingDuplicates && !file.known
+                            ? formatMessage(messages.unknownFile, {
+                                  file: file.source ?? file.name,
+                              })
+                            : (file.source ?? file.name)
+                    "
                     wrap-title
                     :remove-label="formatMessage(messages.unknownModRemove, { project: file.name })"
                     @remove="removeUnknownMod(file.id)"
@@ -3787,7 +3813,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
                 <Button
                     type="colored"
                     color="orange"
-                    :disabled="unknownModFiles.length === 0"
+                    :disabled="duplicateModNames || unknownModFiles.length === 0"
                     @click="confirmUnknownMod"
                 >
                     <CircleArrowRightIcon />

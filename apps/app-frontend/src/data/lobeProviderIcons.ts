@@ -8,7 +8,7 @@ export interface LobeAvatarConfig {
     background: string
     color: string
     multiple: number
-    variant?: 'ai302' | 'aihubmix' | 'stepfun'
+    variant?: 'ai302' | 'aihubmix' | 'stepfun' | 'zhipu'
 }
 
 export type LobeCombineKind =
@@ -127,7 +127,7 @@ export const lobeAvatarBrands: Record<string, LobeAvatarConfig> = {
     xinference: avatar('#781FF5', '#fff', 0.7),
     zenmux: avatar('#000', '#fff', 0.7),
     zeroone: avatar('#003425', '#fff', 0.6, 'color'),
-    zhipu: avatar('#3859FF', '#fff', 0.75),
+    zhipu: avatar('#000', '#fff', 0.65, 'mono', 'zhipu'),
 }
 
 export const lobeCombineBrands: Record<string, LobeCombineBrandConfig> = {
@@ -365,7 +365,7 @@ export const lobeCombineBrands: Record<string, LobeCombineBrandConfig> = {
         textMultiple: 1,
     },
     zeroone: { color: '#003425', standalone: 'zeroone-text', textMultiple: 0.8 },
-    zhipu: { logo: 'zhipu-color', spaceMultiple: 0.2, text: 'zhipu-text', textMultiple: 0.65 },
+    zhipu: { logo: 'zhipu', spaceMultiple: 0.25, text: 'zhipu-text', textMultiple: 0.65 },
 }
 
 const provider = (
@@ -426,6 +426,7 @@ export const lobeProviderIcons: Record<string, LobeProviderIconConfig> = {
     ollama: provider('ollama', 1.16),
     ollamacloud: provider('ollama', 1, 'ollamacloud'),
     openai: provider('openai'),
+    'openai-chatgpt': provider('openai'),
     opencodecodingplan: provider('opencode'),
     opencodezen: provider('opencode'),
     openrouter: provider('openrouter', 0.8),

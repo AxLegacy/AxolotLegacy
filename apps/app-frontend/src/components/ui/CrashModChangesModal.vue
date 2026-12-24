@@ -2,9 +2,17 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 <script setup lang="ts">
-import { Button, defineMessages, injectNotificationManager, NewModal, useVIntl } from '@modrinth/ui'
+import {
+    Button,
+    ConfirmModal,
+    defineMessages,
+    injectNotificationManager,
+    NewModal,
+    useVIntl,
+} from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
+import { useActionConfirmation } from '@/composables/useActionConfirmation'
 import type { CrashAnalysisResult } from '@/composables/useCrashAnalysis'
 import { refresh_content } from '@/helpers/instance'
 import { undo_added_mod } from '@/helpers/logs'
@@ -74,12 +82,28 @@ function show(nextAnalysis: CrashAnalysisResult): void {
     modal.value?.show()
 }
 
+const {
+    modal: actionConfirm,
+    ask: askActionConfirmation,
+    onHide: dismissAction,
+    proceed: confirmAction,
+} = useActionConfirmation()
+
+const pendingModName = ref('')
+
 async function undo(change: (typeof groups.value)[number]['items'][number]): Promise<void> {
     if (change.kind !== 'added' || busy.value) return
     const currentAnalysis = analysis.value
     if (!currentAnalysis || !change.current_sha256) return
     const name = change.project_title || change.filename
-    if (!window.confirm(formatMessage(messages.undoConfirm, { name }))) return
+    if (
+        !(await askActionConfirmation(() => {
+            pendingModName.value = name
+        })) ||
+        analysis.value !== currentAnalysis ||
+        busy.value
+    )
+        return
     busy.value = change.filename
     let removed = false
     try {
@@ -106,6 +130,16 @@ defineExpose({ show })
 </script>
 
 <template>
+    <ConfirmModal
+        ref="actionConfirm"
+        :markdown="false"
+        danger
+        :title="formatMessage(messages.undo)"
+        :description="formatMessage(messages.undoConfirm, { name: pendingModName })"
+        :proceed-label="formatMessage(messages.undo)"
+        :on-hide="dismissAction"
+        @proceed="confirmAction"
+    />
     <NewModal ref="modal" :header="formatMessage(messages.title)" max-width="680px">
         <div class="flex max-h-[65vh] flex-col gap-4 overflow-y-auto">
             <p class="m-0 text-[var(--color-text-tertiary)]">

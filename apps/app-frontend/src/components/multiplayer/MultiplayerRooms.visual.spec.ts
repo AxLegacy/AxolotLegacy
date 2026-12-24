@@ -85,7 +85,7 @@ vi.mock('./servers/ServerSettingsPanel.vue', async () => {
 vi.mock('./servers/ServerIcon.vue', () => ({ default: { render: () => null } }))
 
 vi.mock('@modrinth/ui', async () => {
-    const { defineComponent, h } = await import('vue')
+    const { defineComponent, h, ref } = await import('vue')
     const { default: ProgressBar } =
         await import('../../../../../packages/ui/src/components/base/ProgressBar.vue')
     const container = defineComponent({
@@ -106,6 +106,39 @@ vi.mock('@modrinth/ui', async () => {
                 'TagItem',
             ].map((name) => [name, container]),
         ),
+        ConfirmModal: defineComponent({
+            props: ['description', 'onHide'],
+            emits: ['proceed'],
+            setup(props, { emit, expose }) {
+                const shown = ref(false)
+                expose({
+                    show: () => {
+                        shown.value = true
+                    },
+                })
+                function close() {
+                    shown.value = false
+                    props.onHide?.()
+                }
+                return () =>
+                    shown.value
+                        ? h('div', { role: 'dialog' }, [
+                              props.description,
+                              h('button', { onClick: close }, 'Cancel confirmation'),
+                              h(
+                                  'button',
+                                  {
+                                      onClick: () => {
+                                          close()
+                                          emit('proceed')
+                                      },
+                                  },
+                                  'Confirm switch',
+                              ),
+                          ])
+                        : null
+            },
+        }),
         NavTabs: defineComponent({
             props: ['links'],
             setup:
@@ -343,7 +376,6 @@ it('an explicit manual port survives refreshed LAN detection, failure and retry'
 it('server sharing starts before navigation and preserves its port when the detail page unmounts', async () => {
     let resolve!: () => void
     fixture.state!.active_provider = 'terracotta'
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     fixture.host.mockImplementation(() => {
         fixture.state!.active_provider = 'hongshi'
         fixture.state!.hongshi = { ...idle(), status: 'starting' }
@@ -355,7 +387,14 @@ it('server sharing starts before navigation and preserves its port when the deta
     await flushPromises()
     await button(detail, 'Share online').trigger('click')
     await flushPromises()
-    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(fixture.switchProvider).not.toHaveBeenCalled()
+    await button(detail, 'Cancel confirmation').trigger('click')
+    await flushPromises()
+    expect(fixture.switchProvider).not.toHaveBeenCalled()
+    await button(detail, 'Share online').trigger('click')
+    await flushPromises()
+    await button(detail, 'Confirm switch').trigger('click')
+    await flushPromises()
     expect(fixture.switchProvider).toHaveBeenCalledWith('hongshi')
     expect(fixture.host).toHaveBeenCalledExactlyOnceWith(25577, null, null)
     expect(fixture.push).toHaveBeenCalledWith({
@@ -372,7 +411,6 @@ it('server sharing starts before navigation and preserves its port when the deta
     resolve()
     await vi.waitFor(() => expect(wrapper.find('#hongshi-local-port').exists()).toBe(true))
     expect((wrapper.get('#hongshi-local-port').element as HTMLInputElement).value).toBe('25577')
-    confirm.mockRestore()
 })
 
 it('preserves a settings draft when visiting console and files, including a direct settings entry', async () => {

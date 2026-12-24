@@ -278,6 +278,30 @@
   "app.action-bar.view-logs": {
     "message": "View logs"
   },
+  "app.ai-settings.auth-connect": {
+    "message": "Continue with ChatGPT"
+  },
+  "app.ai-settings.auth-disconnect": {
+    "message": "Disconnect account"
+  },
+  "app.ai-settings.auth-cancel": {
+    "message": "Cancel sign-in"
+  },
+  "app.ai-settings.auth-usage": {
+    "message": "Manage usage"
+  },
+  "app.ai-settings.auth-sharing": {
+    "message": "Using your ChatGPT plan"
+  },
+  "app.ai-settings.auth-no-sharing": {
+    "message": "ChatGPT plan usage has not been authorized. Reconnect to review permissions."
+  },
+  "app.ai-settings.auth-failed": {
+    "message": "ChatGPT sign-in failed. Please try again."
+  },
+  "app.ai-settings.add-provider": {
+    "message": "Add custom provider"
+  },
   "app.ai-settings.add-model": {
     "message": "Add model"
   },
@@ -460,6 +484,12 @@
   },
   "app.ai-settings.refreshing-models": {
     "message": "Fetching…"
+  },
+  "app.ai-settings.confirm-remove-provider": {
+    "message": "Remove {name} and its saved API key and models?"
+  },
+  "app.ai-settings.remove-provider": {
+    "message": "Remove custom provider"
   },
   "app.ai-settings.remove-model": {
     "message": "Remove model"
@@ -2377,6 +2407,18 @@
   },
   "app.drop.unknown-force-analyzing": {
     "message": "Force analyzing archive..."
+  },
+  "app.drop.invalid-jar": {
+    "message": "{file} is damaged or cannot be read as a JAR."
+  },
+  "app.drop.duplicate-title": {
+    "message": "Review mods with matching filenames"
+  },
+  "app.drop.duplicate-body": {
+    "message": "Keep only one file per name. Files marked as unknown have no recognizable metadata."
+  },
+  "app.drop.unknown-file": {
+    "message": "Unknown · {file}"
   },
   "app.drop.unknown-mod.body": {
     "message": "The launcher cannot verify which Minecraft versions or mod loaders these files support."
@@ -9089,6 +9131,9 @@
   "app.lab.mod-translation.ai-load-error": {
     "message": "AI settings could not be loaded. Check your connection and try again."
   },
+  "app.lab.mod-translation.reselect-ai": {
+    "message": "Select an available AI provider and an enabled model to start translation."
+  },
   "app.lab.mod-translation.ai-not-configured": {
     "message": "AI is not configured. Open the AI settings to enable a provider and model."
   },
@@ -10489,6 +10534,9 @@
   },
   "app.lab.seed-map.biome.crimson-forest": {
     "message": "Crimson Forest"
+  },
+  "app.lab.seed-map.biome.ice-caves": {
+    "message": "Ice Caves"
   },
   "app.lab.seed-map.biome.dappled-forest": {
     "message": "Dappled Forest"
@@ -18943,6 +18991,150 @@
   },
   "app.skins.armor.unsaved": {
     "message": "Unsaved changes"
+  },
+  "app.skins.cape.15th-anniversary": {
+    "message": "15th Anniversary"
+  },
+  "app.skins.cape.arctic-allays": {
+    "message": "Arctic Allays"
+  },
+  "app.skins.cape.bacon": {
+    "message": "Bacon"
+  },
+  "app.skins.cape.birthday": {
+    "message": "Birthday"
+  },
+  "app.skins.cape.builder": {
+    "message": "Builder"
+  },
+  "app.skins.cape.cherry-blossom": {
+    "message": "Cherry Blossom"
+  },
+  "app.skins.cape.cobalt": {
+    "message": "Cobalt"
+  },
+  "app.skins.cape.common": {
+    "message": "Common"
+  },
+  "app.skins.cape.copper": {
+    "message": "Copper"
+  },
+  "app.skins.cape.crafter": {
+    "message": "Crafter"
+  },
+  "app.skins.cape.fallback": {
+    "message": "Cape"
+  },
+  "app.skins.cape.followers": {
+    "message": "Follower's"
+  },
+  "app.skins.cape.founders": {
+    "message": "Founder's"
+  },
+  "app.skins.cape.frosty-foxes": {
+    "message": "Frosty Foxes"
+  },
+  "app.skins.cape.frozen-frostbites": {
+    "message": "Frozen Frostbites"
+  },
+  "app.skins.cape.home": {
+    "message": "Home"
+  },
+  "app.skins.cape.menace": {
+    "message": "Menace"
+  },
+  "app.skins.cape.migrator": {
+    "message": "Migrator"
+  },
+  "app.skins.cape.millionth-customer": {
+    "message": "Millionth Customer"
+  },
+  "app.skins.cape.minecon-2011": {
+    "message": "MINECON 2011"
+  },
+  "app.skins.cape.minecon-2012": {
+    "message": "MINECON 2012"
+  },
+  "app.skins.cape.minecon-2013": {
+    "message": "MINECON 2013"
+  },
+  "app.skins.cape.minecon-2015": {
+    "message": "MINECON 2015"
+  },
+  "app.skins.cape.minecon-2016": {
+    "message": "MINECON 2016"
+  },
+  "app.skins.cape.minecraft-experience": {
+    "message": "Minecraft Experience"
+  },
+  "app.skins.cape.mojang": {
+    "message": "Mojang"
+  },
+  "app.skins.cape.mojang-classic": {
+    "message": "Mojang (Classic)"
+  },
+  "app.skins.cape.mojang-office": {
+    "message": "Mojang Office"
+  },
+  "app.skins.cape.mojang-studios": {
+    "message": "Mojang Studios"
+  },
+  "app.skins.cape.mojira-moderator": {
+    "message": "Mojira Moderator"
+  },
+  "app.skins.cape.moonlight-trail": {
+    "message": "Moonlight Trail"
+  },
+  "app.skins.cape.new-year-2011": {
+    "message": "New Year 2011"
+  },
+  "app.skins.cape.oxeye": {
+    "message": "Oxeye"
+  },
+  "app.skins.cape.pan": {
+    "message": "Pan"
+  },
+  "app.skins.cape.prismarine": {
+    "message": "Prismarine"
+  },
+  "app.skins.cape.purple-heart": {
+    "message": "Purple Heart"
+  },
+  "app.skins.cape.realms-mapmaker": {
+    "message": "Realms Mapmaker"
+  },
+  "app.skins.cape.scrolls-champion": {
+    "message": "Scrolls Champion"
+  },
+  "app.skins.cape.snow-golem": {
+    "message": "Snow Golem"
+  },
+  "app.skins.cape.translator": {
+    "message": "Translator"
+  },
+  "app.skins.cape.translator-chinese": {
+    "message": "Translator (Chinese)"
+  },
+  "app.skins.cape.translator-japanese": {
+    "message": "Translator (Japanese)"
+  },
+  "app.skins.cape.turtle": {
+    "message": "Turtle"
+  },
+  "app.skins.cape.valentine": {
+    "message": "Valentine"
+  },
+  "app.skins.cape.vanilla": {
+    "message": "Vanilla"
+  },
+  "app.skins.cape.xmas-2010": {
+    "message": "XMas 2010"
+  },
+  "app.skins.cape.yearn": {
+    "message": "Yearn"
+  },
+  "app.skins.cape.zombie-horse": {
+    "message": "Zombie Horse"
   },
   "app.skins.create-skin": {
     "message": "Create skin"

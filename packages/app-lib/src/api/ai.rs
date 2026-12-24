@@ -4,6 +4,7 @@
 //! AI provider catalog, credentials, and text-generation adapters.
 
 pub mod chat;
+pub mod openai_auth;
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -73,6 +74,8 @@ impl AiProtocol {
 pub enum AiAuthType {
     #[serde(rename = "apiKey")]
     ApiKey,
+    #[serde(rename = "oauth")]
+    OAuth,
     #[serde(rename = "none")]
     None,
 }
@@ -119,6 +122,15 @@ macro_rules! provider {
 // Curated official AI providers with protocol-aligned adapters, plus a custom
 // provider for self-hosted or third-party endpoints.
 const PROVIDERS: &[AiProviderDefinition] = &[
+    provider!(
+        "openai-chatgpt",
+        "ChatGPT",
+        Openai,
+        "https://api.openai.com/v1",
+        "",
+        true,
+        OAuth
+    ),
     provider!(
         "openai",
         "OpenAI",
@@ -213,6 +225,7 @@ pub struct AiProviderConfig {
     pub has_api_key: bool,
     pub configured_credentials: Vec<String>,
     pub oauth_connected: bool,
+    pub available_for_requests: bool,
     pub models: Vec<AiProviderModel>,
 }
 
@@ -732,9 +745,17 @@ fn input_error(message: String) -> crate::Error {
 fn provider_definition(
     provider_id: &str,
 ) -> crate::Result<&'static AiProviderDefinition> {
+    let catalog_id = if let Some(id) = provider_id.strip_prefix("custom:") {
+        uuid::Uuid::parse_str(id).map_err(|_| {
+            input_error("Invalid custom provider instance ID".to_string())
+        })?;
+        CUSTOM_PROVIDER_ID
+    } else {
+        provider_id
+    };
     PROVIDERS
         .iter()
-        .find(|provider| provider.id == provider_id)
+        .find(|provider| provider.id == catalog_id)
         .ok_or_else(|| {
             input_error(format!("Unknown AI provider: {provider_id}"))
         })
@@ -953,9 +974,10 @@ fn builtin_models(provider_id: &str) -> &[BuiltinModel] {
 fn load_provider_config(
     document: &AiDocument,
     definition: &AiProviderDefinition,
+    provider_id: &str,
 ) -> crate::Result<AiProviderConfig> {
     let (custom_name, protocol, enabled, endpoint, settings) =
-        match document.providers.get(definition.id) {
+        match document.providers.get(provider_id) {
             Some(config) => {
                 let stored_protocol = AiProtocol::from_str(&config.protocol)
                     .unwrap_or(definition.protocol);
@@ -987,7 +1009,7 @@ fn load_provider_config(
                 HashMap::new(),
             ),
         };
-    let mut models = models_from_document(document, definition.id);
+    let mut models = models_from_document(document, provider_id);
     if models.is_empty() && !definition.check_model.is_empty() {
         models.push(AiProviderModel {
             id: definition.check_model.to_string(),
@@ -997,22 +1019,36 @@ fn load_provider_config(
         });
     }
     let has_api_key =
-        read_credential(definition.id, API_KEY_CREDENTIAL)?.is_some();
+        read_credential(provider_id, API_KEY_CREDENTIAL)?.is_some();
     let configured_credentials = if has_api_key {
         vec![API_KEY_CREDENTIAL.to_string()]
     } else {
         Vec::new()
     };
+    let oauth_connected =
+        provider_id == "openai-chatgpt" && openai_auth::connected()?;
+    let available_for_requests = enabled
+        && !endpoint.trim().is_empty()
+        && match definition.auth_type {
+            AiAuthType::ApiKey => has_api_key,
+            AiAuthType::OAuth => oauth_connected,
+            AiAuthType::None => true,
+        };
     Ok(AiProviderConfig {
-        provider_id: definition.id.to_string(),
+        provider_id: provider_id.to_string(),
         custom_name,
         protocol,
         enabled,
-        endpoint,
+        endpoint: if provider_id == "openai-chatgpt" {
+            "https://api.openai.com/v1".to_string()
+        } else {
+            endpoint
+        },
         settings,
         has_api_key,
         configured_credentials,
-        oauth_connected: false,
+        oauth_connected,
+        available_for_requests,
         models,
     })
 }
@@ -1024,7 +1060,26 @@ pub async fn get_state() -> crate::Result<AiState> {
     let document = read_ai_document(&state).await?;
     let mut providers = Vec::with_capacity(PROVIDERS.len());
     for definition in PROVIDERS {
-        providers.push(load_provider_config(&document, definition)?);
+        let config =
+            load_provider_config(&document, definition, definition.id)?;
+        if definition.id != CUSTOM_PROVIDER_ID
+            || document.providers.contains_key(definition.id)
+            || config.has_api_key
+            || !config.models.is_empty()
+        {
+            providers.push(config);
+        }
+    }
+    for id in document
+        .providers
+        .keys()
+        .filter(|id| id.starts_with("custom:"))
+    {
+        providers.push(load_provider_config(
+            &document,
+            provider_definition(id)?,
+            id,
+        )?);
     }
     Ok(AiState {
         settings: AiSettings {
@@ -1046,10 +1101,52 @@ pub async fn update_settings(settings: AiSettings) -> crate::Result<()> {
 }
 
 #[tracing::instrument(skip_all, level = "info")]
+pub async fn remove_custom_provider(provider_id: &str) -> crate::Result<()> {
+    if provider_definition(provider_id)?.id != CUSTOM_PROVIDER_ID {
+        return Err(input_error("Only custom providers can be removed".into()));
+    }
+    let state = State::get().await?;
+    let documents = documents::Documents::new(&state);
+    documents::ai::remove_provider(&documents, provider_id).await?;
+    let remaining = read_ai_document(&state).await?;
+    if remaining.providers.contains_key(provider_id)
+        || remaining
+            .models
+            .iter()
+            .any(|model| model.provider_id == provider_id)
+    {
+        return Err(input_error("This provider is managed by another configuration and could not be removed".into()));
+    }
+    write_credential(provider_id, API_KEY_CREDENTIAL, None)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+pub async fn create_custom_provider() -> crate::Result<String> {
+    let id = format!("custom:{}", uuid::Uuid::new_v4());
+    update_provider(AiProviderConfigUpdate {
+        provider_id: id.clone(),
+        custom_name: None,
+        protocol: Some(AiProtocol::Openai),
+        enabled: false,
+        endpoint: String::new(),
+        settings: HashMap::new(),
+    })
+    .await?;
+    Ok(id)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
 pub async fn update_provider(
     update: AiProviderConfigUpdate,
 ) -> crate::Result<()> {
     let definition = provider_definition(&update.provider_id)?;
+    if definition.id == "openai-chatgpt"
+        && update.endpoint.trim_end_matches('/') != definition.default_endpoint
+    {
+        return Err(input_error(
+            "ChatGPT sign-in requires the official OpenAI endpoint".to_string(),
+        ));
+    }
     let endpoint =
         normalize_endpoint(&update.endpoint, definition.default_endpoint)?;
     if update.enabled && endpoint.is_empty() {
@@ -1069,7 +1166,7 @@ pub async fn update_provider(
     let state = State::get().await?;
     documents::ai::upsert_provider(
         &documents::Documents::new(&state),
-        definition.id.to_string(),
+        update.provider_id,
         ProviderConfig {
             custom_name,
             protocol: protocol.as_str().to_string(),
@@ -1254,9 +1351,10 @@ fn openai_content(value: &Value) -> Option<String> {
 
 fn require_or_optional_api_key(
     definition: &AiProviderDefinition,
+    provider_id: &str,
 ) -> crate::Result<String> {
     let key =
-        read_credential(definition.id, API_KEY_CREDENTIAL)?.unwrap_or_default();
+        read_credential(provider_id, API_KEY_CREDENTIAL)?.unwrap_or_default();
     if definition.auth_type == AiAuthType::ApiKey && key.is_empty() {
         return Err(input_error(format!(
             "Configure credentials for {} before using it",
@@ -1271,7 +1369,25 @@ async fn complete_openai(
     config: &AiProviderConfig,
     request: &AiTextRequest,
 ) -> crate::Result<String> {
-    let token = require_or_optional_api_key(definition)?;
+    if definition.id == "openai-chatgpt" {
+        let token = openai_auth::access_token().await?;
+        let mut body = openai_responses_body(request);
+        body["input"] = json!([{"role":"user","content":request.user_prompt}]);
+        body["stream"] = json!(true);
+        let response = text_client(request)
+            .post("https://api.openai.com/v1/responses")
+            .bearer_auth(token)
+            .json(&body)
+            .send()
+            .await?;
+        if !response.status().is_success() {
+            return Err(input_error("ChatGPT request failed; check account authorization and usage limits".to_string()));
+        }
+        return Ok(chat::parse_response_stream(response, &|_, _| {})
+            .await?
+            .content);
+    }
+    let token = require_or_optional_api_key(definition, &config.provider_id)?;
     let (endpoint, body) = if definition.id == "openai"
         && openai_uses_responses(&request.model_id)
     {
@@ -1311,7 +1427,7 @@ async fn complete_anthropic(
     config: &AiProviderConfig,
     request: &AiTextRequest,
 ) -> crate::Result<String> {
-    let api_key = require_or_optional_api_key(definition)?;
+    let api_key = require_or_optional_api_key(definition, &config.provider_id)?;
     let body = anthropic_body(request);
     let mut builder = text_client(request)
         .post(endpoint_with_path(&config.endpoint, "/v1/messages"))
@@ -1336,7 +1452,7 @@ async fn complete_google(
     config: &AiProviderConfig,
     request: &AiTextRequest,
 ) -> crate::Result<String> {
-    let api_key = require_or_optional_api_key(definition)?;
+    let api_key = require_or_optional_api_key(definition, &config.provider_id)?;
     let endpoint = format!(
         "{}/v1beta/models/{}:generateContent",
         config.endpoint.trim_end_matches('/'),
@@ -1370,7 +1486,8 @@ pub async fn complete_text(request: AiTextRequest) -> crate::Result<String> {
         return Err(input_error("AI features are disabled".to_string()));
     }
     let definition = provider_definition(&request.provider_id)?;
-    let config = load_provider_config(&document, definition)?;
+    let config =
+        load_provider_config(&document, definition, &request.provider_id)?;
     if !config.enabled {
         return Err(input_error(format!("{} is disabled", definition.name)));
     }
@@ -1541,7 +1658,7 @@ pub async fn fetch_models(
     let config = {
         let state = State::get().await?;
         let document = read_ai_document(&state).await?;
-        load_provider_config(&document, definition)?
+        load_provider_config(&document, definition, &provider_id)?
     };
     if config.endpoint.trim().is_empty() {
         return Err(input_error(format!(
@@ -1549,8 +1666,11 @@ pub async fn fetch_models(
             definition.name
         )));
     }
-    let key =
-        read_credential(definition.id, API_KEY_CREDENTIAL)?.unwrap_or_default();
+    let key = if provider_id == "openai-chatgpt" {
+        openai_auth::access_token().await?
+    } else {
+        read_credential(&provider_id, API_KEY_CREDENTIAL)?.unwrap_or_default()
+    };
     let (endpoint, builder) = match config.protocol {
         AiProtocol::Google => {
             let endpoint = format!(
@@ -1590,7 +1710,22 @@ pub async fn fetch_models(
         definition.name,
     )
     .await?;
-    let models = discovered_models(&value, config.protocol);
+    let models = if provider_id == "openai-chatgpt" {
+        value["models"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|m| m["visibility"] == "list")
+            .filter_map(|m| {
+                Some((
+                    m["slug"].as_str()?.to_string(),
+                    m["display_name"].as_str()?.to_string(),
+                ))
+            })
+            .collect()
+    } else {
+        discovered_models(&value, config.protocol)
+    };
     if models.is_empty() {
         return Err(ErrorKind::OtherError(format!(
             "{} returned no text models from {endpoint}",
@@ -1656,6 +1791,50 @@ mod tests {
     }
 
     #[test]
+    fn same_model_id_is_isolated_between_legacy_and_custom_instances() {
+        let ids = [
+            "custom",
+            "custom:00000000-0000-4000-8000-000000000001",
+            "custom:00000000-0000-4000-8000-000000000002",
+        ];
+        let mut document = AiDocument::default();
+        for id in ids {
+            document.models.push(documents::ai::ProviderModel {
+                provider_id: id.to_string(),
+                model_id: "shared-model".to_string(),
+                display_name: id.to_string(),
+                enabled: true,
+                source: "custom".to_string(),
+            });
+        }
+        for id in ids {
+            let models = models_from_document(&document, id);
+            assert_eq!(models.len(), 1);
+            assert_eq!(models[0].name, id);
+        }
+    }
+
+    #[test]
+    fn custom_instance_ids_resolve_without_accepting_arbitrary_provider_names()
+    {
+        for id in [
+            "custom",
+            "custom:00000000-0000-4000-8000-000000000001",
+            "custom:00000000-0000-4000-8000-000000000002",
+        ] {
+            assert_eq!(provider_definition(id).unwrap().id, "custom");
+        }
+        for id in [
+            "custom:",
+            "custom:../secret",
+            "custom:garbage",
+            "openai:00000000-0000-4000-8000-000000000001",
+        ] {
+            assert!(provider_definition(id).is_err());
+        }
+    }
+
+    #[test]
     fn catalog_contains_curated_providers_and_custom() {
         assert_eq!(
             PROVIDERS
@@ -1663,6 +1842,7 @@ mod tests {
                 .map(|provider| provider.id)
                 .collect::<Vec<_>>(),
             [
+                "openai-chatgpt",
                 "openai",
                 "anthropic",
                 "google",
@@ -1731,7 +1911,10 @@ mod tests {
     fn bundled_catalog_contains_only_curated_official_text_models() {
         let official_providers = PROVIDERS
             .iter()
-            .filter(|provider| provider.id != CUSTOM_PROVIDER_ID)
+            .filter(|provider| {
+                provider.id != CUSTOM_PROVIDER_ID
+                    && provider.id != "openai-chatgpt"
+            })
             .collect::<Vec<_>>();
         assert_eq!(
             BUILTIN_MODEL_CATALOG.providers.len(),

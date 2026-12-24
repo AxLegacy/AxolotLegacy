@@ -11,6 +11,7 @@ import { computed, ref, watch } from 'vue'
 import EnvironmentVariablesInput from '@/components/ui/EnvironmentVariablesInput.vue'
 import JavaArgumentsInput from '@/components/ui/JavaArgumentsInput.vue'
 import JavaSelector from '@/components/ui/JavaSelector.vue'
+import JavaStorageConfirmModal from '@/components/ui/JavaStorageConfirmModal.vue'
 import MemoryAllocationDisplay from '@/components/ui/MemoryAllocationDisplay.vue'
 import useMemorySlider from '@/composables/useMemorySlider'
 import { collectGcContext, extractJavaMajorVersion } from '@/helpers/gc/context'
@@ -24,6 +25,7 @@ import type { AppSettings, GameInstance } from '../../../helpers/types'
 
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
+const javaStorageConfirm = ref<InstanceType<typeof JavaStorageConfirmModal>>()
 const messages = defineMessages({
     javaInstallation: {
         id: 'instance.settings.tabs.java.java-installation',
@@ -121,7 +123,10 @@ async function setOverrideJavaInstall(enabled: boolean) {
             ? overrideJava.value
             : { path: optimalJava.value?.path ?? '' }
         try {
-            const selected = await confirmJavaSelection(candidate, formatMessage)
+            const selected = await confirmJavaSelection(
+                candidate,
+                (path) => javaStorageConfirm.value?.confirm(path) ?? Promise.resolve(false),
+            )
             if (!selected) return
             overrideJava.value = selected
         } catch (error) {
@@ -316,5 +321,6 @@ watch(
             :disabled="!overrideEnvVars"
             :placeholder="formatMessage(messages.enterEnvironmentVariables)"
         />
+        <JavaStorageConfirmModal ref="javaStorageConfirm" />
     </div>
 </template>

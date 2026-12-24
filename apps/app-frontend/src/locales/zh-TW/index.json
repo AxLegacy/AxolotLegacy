@@ -278,6 +278,30 @@
   "app.action-bar.view-logs": {
     "message": "查看紀錄"
   },
+  "app.ai-settings.auth-connect": {
+    "message": "使用 ChatGPT 繼續"
+  },
+  "app.ai-settings.auth-disconnect": {
+    "message": "中斷帳號連線"
+  },
+  "app.ai-settings.auth-cancel": {
+    "message": "取消登入"
+  },
+  "app.ai-settings.auth-usage": {
+    "message": "管理用量"
+  },
+  "app.ai-settings.auth-sharing": {
+    "message": "正在使用你的 ChatGPT 訂閱額度"
+  },
+  "app.ai-settings.auth-no-sharing": {
+    "message": "尚未授權使用 ChatGPT 訂閱額度。請重新連線並檢查授權。"
+  },
+  "app.ai-settings.auth-failed": {
+    "message": "ChatGPT 登入失敗，請重試。"
+  },
+  "app.ai-settings.add-provider": {
+    "message": "新增自訂供應商"
+  },
   "app.ai-settings.add-model": {
     "message": "新增模型"
   },
@@ -460,6 +484,12 @@
   },
   "app.ai-settings.refreshing-models": {
     "message": "正在獲取……"
+  },
+  "app.ai-settings.confirm-remove-provider": {
+    "message": "要移除 {name} 及其已儲存的 API 金鑰和模型嗎？"
+  },
+  "app.ai-settings.remove-provider": {
+    "message": "移除自訂供應商"
   },
   "app.ai-settings.remove-model": {
     "message": "移除模型"
@@ -2422,6 +2452,18 @@
   },
   "app.drop.unknown-force-analyzing": {
     "message": "正在強力解析壓縮檔..."
+  },
+  "app.drop.invalid-jar": {
+    "message": "{file} 已損壞或無法作為 JAR 讀取。"
+  },
+  "app.drop.duplicate-title": {
+    "message": "檢查同名模組"
+  },
+  "app.drop.duplicate-body": {
+    "message": "每組同名檔案最多保留一個。標記為未知的檔案沒有可辨識的中繼資料。"
+  },
+  "app.drop.unknown-file": {
+    "message": "未知 · {file}"
   },
   "app.drop.unknown-mod.body": {
     "message": "啟動器無法確認這些檔案支援的 Minecraft 版本和模組載入器。"
@@ -9134,6 +9176,9 @@
   "app.lab.mod-translation.ai-load-error": {
     "message": "AI 設定載入失敗，請檢查網路後重試。"
   },
+  "app.lab.mod-translation.reselect-ai": {
+    "message": "請選擇可用的 AI 供應商和已啟用的模型，再開始翻譯。"
+  },
   "app.lab.mod-translation.ai-not-configured": {
     "message": "AI 尚未配置。請先在 AI 設定中啟用提供商和模型。"
   },
@@ -10534,6 +10579,9 @@
   },
   "app.lab.seed-map.biome.crimson-forest": {
     "message": "緋紅森林"
+  },
+  "app.lab.seed-map.biome.ice-caves": {
+    "message": "冰洞"
   },
   "app.lab.seed-map.biome.dappled-forest": {
     "message": "斑駁森林"
@@ -19000,6 +19048,150 @@
   },
   "app.skins.armor.unsaved": {
     "message": "有未儲存的變更"
+  },
+  "app.skins.cape.15th-anniversary": {
+    "message": "15週年紀念披風"
+  },
+  "app.skins.cape.arctic-allays": {
+    "message": "極地悅靈披風"
+  },
+  "app.skins.cape.bacon": {
+    "message": "培根披風"
+  },
+  "app.skins.cape.birthday": {
+    "message": "生日披風"
+  },
+  "app.skins.cape.builder": {
+    "message": "建築師披風"
+  },
+  "app.skins.cape.cherry-blossom": {
+    "message": "櫻花披風"
+  },
+  "app.skins.cape.cobalt": {
+    "message": "Cobalt 披風"
+  },
+  "app.skins.cape.common": {
+    "message": "普通披風"
+  },
+  "app.skins.cape.copper": {
+    "message": "銅披風"
+  },
+  "app.skins.cape.crafter": {
+    "message": "合成器披風"
+  },
+  "app.skins.cape.fallback": {
+    "message": "披風"
+  },
+  "app.skins.cape.followers": {
+    "message": "追隨者披風"
+  },
+  "app.skins.cape.founders": {
+    "message": "創始者披風"
+  },
+  "app.skins.cape.frosty-foxes": {
+    "message": "冰霜狐狸披風"
+  },
+  "app.skins.cape.frozen-frostbites": {
+    "message": "冰凍霜咬披風"
+  },
+  "app.skins.cape.home": {
+    "message": "家園披風"
+  },
+  "app.skins.cape.menace": {
+    "message": "威脅披風"
+  },
+  "app.skins.cape.migrator": {
+    "message": "遷移者披風"
+  },
+  "app.skins.cape.millionth-customer": {
+    "message": "百萬玩家紀念披風"
+  },
+  "app.skins.cape.minecon-2011": {
+    "message": "MINECON 2011 披風"
+  },
+  "app.skins.cape.minecon-2012": {
+    "message": "MINECON 2012 披風"
+  },
+  "app.skins.cape.minecon-2013": {
+    "message": "MINECON 2013 披風"
+  },
+  "app.skins.cape.minecon-2015": {
+    "message": "MINECON 2015 披風"
+  },
+  "app.skins.cape.minecon-2016": {
+    "message": "MINECON 2016 披風"
+  },
+  "app.skins.cape.minecraft-experience": {
+    "message": "Minecraft 體驗披風"
+  },
+  "app.skins.cape.mojang": {
+    "message": "Mojang 披風"
+  },
+  "app.skins.cape.mojang-classic": {
+    "message": "Mojang（經典）披風"
+  },
+  "app.skins.cape.mojang-office": {
+    "message": "Mojang 辦公室披風"
+  },
+  "app.skins.cape.mojang-studios": {
+    "message": "Mojang Studios 披風"
+  },
+  "app.skins.cape.mojira-moderator": {
+    "message": "Mojira 管理員披風"
+  },
+  "app.skins.cape.moonlight-trail": {
+    "message": "月光小徑披風"
+  },
+  "app.skins.cape.new-year-2011": {
+    "message": "2011 新年披風"
+  },
+  "app.skins.cape.oxeye": {
+    "message": "濱菊披風"
+  },
+  "app.skins.cape.pan": {
+    "message": "鬆餅披風"
+  },
+  "app.skins.cape.prismarine": {
+    "message": "海磷石披風"
+  },
+  "app.skins.cape.purple-heart": {
+    "message": "紫心披風"
+  },
+  "app.skins.cape.realms-mapmaker": {
+    "message": "Realms 地圖製作者披風"
+  },
+  "app.skins.cape.scrolls-champion": {
+    "message": "Scrolls 冠軍披風"
+  },
+  "app.skins.cape.snow-golem": {
+    "message": "雪傀儡披風"
+  },
+  "app.skins.cape.translator": {
+    "message": "翻譯者披風"
+  },
+  "app.skins.cape.translator-chinese": {
+    "message": "中文翻譯者披風"
+  },
+  "app.skins.cape.translator-japanese": {
+    "message": "日文翻譯者披風"
+  },
+  "app.skins.cape.turtle": {
+    "message": "海龜披風"
+  },
+  "app.skins.cape.valentine": {
+    "message": "情人節披風"
+  },
+  "app.skins.cape.vanilla": {
+    "message": "原版披風"
+  },
+  "app.skins.cape.xmas-2010": {
+    "message": "2010 聖誕披風"
+  },
+  "app.skins.cape.yearn": {
+    "message": "渴望披風"
+  },
+  "app.skins.cape.zombie-horse": {
+    "message": "殭屍馬披風"
   },
   "app.skins.create-skin": {
     "message": "建立外觀"

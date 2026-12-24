@@ -17,14 +17,16 @@ import {
     Admonition,
     Button,
     Combobox,
+    ConfirmModal,
     defineMessages,
     injectNotificationManager,
     StyledInput,
     Toggle,
     useVIntl,
 } from '@modrinth/ui'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { useLocalStorage } from '@vueuse/core'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import providerDescriptionsEn from '@/data/lobehub-provider-descriptions/en-US.json'
@@ -34,9 +36,17 @@ import {
     type AIProviderConfig,
     type AIProviderDefinition,
     type AIState,
+    beginOpenAIAuth,
+    cancelOpenAIAuth,
+    createAICustomProvider,
+    disconnectOpenAIAuth,
     fetchAIModels,
     getAICatalog,
     getAIState,
+    getOpenAIAuthStatus,
+    type OpenAIAuthStatus,
+    pollOpenAIAuth,
+    removeAICustomProvider,
     removeAIModel,
     setAIProviderKey,
     sharedAIState,
@@ -63,6 +73,83 @@ const loading = ref(true)
 const search = ref('')
 const selectedId = ref('')
 const apiKey = ref('')
+const authStatus = ref<OpenAIAuthStatus | null>(null)
+const authPending = ref(false)
+let authFlow: string | null = null
+let authGeneration = 0
+async function cancelAuth() {
+    authGeneration++
+    const flow = authFlow
+    authFlow = null
+    authPending.value = false
+    if (flow) await cancelOpenAIAuth(flow).catch(handleError)
+}
+onBeforeUnmount(() => {
+    void cancelAuth()
+})
+watch(selectedId, async (id) => {
+    await cancelAuth()
+    if (id === 'openai-chatgpt') {
+        try {
+            authStatus.value = await getOpenAIAuthStatus()
+        } catch (error) {
+            handleError(error)
+        }
+    }
+})
+async function connectChatGPT() {
+    if (authPending.value) return
+    authPending.value = true
+    const generation = ++authGeneration
+    try {
+        const flow = await beginOpenAIAuth()
+        if (generation !== authGeneration) {
+            await cancelOpenAIAuth(flow.flow_id)
+            return
+        }
+        authFlow = flow.flow_id
+        await openUrl(flow.authorization_url)
+        while (generation === authGeneration) {
+            const result = await pollOpenAIAuth(flow.flow_id)
+            if (generation !== authGeneration) return
+            if (result.status === 'failed')
+                throw new Error(result.message || formatMessage(messages.authFailed))
+            if (result.status === 'connected') {
+                authFlow = null
+                authStatus.value = await getOpenAIAuthStatus()
+                await reloadState()
+                if (authStatus.value.sharing) {
+                    await fetchAIModels('openai-chatgpt')
+                    await reloadState()
+                }
+                return
+            }
+            await new Promise((resolve) => setTimeout(resolve, 1000))
+        }
+    } catch (error) {
+        handleError(error)
+    } finally {
+        if (generation === authGeneration) await cancelAuth()
+    }
+}
+async function disconnectChatGPT() {
+    await cancelAuth()
+    busy.value = true
+    try {
+        await disconnectOpenAIAuth()
+    } catch (error) {
+        handleError(error)
+    } finally {
+        // A failed remote revocation can still complete the local sign-out.
+        try {
+            authStatus.value = await getOpenAIAuthStatus()
+            await reloadState()
+        } catch (error) {
+            handleError(error)
+        }
+        busy.value = false
+    }
+}
 const customModelId = ref('')
 const customModelName = ref('')
 const modelSearch = ref('')
@@ -116,6 +203,21 @@ const messages = defineMessages({
     noProviders: { id: 'app.ai-settings.no-providers', defaultMessage: 'No providers found.' },
     enabled: { id: 'app.ai-settings.enabled', defaultMessage: 'Enabled' },
     disabled: { id: 'app.ai-settings.disabled', defaultMessage: 'Disabled' },
+    authConnect: { id: 'app.ai-settings.auth-connect', defaultMessage: 'Continue with ChatGPT' },
+    authDisconnect: { id: 'app.ai-settings.auth-disconnect', defaultMessage: 'Disconnect account' },
+    authCancel: { id: 'app.ai-settings.auth-cancel', defaultMessage: 'Cancel sign-in' },
+    authUsage: { id: 'app.ai-settings.auth-usage', defaultMessage: 'Manage usage' },
+    authSharing: { id: 'app.ai-settings.auth-sharing', defaultMessage: 'Using your ChatGPT plan' },
+    authNoSharing: {
+        id: 'app.ai-settings.auth-no-sharing',
+        defaultMessage:
+            'ChatGPT plan usage has not been authorized. Reconnect to review permissions.',
+    },
+    authFailed: {
+        id: 'app.ai-settings.auth-failed',
+        defaultMessage: 'ChatGPT sign-in failed. Please try again.',
+    },
+    addProvider: { id: 'app.ai-settings.add-provider', defaultMessage: 'Add custom provider' },
     customProvider: { id: 'app.ai-settings.custom-provider', defaultMessage: 'Custom provider' },
     customName: { id: 'app.ai-settings.custom-name', defaultMessage: 'Display name (optional)' },
     customNamePlaceholder: {
@@ -158,6 +260,14 @@ const messages = defineMessages({
     modelId: { id: 'app.ai-settings.model-id', defaultMessage: 'Model ID' },
     modelName: { id: 'app.ai-settings.model-name', defaultMessage: 'Display name (optional)' },
     addModel: { id: 'app.ai-settings.add-model', defaultMessage: 'Add model' },
+    removeProvider: {
+        id: 'app.ai-settings.remove-provider',
+        defaultMessage: 'Remove custom provider',
+    },
+    confirmRemoveProvider: {
+        id: 'app.ai-settings.confirm-remove-provider',
+        defaultMessage: 'Remove {name} and its saved API key and models?',
+    },
     removeModel: { id: 'app.ai-settings.remove-model', defaultMessage: 'Remove model' },
     refreshModels: { id: 'app.ai-settings.refresh-models', defaultMessage: 'Fetch models' },
     refreshingModels: { id: 'app.ai-settings.refreshing-models', defaultMessage: 'Fetching…' },
@@ -199,23 +309,65 @@ function protocolLabel(protocol: AIProtocol) {
 function providerDisplayName(definition: AIProviderDefinition, config: AIProviderConfig) {
     const custom = config.custom_name?.trim()
     if (custom) return custom
-    if (definition.id === 'custom') return formatMessage(messages.customProvider)
+    if (isCustomProvider(definition.id)) return formatMessage(messages.customProvider)
     return definition.name
 }
 
+function isCustomProvider(id: string) {
+    return id === 'custom' || id.startsWith('custom:')
+}
+
 const providerItems = computed(() =>
-    catalog.value
-        .map((definition) => ({
-            definition,
-            config: state.value.providers.find(
-                (provider) => provider.provider_id === definition.id,
-            ),
-        }))
-        .filter(
-            (item): item is { definition: AIProviderDefinition; config: AIProviderConfig } =>
-                item.config !== undefined,
-        ),
+    state.value.providers.flatMap((config) => {
+        const template = catalog.value.find(
+            (definition) =>
+                definition.id ===
+                (isCustomProvider(config.provider_id) ? 'custom' : config.provider_id),
+        )
+        return template ? [{ definition: { ...template, id: config.provider_id }, config }] : []
+    }),
 )
+
+async function addProvider() {
+    busy.value = true
+    try {
+        const id = await createAICustomProvider()
+        await reloadState()
+        search.value = ''
+        selectProvider(id)
+    } catch (error) {
+        handleError(error)
+    } finally {
+        busy.value = false
+    }
+}
+
+const removeProviderModal = ref<InstanceType<typeof ConfirmModal>>()
+const pendingRemoval = ref<{ id: string; name: string } | null>(null)
+
+function showRemoveProvider() {
+    const definition = selectedDefinition.value
+    const config = selectedConfig.value
+    if (!definition || !config || !isCustomProvider(config.provider_id) || busy.value) return
+    pendingRemoval.value = { id: config.provider_id, name: providerDisplayName(definition, config) }
+    removeProviderModal.value?.show()
+}
+
+async function removeProvider() {
+    const id = pendingRemoval.value?.id
+    if (!id || busy.value) return
+    pendingRemoval.value = null
+    busy.value = true
+    try {
+        await removeAICustomProvider(id)
+        if (selectedId.value === id) selectProvider('all')
+        await reloadState()
+    } catch (error) {
+        handleError(error)
+    } finally {
+        busy.value = false
+    }
+}
 
 const filteredProviderItems = computed(() => {
     const query = search.value.trim().toLocaleLowerCase()
@@ -246,8 +398,10 @@ const providerDescriptions = computed<Record<string, string>>(() =>
         : providerDescriptionsEn,
 )
 
-const selectedDefinition = computed<AIProviderDefinition | undefined>(() =>
-    catalog.value.find((provider) => provider.id === selectedId.value),
+const selectedDefinition = computed<AIProviderDefinition | undefined>(
+    () =>
+        providerItems.value.find(({ definition }) => definition.id === selectedId.value)
+            ?.definition,
 )
 const selectedConfig = computed<AIProviderConfig | undefined>(() =>
     state.value.providers.find((provider) => provider.provider_id === selectedId.value),
@@ -504,6 +658,17 @@ onMounted(async () => {
             </div>
             <div class="ai-provider-list">
                 <button
+                    type="button"
+                    class="ai-provider-item ai-provider-add"
+                    :disabled="busy"
+                    @click="addProvider"
+                >
+                    <PlusIcon class="size-[22px] shrink-0" />
+                    <span class="min-w-0 flex-1 truncate text-left text-sm">{{
+                        formatMessage(messages.addProvider)
+                    }}</span>
+                </button>
+                <button
                     v-if="!search.trim()"
                     type="button"
                     class="ai-provider-item mb-1"
@@ -621,7 +786,7 @@ onMounted(async () => {
                             @click="selectProvider(definition.id)"
                         >
                             <span class="ai-provider-card-title">
-                                <template v-if="definition.id === 'custom'">
+                                <template v-if="isCustomProvider(definition.id)">
                                     <AIIcon
                                         kind="provider-avatar"
                                         :value="definition.id"
@@ -681,7 +846,7 @@ onMounted(async () => {
                             @click="selectProvider(definition.id)"
                         >
                             <span class="ai-provider-card-title">
-                                <template v-if="definition.id === 'custom'">
+                                <template v-if="isCustomProvider(definition.id)">
                                     <AIIcon
                                         kind="provider-avatar"
                                         :value="definition.id"
@@ -744,6 +909,17 @@ onMounted(async () => {
                 <div
                     class="ai-provider-detail-actions flex shrink-0 items-center gap-2 text-sm font-semibold text-[var(--color-text-tertiary)]"
                 >
+                    <Button
+                        v-if="isCustomProvider(selectedConfig.provider_id)"
+                        v-tooltip="formatMessage(messages.removeProvider)"
+                        type="quiet"
+                        icon-only
+                        :label="formatMessage(messages.removeProvider)"
+                        :disabled="busy"
+                        @click="showRemoveProvider"
+                    >
+                        <TrashIcon />
+                    </Button>
                     {{
                         formatMessage(selectedConfig.enabled ? messages.enabled : messages.disabled)
                     }}
@@ -757,8 +933,11 @@ onMounted(async () => {
             </header>
 
             <div class="ai-provider-detail-scroll">
-                <div class="ai-provider-connection-fields grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <template v-if="selectedDefinition.id === 'custom'">
+                <div
+                    v-if="selectedDefinition.id !== 'openai-chatgpt'"
+                    class="ai-provider-connection-fields grid grid-cols-1 gap-4 lg:grid-cols-2"
+                >
+                    <template v-if="isCustomProvider(selectedDefinition.id)">
                         <label
                             class="flex flex-col gap-1.5 text-sm font-semibold text-[var(--color-text-primary)]"
                         >
@@ -794,7 +973,40 @@ onMounted(async () => {
                     </label>
                 </div>
 
-                <div class="ai-provider-credentials">
+                <div v-if="selectedDefinition.id === 'openai-chatgpt'" class="flex flex-col gap-3">
+                    <p v-if="authStatus?.connected" class="m-0 text-sm">{{ authStatus.email }}</p>
+                    <p v-if="authStatus?.connected" class="m-0 text-sm">
+                        {{
+                            formatMessage(
+                                authStatus.sharing ? messages.authSharing : messages.authNoSharing,
+                            )
+                        }}
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            type="outlined"
+                            :disabled="busy || authPending"
+                            @click="connectChatGPT"
+                            >{{ formatMessage(messages.authConnect) }}</Button
+                        >
+                        <Button v-if="authPending" type="quiet" @click="cancelAuth">{{
+                            formatMessage(messages.authCancel)
+                        }}</Button>
+                        <Button
+                            v-if="authStatus?.connected"
+                            type="quiet"
+                            :disabled="busy || authPending"
+                            @click="disconnectChatGPT"
+                            >{{ formatMessage(messages.authDisconnect) }}</Button
+                        >
+                        <Button
+                            type="quiet"
+                            @click="openUrl('https://chatgpt.com/#settings/Usage')"
+                            >{{ formatMessage(messages.authUsage) }}</Button
+                        >
+                    </div>
+                </div>
+                <div v-else class="ai-provider-credentials">
                     <div class="flex flex-col gap-2">
                         <label
                             class="flex flex-col gap-1.5 text-sm font-semibold text-[var(--color-text-primary)]"
@@ -953,6 +1165,18 @@ onMounted(async () => {
                 </p>
             </div>
         </section>
+        <ConfirmModal
+            ref="removeProviderModal"
+            danger
+            :markdown="false"
+            :title="formatMessage(messages.removeProvider)"
+            :description="
+                formatMessage(messages.confirmRemoveProvider, { name: pendingRemoval?.name ?? '' })
+            "
+            :proceed-icon="TrashIcon"
+            :proceed-label="formatMessage(messages.removeProvider)"
+            @proceed="removeProvider"
+        />
     </div>
 </template>
 
@@ -1026,9 +1250,22 @@ onMounted(async () => {
         color 120ms ease;
 }
 
-.ai-provider-item:hover {
+.ai-provider-item:not(:disabled):hover,
+.ai-provider-item:not(:disabled):focus-visible {
     background: var(--surface-3);
     color: var(--color-text-primary);
+}
+
+.ai-provider-add {
+    margin-top: var(--gap-sm);
+}
+.ai-provider-add:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.ai-provider-item:not(:disabled):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
 }
 
 .ai-provider-item.selected {
@@ -1100,15 +1337,16 @@ onMounted(async () => {
     overflow: hidden;
     border: 1px solid var(--surface-4);
     border-radius: var(--radius-md);
-    background: var(--surface-3);
+    background: var(--surface-2);
     transition:
         border-color 150ms ease,
         background-color 150ms ease;
 }
 
-.ai-provider-card:hover {
+.ai-provider-card:hover,
+.ai-provider-card:focus-within {
     border-color: var(--surface-5);
-    background: var(--surface-4);
+    background: var(--surface-3);
 }
 
 .ai-provider-card-main {
@@ -1124,6 +1362,11 @@ onMounted(async () => {
     background: transparent;
     color: inherit;
     cursor: pointer;
+}
+
+.ai-provider-card-main:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
 }
 
 .ai-provider-card-title {

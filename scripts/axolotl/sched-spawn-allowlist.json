@@ -738,6 +738,13 @@
       ]
     },
     {
+      "file": "packages/app-lib/src/api/ai/openai_auth.rs",
+      "form": "tokio::spawn",
+      "count": 1,
+      "reason": "Reviewed operation-scoped ChatGPT sign-in callback task: bounded by a 300 s timeout, aborted by cancel/disconnect, and owns only the loopback listener; it later takes the account lock at completion, so the spawn itself holds no scheduler-managed resource (D17)",
+      "sites": ["begin: let task = tokio::spawn(async move {"]
+    },
+    {
       "file": "packages/app-lib/src/api/anti_piracy.rs",
       "form": "spawn_blocking",
       "count": 4,

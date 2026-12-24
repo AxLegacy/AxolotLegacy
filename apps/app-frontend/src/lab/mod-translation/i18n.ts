@@ -106,6 +106,11 @@ export const modTranslationMessages = defineMessages({
         id: 'app.lab.mod-translation.model',
         defaultMessage: 'Text model',
     },
+    reselectAI: {
+        id: 'app.lab.mod-translation.reselect-ai',
+        defaultMessage:
+            'Select an available AI provider and an enabled model to start translation.',
+    },
     aiNotConfigured: {
         id: 'app.lab.mod-translation.ai-not-configured',
         defaultMessage:

@@ -121,7 +121,7 @@ export const lobeModelAvatarBrands: Record<string, LobeModelAvatarConfig> = {
     wenxin: avatar('linear-gradient(to right, #0A51C3,  #23A4FB)', '#fff', 0.75),
     xiaomimimo: avatar('#000', '#fff', 0.7),
     yi: avatar('#003425', '#fff', 0.6, 'color'),
-    zai: avatar('#000', '#fff', 0.6),
+    zai: avatar('#000', '#fff', 0.65),
 }
 
 export const lobeModelIconMappings: LobeModelIconMapping[] = [
@@ -154,12 +154,10 @@ export const lobeModelIconMappings: LobeModelIconMapping[] = [
         openAIType: 'platform',
     },
     { slug: 'openai', keywords: ['^gpt-', '/gpt-', 'openai'] },
-    { slug: 'glmv', keywords: ['^glm-(.*)v', '/glm-(.*)v', '-glm-(.*)v'] },
     {
         slug: 'zai',
-        keywords: ['^glm-5', '/glm-5', '/glm5', '-glm-4', '^glm-4', '/glm-4', '/glm4', '-glm-5'],
+        keywords: ['^glm-', '/glm-', '/glm4', '/glm5', '-glm-', 'chatglm'],
     },
-    { slug: 'chatglm', keywords: ['^glm-', '/glm-', 'chatglm', '-glm-'] },
     { slug: 'codegeex', keywords: ['^codegeex', '/codegeex'] },
     { slug: 'claude', keywords: ['claude'] },
     { slug: 'anthropic', keywords: ['anthropic'] },

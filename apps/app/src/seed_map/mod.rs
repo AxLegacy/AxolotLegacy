@@ -121,6 +121,7 @@ impl Dimension {
  * own engine versions.
  */
 const JAVA_VERSIONS: &[(&str, i32)] = &[
+    ("26.4", 260400),
     ("26.3", 260300),
     ("26.2", 260200),
     ("26.1.2", 260102),
@@ -318,7 +319,7 @@ pub fn version_profiles() -> Vec<VersionProfile> {
                     capability(3, 1) as u8,
                 ],
                 biomes: (0..256).filter(|id| capability(0, *id) != 0).collect(),
-                engine_revision: "a49d5bc5b709e6e28b5a74daddb3efb382fba7bb",
+                engine_revision: "c46948910da94c7a1cd4747ac1db78474dc1a531",
                 note: note.clone(),
             });
         }
@@ -711,6 +712,7 @@ fn normalize_level_dat_version(version: &str) -> Option<String> {
 
 fn version_from_data_version(data_version: i32) -> Option<String> {
     let version = match data_version {
+        5_136 => "26.4",
         5_023 => "26.3",
         4_903 => "26.2",
         4_786 => "26.1",
@@ -753,6 +755,7 @@ mod tests {
     #[test]
     fn modern_versions_select_distinct_generation_rules() {
         let version = |name| resolve_java_version(name).unwrap().0;
+        assert_ne!(version("26.3"), version("26.4"));
         assert_ne!(version("26.2"), version("26.3"));
         assert_ne!(version("1.21.4"), version("1.21.5"));
         assert_eq!(version("1.20"), version("1.20.6"));
@@ -799,6 +802,7 @@ mod tests {
             normalize_level_dat_version("26.3-snapshot-6"),
             Some("26.3-snapshot-6".into())
         );
+        assert_eq!(version_from_data_version(5136), Some("26.4".into()));
         assert_eq!(version_from_data_version(5023), Some("26.3".into()));
         assert_eq!(version_from_data_version(5005), None);
     }

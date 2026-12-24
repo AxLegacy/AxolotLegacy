@@ -22,6 +22,7 @@ import {
 import { open } from '@tauri-apps/plugin-dialog'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 
+import JavaStorageConfirmModal from '@/components/ui/JavaStorageConfirmModal.vue'
 import DownloadJavaModal from '@/components/ui/settings/DownloadJavaModal.vue'
 import { trackEvent } from '@/helpers/analytics'
 import { errorText } from '@/helpers/error-text'
@@ -49,6 +50,7 @@ type JavaVersion = {
 type Download = { id: string; state: 'downloading' | 'done' | 'failed'; message?: string }
 
 const { formatMessage } = useVIntl()
+const javaStorageConfirm = ref<InstanceType<typeof JavaStorageConfirmModal>>()
 const { handleError } = injectNotificationManager()
 const step = useOobeStep()
 
@@ -199,7 +201,10 @@ async function choose(java: JavaVersion) {
     choosing.value = java.path
     step.setBusy(true)
     try {
-        const selected = await confirmJavaSelection(java, formatMessage)
+        const selected = await confirmJavaSelection(
+            java,
+            (path) => javaStorageConfirm.value?.confirm(path) ?? Promise.resolve(false),
+        )
         if (!selected || defaults.get(selected.parsed_version) === selected.path) return
         const saved = (await set_java_default_version(selected.parsed_version, selected.path)) as
             JavaVersion | undefined
@@ -232,7 +237,10 @@ async function addManual() {
             addResult.value = { ok: false, message: formatMessage(messages.invalid) }
             return
         }
-        const selected = await confirmJavaSelection(java, formatMessage)
+        const selected = await confirmJavaSelection(
+            java,
+            (path) => javaStorageConfirm.value?.confirm(path) ?? Promise.resolve(false),
+        )
         if (!selected) return
         await set_java_version(selected)
         const saved = ((await set_java_default_version(selected.parsed_version, selected.path)) ??
@@ -499,6 +507,7 @@ async function onDownloaded(job: { job_id?: string } | null | undefined) {
                 </Button>
             </div>
         </section>
+        <JavaStorageConfirmModal ref="javaStorageConfirm" />
     </div>
 </template>
 

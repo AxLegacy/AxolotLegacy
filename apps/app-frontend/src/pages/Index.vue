@@ -15,6 +15,7 @@ import {
     RotateCounterClockwiseIcon,
 } from '@modrinth/assets'
 import {
+    ConfirmModal,
     defineMessages,
     injectNotificationManager,
     injectPageContext,
@@ -54,6 +55,7 @@ import HomeMinimalCustomizer from '@/components/home/HomeMinimalCustomizer.vue'
 import HomePlayInsights from '@/components/home/HomePlayInsights.vue'
 import { useHomeInstanceSelection } from '@/components/home/use-home-instance-selection'
 import { useInstanceList } from '@/composables/instances/use-instance-list'
+import { useActionConfirmation } from '@/composables/useActionConfirmation'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
 import { get_default_user, users } from '@/helpers/auth'
 import {
@@ -329,8 +331,15 @@ watch(accountChangeRevision, (revision, previousRevision) => {
     void fetchPlayerName()
 })
 
-function resetDashboardConfig() {
-    if (!window.confirm(formatMessage(messages.resetWidgets))) return
+const {
+    modal: actionConfirm,
+    ask: askActionConfirmation,
+    onHide: dismissAction,
+    proceed: confirmAction,
+} = useActionConfirmation()
+
+async function resetDashboardConfig() {
+    if (!(await askActionConfirmation())) return
     // Restoring the widgets leaves the minimal Home as the user set it.
     const minimal = dashboardConfig.value?.minimal
     updateDashboardConfig({ ...createDefaultHomeDashboard(), ...(minimal ? { minimal } : {}) })
@@ -396,6 +405,17 @@ if (!loadedInstances || loadedInstances.length > 0) void fetchPlayerName()
 </script>
 
 <template>
+    <ConfirmModal
+        ref="actionConfirm"
+        :markdown="false"
+        danger
+        :title="formatMessage(messages.resetWidgetLayout)"
+        :description="formatMessage(messages.resetWidgets)"
+        :proceed-icon="RotateCounterClockwiseIcon"
+        :proceed-label="formatMessage(messages.resetWidgetLayout)"
+        :on-hide="dismissAction"
+        @proceed="confirmAction"
+    />
     <HomeInstancePickerModal
         ref="instancePicker"
         :instances="instances"

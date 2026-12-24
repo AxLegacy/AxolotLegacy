@@ -199,17 +199,31 @@ pub async fn complete_text(
     model_id: &str,
     system_prompt: &str,
     user_prompt: &str,
+    cancel: &AtomicBool,
 ) -> Result<String> {
-    theseus::ai::complete_text(theseus::ai::AiTextRequest {
+    ensure_not_cancelled(cancel)?;
+    let request = theseus::ai::complete_text(theseus::ai::AiTextRequest {
         provider_id: provider_id.to_string(),
         model_id: model_id.to_string(),
         system_prompt: system_prompt.to_string(),
         user_prompt: user_prompt.to_string(),
         mode: theseus::ai::AiTextMode::Translation,
         response_format: theseus::ai::AiTextResponseFormat::JsonObject,
-    })
-    .await
-    .map_err(TranslateError::from)
+    });
+    tokio::select! {
+        biased;
+        _ = wait_for_translation_cancel(cancel) => Err(translation_cancelled()),
+        result = request => {
+            ensure_not_cancelled(cancel)?;
+            result.map_err(TranslateError::from)
+        }
+    }
+}
+
+async fn wait_for_translation_cancel(cancel: &AtomicBool) {
+    while !cancel.load(Ordering::Relaxed) {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
 }
 
 const TRANSLATION_SYSTEM_PROMPT: &str = r#"你是 Minecraft Java 版模组本地化 Agent。
@@ -902,10 +916,16 @@ async fn run_language_route(
                     options,
                     memory,
                     mod_name_context,
+                    cancel,
                 )
                 .await
                 {
                     Ok(returned) => returned,
+                    Err(error)
+                        if error.code == TranslateErrorCode::Cancelled =>
+                    {
+                        return Err(error);
+                    }
                     Err(batch_error) => {
                         let (weight_verified, weight_total) =
                             work_graph.progress();
@@ -1079,6 +1099,7 @@ async fn translate_batch_units(
     options: &TranslateOptions,
     memory: &Arc<tokio::sync::Mutex<TranslationMemory>>,
     mod_name_context: Option<&str>,
+    cancel: &AtomicBool,
 ) -> Result<Vec<(String, String)>> {
     let mut memory = memory.lock().await;
     let mut returned = Vec::new();
@@ -1133,6 +1154,7 @@ async fn translate_batch_units(
         &options.model_id,
         &system_prompt,
         &user_prompt,
+        cancel,
     )
     .await?;
     tracing::debug!(
@@ -1345,6 +1367,7 @@ async fn run_class_route(
                 &options.model_id,
                 CLASS_REVIEW_SYSTEM_PROMPT,
                 &user_prompt,
+                cancel,
             )
             .await
             {
@@ -1365,7 +1388,9 @@ async fn run_class_route(
                     }
                 }
                 Err(error) => {
-                    if is_config_failure(&error) {
+                    if error.code == TranslateErrorCode::Cancelled
+                        || is_config_failure(&error)
+                    {
                         return Err(error);
                     }
                     last_error = Some(error);
@@ -1641,6 +1666,7 @@ async fn generate_mod_name(
         &options.model_id,
         "你是 Minecraft 模组中文名生成器。只返回严格 JSON：{\"name\":\"中文名\",\"source\":\"generated\"}",
         &prompt,
+        cancel,
     )
     .await
     .ok()?;
@@ -2003,6 +2029,7 @@ pub async fn run_translation_task(
     let generated_name =
         generate_mod_name(&inspection, &options, &emitter, &cancel, &task_id)
             .await;
+    ensure_not_cancelled(&cancel)?;
     if let Some(name) = &generated_name {
         memory.recommended_name = Some(name.name.clone());
     }
@@ -2165,6 +2192,7 @@ pub async fn run_translation_task(
         let manifest = ArchiveManifest::read(&workspace).ok_or_else(|| {
             TranslateError::config("工作区缺少归档清单，无法打包")
         })?;
+        ensure_not_cancelled(&cancel)?;
         jar::package_archive(&workspace, &output_path, &manifest)?;
 
         let mut warnings = inspection.warnings.clone();

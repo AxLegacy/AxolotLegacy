@@ -137,7 +137,7 @@ static const AxolotlStructureDefinition AXOLOTL_STRUCTURES[] = {
 };
 
 uint32_t axolotl_seed_map_abi_version(void) { return 2; }
-uint64_t axolotl_seed_map_engine_revision(void) { return UINT64_C(0xa49d5bc5b709e6e2); }
+uint64_t axolotl_seed_map_engine_revision(void) { return UINT64_C(0xc46948910da94c7a); }
 
 int32_t axolotl_seed_map_java_version(int32_t version) {
     switch (version) {
@@ -176,6 +176,7 @@ int32_t axolotl_seed_map_java_version(int32_t version) {
         case 260100: return MC_26_1;
         case 260200: return MC_26_2;
         case 260300: return MC_26_3;
+        case 260400: return MC_26_4;
         case 260102: return MC_26_1;
         case 12000: return MC_1_20_6;
         case 11800: return MC_1_18_2;
@@ -505,7 +506,7 @@ int axolotl_seed_map_render(
     const int64_t min_block_z = (int64_t)z * scale;
     if (terrain && dimension == DIM_END) {
         SurfaceNoise surface_noise;
-        initSurfaceNoise(&surface_noise, DIM_END, seed);
+        initSurfaceNoise(&surface_noise, DIM_END, seed, minecraft_version);
         axolotl_render_end(
             rgb, &generator, &surface_noise,
             x, z, scale, width, height, contours);
@@ -513,7 +514,7 @@ int axolotl_seed_map_render(
 
     if (terrain && dimension == DIM_OVERWORLD) {
         SurfaceNoise surface_noise;
-        initSurfaceNoise(&surface_noise, DIM_OVERWORLD, seed);
+        initSurfaceNoise(&surface_noise, DIM_OVERWORLD, seed, minecraft_version);
         if (scale <= 4) {
             const int grid_x =
                 (int)(min_block_x >= 0 ? min_block_x / 4 : (min_block_x - 3) / 4) - 1;
@@ -600,10 +601,10 @@ size_t axolotl_seed_map_find_features(
     setupGenerator(&generator, minecraft_version, generator_flags);
     applySeed(&generator, dimension, seed);
     SurfaceNoise end_surface_noise;
-    if (dimension == DIM_END) initSurfaceNoise(&end_surface_noise, DIM_END, seed);
+    if (dimension == DIM_END) initSurfaceNoise(&end_surface_noise, DIM_END, seed, minecraft_version);
     BlendedNoise nether_terrain;
     if (dimension == DIM_NETHER && (feature_mask & AXOLOTL_FEATURE_NETHER_FOSSIL))
-        initBlendedNoise(&nether_terrain, seed, DIM_NETHER);
+        initBlendedNoise(&nether_terrain, seed, DIM_NETHER, minecraft_version);
 
     size_t count = 0;
     for (size_t index = 0; index < sizeof(AXOLOTL_STRUCTURES) / sizeof(AXOLOTL_STRUCTURES[0]); index++) {
@@ -764,14 +765,14 @@ static size_t scan_ores_cancellable(
     }
     if (kind < 0 || kind >= (int)(sizeof(ore_groups) / sizeof(ore_groups[0]))) return 0;
     SurfaceNoise sn;
-    initSurfaceNoise(&sn, dimension, seed);
+    initSurfaceNoise(&sn, dimension, seed, mc);
     int biome = getBiomeForOreGen(&g, cx, cz, 64);
     for (int index = 0; index < 7 && ore_groups[kind][index] >= 0; index++) {
         if (canceled && canceled(request_id)) return count;
         OreConfig config;
         if (!getOreConfig(ore_groups[kind][index], mc, biome, &config) || config.dim != dimension) continue;
         Pos3List positions;
-        if (!canceled) positions = generateOres(&g, &sn, config, cx, cz);
+        if (!canceled) positions = generateOres(&g, &sn, &config, cx, cz);
         else {
             uint64_t population_seed = getPopulationSeed(mc, seed, cx * 16, cz * 16);
             RandomSource random = {.type = mc <= MC_1_17 ? JAVA_RANDOM : XOROSHIRO_J};
@@ -780,13 +781,20 @@ static size_t scan_ores_cancellable(
             if (config.oreType == LargeDiamondOre || config.oreType == UpperAndesiteOre ||
                 config.oreType == UpperDioriteOre || config.oreType == UpperGraniteOre)
                 repeats = absNextFloat(&random) < 1.0F / config.repeatCount;
+            else if (config.oreType == LowerGoldOre)
+                repeats = absNextIntBetween(&random, 0, 1);
             createPos3List(&positions, 1024);
             for (int repeat = 0; repeat < repeats; repeat++) {
                 if (canceled(request_id)) { freePos3List(&positions); return count; }
-                Pos3 base = generateBaseOrePosition(mc, config, cx, cz, &random);
+                Pos3 base = generateBaseOrePosition(mc, &config, cx, cz, &random);
                 int ore_biome = getBiomeAt(&g, 1, base.x, base.y, base.z);
-                if (isViableOreBiome(mc, config.oreType, ore_biome))
-                    generateOrePositions(&g, &sn, config, base, &random, &positions);
+                if (!isViableOreBiome(mc, config.oreType, ore_biome)) continue;
+                if (mc >= MC_26_4) {
+                    OreConfig local;
+                    if (!getOreConfig(config.oreType, mc, ore_biome, &local) ||
+                        local.index != config.index || local.step != config.step) continue;
+                }
+                generateOrePositions(&g, &sn, &config, base, &random, &positions);
             }
         }
         for (int i = 0; i < positions.size && count < capacity; i++) {
@@ -827,7 +835,7 @@ int axolotl_seed_map_surface_heights(
     setupGenerator(&generator, minecraft_version, generator_flags);
     applySeed(&generator, DIM_OVERWORLD, seed);
     SurfaceNoise surface_noise;
-    initSurfaceNoise(&surface_noise, DIM_OVERWORLD, seed);
+    initSurfaceNoise(&surface_noise, DIM_OVERWORLD, seed, minecraft_version);
     return mapApproxHeight(out, NULL, &generator, &surface_noise, x, z, width, height);
 }
 

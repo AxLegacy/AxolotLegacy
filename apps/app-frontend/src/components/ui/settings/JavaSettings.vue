@@ -19,6 +19,7 @@ import { ref, shallowReactive, watch } from 'vue'
 
 import JavaArgumentsInput from '@/components/ui/JavaArgumentsInput.vue'
 import JavaSelector from '@/components/ui/JavaSelector.vue'
+import JavaStorageConfirmModal from '@/components/ui/JavaStorageConfirmModal.vue'
 import MemoryAllocationDisplay from '@/components/ui/MemoryAllocationDisplay.vue'
 import DownloadJavaModal from '@/components/ui/settings/DownloadJavaModal.vue'
 import InstalledJavaModal from '@/components/ui/settings/InstalledJavaModal.vue'
@@ -43,6 +44,7 @@ import SettingsSection from './SettingsSection.vue'
 
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
+const javaStorageConfirm = ref()
 
 const messages = defineMessages({
     javaLocation: {
@@ -311,7 +313,10 @@ async function handleManualAdd() {
     const javaInfo = await get_jre(filePath).catch(handleError)
     if (!javaInfo) return
 
-    const selected = await confirmJavaSelection(javaInfo, formatMessage).catch(handleError)
+    const selected = await confirmJavaSelection(
+        javaInfo,
+        (path) => javaStorageConfirm.value?.confirm(path) ?? Promise.resolve(false),
+    ).catch(handleError)
     if (!selected) return
     await set_java_version(selected).catch(handleError)
     trackEvent('JavaManualSelect', { path: filePath })
@@ -550,6 +555,7 @@ async function onJavaDownloaded(job) {
                 />
             </div>
         </div>
+        <JavaStorageConfirmModal ref="javaStorageConfirm" />
     </div>
 </template>
 

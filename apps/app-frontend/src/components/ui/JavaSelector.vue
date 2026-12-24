@@ -89,6 +89,7 @@
                 {{ formatMessage(messages.browse) }}
             </Button>
         </span>
+        <JavaStorageConfirmModal ref="javaStorageConfirm" />
     </div>
 </template>
 
@@ -115,6 +116,7 @@ import { open } from '@tauri-apps/plugin-dialog'
 import { computed, ref, watch } from 'vue'
 
 import JavaDetectionModal from '@/components/ui/JavaDetectionModal.vue'
+import JavaStorageConfirmModal from '@/components/ui/JavaStorageConfirmModal.vue'
 import useJavaTest from '@/composables/useJavaTest'
 import { trackEvent } from '@/helpers/analytics'
 import { confirmJavaSelection } from '@/helpers/java-selection'
@@ -122,6 +124,7 @@ import { auto_install_java, find_filtered_jres, get_jre } from '@/helpers/jre.js
 
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
+const javaStorageConfirm = ref()
 
 const messages = defineMessages({
     alreadyInstalled: { id: 'app.java.already-installed', defaultMessage: 'Already installed' },
@@ -215,7 +218,10 @@ async function commitSelection(javaVersion) {
     const context = [props.id, props.version, props.selectAllVersions]
     selectingJava.value = true
     try {
-        const selected = await confirmJavaSelection(javaVersion, formatMessage)
+        const selected = await confirmJavaSelection(
+            javaVersion,
+            (path) => javaStorageConfirm.value?.confirm(path) ?? Promise.resolve(false),
+        )
         if (
             !selected ||
             props.disabled ||

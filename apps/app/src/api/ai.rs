@@ -12,6 +12,13 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             ai_get_catalog,
             ai_get_state,
+            ai_create_custom_provider,
+            ai_remove_custom_provider,
+            ai_openai_auth_begin,
+            ai_openai_auth_poll,
+            ai_openai_auth_cancel,
+            ai_openai_auth_status,
+            ai_openai_auth_disconnect,
             ai_update_settings,
             ai_update_provider,
             ai_set_api_key,
@@ -118,4 +125,48 @@ pub async fn ai_poll_oauth(flow_id: uuid::Uuid) -> Result<OAuthPollStatus> {
 #[tauri::command]
 pub fn ai_disconnect_oauth(provider_id: String) -> Result<()> {
     Ok(ai::disconnect_oauth(provider_id)?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn ai_create_custom_provider() -> Result<String> {
+    Ok(ai::create_custom_provider().await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn ai_openai_auth_begin() -> Result<ai::openai_auth::AuthBegin> {
+    Ok(ai::openai_auth::begin().await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn ai_openai_auth_poll(
+    flow_id: uuid::Uuid,
+) -> Result<ai::openai_auth::AuthPoll> {
+    Ok(ai::openai_auth::poll(flow_id).await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn ai_openai_auth_cancel(flow_id: uuid::Uuid) -> Result<()> {
+    Ok(ai::openai_auth::cancel(flow_id).await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub fn ai_openai_auth_status() -> Result<ai::openai_auth::AuthStatus> {
+    Ok(ai::openai_auth::status()?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn ai_openai_auth_disconnect() -> Result<()> {
+    Ok(ai::openai_auth::disconnect().await?)
+}
+
+#[tracing::instrument(skip_all, level = "info")]
+#[tauri::command]
+pub async fn ai_remove_custom_provider(provider_id: String) -> Result<()> {
+    Ok(ai::remove_custom_provider(&provider_id).await?)
 }

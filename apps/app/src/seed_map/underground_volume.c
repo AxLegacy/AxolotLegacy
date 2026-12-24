@@ -51,12 +51,12 @@ int32_t axolotl_seed_map_underground_volume_surface(
                     if (layer) {
                         CanyonCarverConfig config;
                         if (getCanyonCarverConfig(type, mc, &config) && config.dim == dimension)
-                            carveCanyon(seed, mc, cx, cz, config, type, biomes, &positions);
+                            carveCanyon(seed, mc, cx, cz, &config, type, biomes, &positions);
                     } else {
                         CaveCarverConfig config;
                         int biome = mc < MC_1_18 ? getBiomeAt(&terrain->g, 4, cx * 4, 0, cz * 4) : -1;
                         if (getCaveCarverConfig(type, mc, biome, &config) && config.dim == dimension)
-                            carveCave(seed, mc, cx, cz, config, type, biomes, &positions);
+                            carveCave(seed, mc, cx, cz, &config, type, biomes, &positions);
                     }
                     for (int i = 0; i < positions.size; i++) {
                         const Pos3 p = positions.pos3s[i];
@@ -167,12 +167,12 @@ int32_t axolotl_seed_map_underground_chunk(
             if (layer) {
                 CanyonCarverConfig config;
                 if (getCanyonCarverConfig(type, mc, &config) && config.dim == dimension)
-                    carveCanyon(seed, mc, cx, cz, config, type, biomes, &positions);
+                    carveCanyon(seed, mc, cx, cz, &config, type, biomes, &positions);
             } else {
                 CaveCarverConfig config;
                 int biome = mc < MC_1_18 ? getBiomeAt(&terrain->g, 4, cx * 4, 0, cz * 4) : -1;
                 if (getCaveCarverConfig(type, mc, biome, &config) && config.dim == dimension)
-                    carveCave(seed, mc, cx, cz, config, type, biomes, &positions);
+                    carveCave(seed, mc, cx, cz, &config, type, biomes, &positions);
             }
             for (int i = 0; i < positions.size; i++) {
                 const Pos3 p = positions.pos3s[i];

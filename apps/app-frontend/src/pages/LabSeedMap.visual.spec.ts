@@ -77,25 +77,28 @@ vi.mock('@/components/lab/seed-map/SeedMapUndergroundPreview.vue', () => ({
                 ]),
     },
 }))
-vi.mock('@/lab/seed-map/backend.ts', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@/lab/seed-map/backend')>()),
-    getSeedMapProfiles: async () => [
-        {
-            edition: 'java',
-            version: '26.3',
-            available: true,
-            dimensions: ['overworld', 'nether', 'end'],
-            ores: true,
-            undergroundMasks: [7, 3, 1],
-        },
-    ],
-    renderSeedMapTile: (request: SeedMapTileRequest) =>
-        new Promise((resolve) => backend.tiles.push({ request, resolve })),
-    getSeedMapSpawn: (seed: string) =>
-        new Promise((resolve) => backend.spawns.push({ seed, resolve })),
-    findSeedMapFeatures: backend.features,
-    scanSeedMapOres: backend.ores,
-}))
+vi.mock('@/lab/seed-map/backend.ts', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/lab/seed-map/backend')>()
+    return {
+        ...actual,
+        getSeedMapProfiles: async () => [
+            {
+                edition: 'java',
+                version: actual.SEED_MAP_DEFAULT_VERSION,
+                available: true,
+                dimensions: ['overworld', 'nether', 'end'],
+                ores: true,
+                undergroundMasks: [7, 3, 1],
+            },
+        ],
+        renderSeedMapTile: (request: SeedMapTileRequest) =>
+            new Promise((resolve) => backend.tiles.push({ request, resolve })),
+        getSeedMapSpawn: (seed: string) =>
+            new Promise((resolve) => backend.spawns.push({ seed, resolve })),
+        findSeedMapFeatures: backend.features,
+        scanSeedMapOres: backend.ores,
+    }
+})
 vi.mock('@modrinth/ui', async () => {
     const { defineComponent, h, ref } = await import('vue')
     const control = defineComponent({

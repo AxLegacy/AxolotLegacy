@@ -837,6 +837,36 @@ it.each(['keep all', 'remove one', 'cancel'] as const)(
     },
 )
 
+it('requires a choice between matching mod filenames and skips a damaged JAR', async () => {
+    const { flow } = setup()
+    vi.mocked(detectFileLock).mockResolvedValue([])
+    const paths = ['C:/one/Test.jar', 'C:/two/test.jar', 'C:/three/test.jar']
+    vi.mocked(classifyDroppedItem).mockImplementation(async (path) => ({
+        item_type: 'mod' as const,
+        file_path: path,
+    }))
+    vi.mocked(extractModMetadata).mockImplementation(async (path) => {
+        if (path === paths[2]) throw 'InvalidModJar'
+        return inspectedMod(path === paths[0] ? '{}' : null)
+    })
+    const show = vi.fn()
+    flow.unknownModModal.value = { show, hide: flow.cancelUnknownMod }
+    dropCallbacks.onBatchStart!(paths)
+    const items = flow.batchItems.value
+    await vi.waitFor(() => expect(flow.batchPhase.value).toBe('picking-instance'))
+    await flow.handleGenericInstall('instance')
+    await flow.handleConfirmDropConfirm('mod')
+    await vi.waitFor(() => expect(show).toHaveBeenCalledOnce())
+    expect(flow.unknownModFiles.value.map((file) => file.source)).toEqual(paths.slice(0, 2))
+    flow.confirmUnknownMod()
+    expect(flow.duplicateModNames.value).toBe(true)
+    flow.removeUnknownMod(items[0].id)
+    flow.confirmUnknownMod()
+    await vi.waitFor(() => expect(flow.batchPhase.value).toBe('idle'))
+    expect(items.map((item) => item.installState)).toEqual(['skipped', 'success', 'failed'])
+    expect(vi.mocked(add_project_from_path).mock.calls.map(([, path]) => path)).toEqual([paths[1]])
+})
+
 it('queues a second unknown mod while the first waits for confirmation', async () => {
     const { flow } = setup()
     const paths = ['C:/Downloads/first.jar', 'C:/Downloads/second.jar']

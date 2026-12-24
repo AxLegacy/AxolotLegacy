@@ -102,8 +102,12 @@ impl ChatModel {
                     .user_agent(crate::launcher_user_agent()),
             )?
             .build()?;
-        let token = read_credential(self.definition.id, API_KEY_CREDENTIAL)?
-            .unwrap_or_default();
+        let token = if self.definition.id == "openai-chatgpt" {
+            openai_auth::access_token().await?
+        } else {
+            read_credential(&self.config.provider_id, API_KEY_CREDENTIAL)?
+                .unwrap_or_default()
+        };
         if self.definition.auth_type == AiAuthType::ApiKey && token.is_empty() {
             return Err(input_error(format!(
                 "Configure credentials for {} before using LogAgent",
@@ -113,8 +117,9 @@ impl ChatModel {
         if self.config.protocol == AiProtocol::Google {
             return google::turn(self, &client, token, &turn, emit).await;
         }
-        if self.definition.id == "openai"
-            && openai_uses_responses(&self.model_id)
+        if self.definition.id == "openai-chatgpt"
+            || (self.definition.id == "openai"
+                && openai_uses_responses(&self.model_id))
         {
             return self.responses(&client, token, &turn, emit).await;
         }
@@ -250,7 +255,11 @@ impl ChatModel {
             "stream": true
         });
         if !tools.is_empty() {
-            body["tools"] = json!(tools);
+            body["tools"] = if self.definition.id == "openai-chatgpt" {
+                json!([{"type":"namespace","name":"axlegacy","description":"AxLegacy local diagnostic tools","tools":tools}])
+            } else {
+                json!(tools)
+            };
             body["tool_choice"] = json!("auto");
             body["parallel_tool_calls"] = json!(false);
         }
@@ -270,7 +279,7 @@ impl ChatModel {
     }
 }
 
-async fn parse_response_stream(
+pub(super) async fn parse_response_stream(
     response: reqwest::Response,
     emit: &(impl Fn(&str, &str) + Sync),
 ) -> crate::Result<ChatMessage> {

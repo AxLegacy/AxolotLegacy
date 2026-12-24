@@ -23,6 +23,7 @@ import {
     Button,
     Card,
     Combobox,
+    ConfirmModal,
     CopyCode,
     defineMessages,
     NavTabs,
@@ -37,6 +38,7 @@ import { useRoute } from 'vue-router'
 
 import hongshiIcon from '@/assets/multiplayer/hongshi.png'
 import terracottaIcon from '@/assets/multiplayer/terracotta.webp'
+import { useActionConfirmation } from '@/composables/useActionConfirmation'
 import { useMultiplayerSession } from '@/composables/useMultiplayerSession'
 import { hongshiErrorMessage } from '@/helpers/hongshi-messages'
 import {
@@ -53,6 +55,12 @@ import {
 } from '@/helpers/terracotta'
 
 const { formatMessage } = useVIntl()
+const {
+    modal: actionConfirm,
+    ask: askActionConfirmation,
+    onHide: dismissAction,
+    proceed: confirmAction,
+} = useActionConfirmation()
 const messages = defineMessages({
     host: { id: 'app.multiplayer.host', defaultMessage: 'Host' },
     join: { id: 'app.multiplayer.join', defaultMessage: 'Join' },
@@ -511,7 +519,7 @@ async function selectProvider(provider: MultiplayerProvider) {
     if (provider === selectedProvider.value || (provider === 'hongshi' && !hongshiSupported.value))
         return
     if (activeProvider.value && activeProvider.value !== provider) {
-        if (!window.confirm(formatMessage(messages.switchWarning))) return
+        if (!(await askActionConfirmation())) return
         if (!(await switchProvider(provider))) return
     }
     selectedProvider.value = provider
@@ -669,6 +677,14 @@ function submitJoin() {
 
 <template>
     <div class="flex min-h-0 w-full flex-1 flex-col gap-3">
+        <ConfirmModal
+            ref="actionConfirm"
+            :markdown="false"
+            :title="formatMessage(messages.host)"
+            :description="formatMessage(messages.switchWarning)"
+            :on-hide="dismissAction"
+            @proceed="confirmAction"
+        />
         <div class="flex min-w-0 flex-wrap items-center justify-end gap-3">
             <PopoutMenu placement="bottom-end">
                 <Button size="md" class="flex min-w-36 items-center gap-2"

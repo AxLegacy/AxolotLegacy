@@ -11,6 +11,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ModTranslationFilePicker from '@/components/lab/mod-translation/ModTranslationFilePicker.vue'
 import ModTranslationJobList from '@/components/lab/mod-translation/ModTranslationJobList.vue'
 import ModTranslationSettingsPanel from '@/components/lab/mod-translation/ModTranslationSettingsPanel.vue'
+import { getAIState, sharedAIState } from '@/helpers/ai'
 import { createAnalysisTask } from '@/helpers/analysis-task'
 import { analyzeMod } from '@/lab/mod-translation/backend'
 import { modTranslationMessages as messages } from '@/lab/mod-translation/i18n'
@@ -59,17 +60,35 @@ const analyzeElapsed = computed(() => {
     return Math.max(0, Math.floor((analyzeNow.value - analyzeStartedAt.value) / 1000))
 })
 
-const canStart = computed(
+const selectedProvider = computed(() =>
+    sharedAIState.value?.settings.enabled
+        ? sharedAIState.value.providers.find(
+              (provider) =>
+                  provider.provider_id === providerId.value && provider.available_for_requests,
+          )
+        : undefined,
+)
+const modelAvailable = computed(
     () =>
-        !!inputPath.value &&
-        !!providerId.value &&
         !!modelId.value &&
-        !starting.value &&
-        !analyzing.value,
+        selectedProvider.value?.models.some((model) => model.id === modelId.value && model.enabled),
+)
+watch(
+    [sharedAIState, selectedProvider, modelAvailable, providerId, modelId],
+    () => {
+        if (!sharedAIState.value) return
+        if (!selectedProvider.value) providerId.value = ''
+        if (!modelAvailable.value) modelId.value = ''
+    },
+    { immediate: true },
+)
+
+const canStart = computed(
+    () => !!inputPath.value && !!modelAvailable.value && !starting.value && !analyzing.value,
 )
 const startHint = computed(() => {
     if (!inputPath.value) return formatMessage(messages.startHint)
-    if (!providerId.value || !modelId.value) return formatMessage(messages.aiNotConfigured)
+    if (!modelAvailable.value) return formatMessage(messages.reselectAI)
     return formatMessage(messages.outputPath, { path: defaultOutputPath(inputPath.value) })
 })
 
@@ -131,8 +150,11 @@ async function startTranslation() {
     if (!canStart.value) return
     starting.value = true
     try {
+        await getAIState()
+        if (!modelAvailable.value) return
         await store.startTranslation()
     } catch (error) {
+        await getAIState().catch(() => undefined)
         handleError(new Error(errorMessage(error)))
     } finally {
         starting.value = false

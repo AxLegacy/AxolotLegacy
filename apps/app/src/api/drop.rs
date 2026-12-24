@@ -710,6 +710,37 @@ fn mod_sha256(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
+// Read entries to EOF so a valid central directory cannot hide corrupt payloads.
+fn validate_mod_jar(
+    bytes: &[u8],
+    cancellation: &CancellationToken,
+) -> Result<(), String> {
+    let invalid = || "InvalidModJar".to_owned();
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
+        .map_err(|_| invalid())?;
+    let mut buffer = [0u8; 64 * 1024];
+    let mut has_file = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index).map_err(|_| invalid())?;
+        has_file |= !entry.is_dir() && entry.size() > 0;
+        let mut remaining = entry.size();
+        loop {
+            if cancellation.is_cancelled() {
+                return Err("Operation cancelled".into());
+            }
+            let n = entry.read(&mut buffer).map_err(|_| invalid())?;
+            if n == 0 {
+                break;
+            }
+            remaining = remaining.checked_sub(n as u64).ok_or_else(invalid)?;
+        }
+        if remaining != 0 {
+            return Err(invalid());
+        }
+    }
+    has_file.then_some(()).ok_or_else(invalid)
+}
+
 /// Extract metadata and hash the same JAR bytes without installing the file.
 #[tracing::instrument(skip_all, level = "info")]
 #[tauri::command]
@@ -725,6 +756,7 @@ pub async fn drop_extract_mod_metadata(
                 &path,
                 &cancellation,
             )?);
+            validate_mod_jar(&bytes, &cancellation)?;
             let metadata = theseus::mod_metadata::extract_mod_metadata(&bytes)
                 .map(|meta| serde_json::to_string(&meta))
                 .transpose()
@@ -812,6 +844,27 @@ pub async fn drop_lookup_mod_hash(
 #[cfg(test)]
 mod reviewed_mod_tests {
     use super::*;
+
+    #[test]
+    fn validate_mod_archive_without_metadata() {
+        use std::io::Write;
+        let token = CancellationToken::new();
+        assert!(validate_mod_jar(b"not a jar", &token).is_err());
+        let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        writer
+            .start_file(
+                "example.class",
+                zip::write::SimpleFileOptions::default()
+                    .compression_method(zip::CompressionMethod::Stored),
+            )
+            .unwrap();
+        writer.write_all(b"payload").unwrap();
+        let mut bytes = writer.finish().unwrap().into_inner();
+        validate_mod_jar(&bytes, &token).unwrap();
+        let offset = bytes.windows(7).position(|w| w == b"payload").unwrap();
+        bytes[offset] ^= 1;
+        assert!(validate_mod_jar(&bytes, &token).is_err());
+    }
 
     #[test]
     fn reviewed_mod_snapshot_rejects_replaced_contents() {

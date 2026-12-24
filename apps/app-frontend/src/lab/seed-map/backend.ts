@@ -8,7 +8,7 @@ import type { SeedMapDimension } from './biomes.ts'
 import type { SeedMapFeature, SeedMapFeatureKind } from './features.ts'
 import type { SeedMapOreHit, SeedMapOreKind } from './ores.ts'
 
-export const SEED_MAP_ENGINE_REVISION = 'a49d5bc5b709e6e28b5a74daddb3efb382fba7bb'
+export const SEED_MAP_ENGINE_REVISION = 'c46948910da94c7a1cd4747ac1db78474dc1a531'
 
 export type SeedMapEdition = 'java' | 'java-large-biomes'
 
@@ -85,6 +85,7 @@ export type SeedMapOreScanChunk = {
 
 /** Canonical engine targets and saved-workspace compatibility aliases. */
 export const SEED_MAP_FALLBACK_VERSIONS: readonly string[] = [
+    '26.4',
     '26.3',
     '26.2',
     '26.1',

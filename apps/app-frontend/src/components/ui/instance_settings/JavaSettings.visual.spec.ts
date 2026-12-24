@@ -12,6 +12,7 @@ const fixture = vi.hoisted(() => ({
     memory: null as null | { maximum: number; automatic: boolean },
 }))
 
+vi.mock('@/components/ui/JavaStorageConfirmModal.vue', () => ({ default: { render: () => null } }))
 vi.mock('@modrinth/ui', async () => {
     const { defineComponent, h } = await import('vue')
     return {

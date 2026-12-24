@@ -7,6 +7,7 @@ import { type Component, computed } from 'vue'
 import { getLobeIconComponent, hasLobeIcon } from '@/data/lobeIconComponents'
 import { lobeAvatarBrands, lobeCombineBrands } from '@/data/lobeProviderIcons'
 
+import GlmZLogo from './GlmZLogo.vue'
 import HigressTextColor from './HigressTextColor.vue'
 
 const props = withDefaults(
@@ -95,6 +96,16 @@ const extraStyle = computed(() => ({
                     }"
                 />
             </span>
+            <GlmZLogo
+                v-else-if="brand === 'zhipu'"
+                class="lobe-brand-logo object-contain"
+                :style="{
+                    height: `${size * 0.85}px`,
+                    marginLeft: config.inverse ? `${logoMargin}px` : undefined,
+                    marginRight: config.inverse ? undefined : `${logoMargin}px`,
+                    width: `${size * 0.85}px`,
+                }"
+            />
             <component
                 :is="logoComponent"
                 v-else-if="logoComponent"

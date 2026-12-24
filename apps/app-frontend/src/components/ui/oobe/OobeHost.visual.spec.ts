@@ -59,7 +59,6 @@ const backend = vi.hoisted(() => ({
     }>,
     javaDefaults: [] as Array<{ parsed_version: number; path: string }>,
     externalJava: false,
-    acceptExternalJava: false,
     invoke: vi.fn(),
 }))
 
@@ -83,7 +82,6 @@ vi.mock('@/helpers/rendering/batch-skin-renderer.ts', () => ({
 vi.mock('@tauri-apps/plugin-dialog', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     open: async () => null,
-    confirm: async () => backend.acceptExternalJava,
 }))
 
 backend.invoke.mockImplementation(async (command: string, args?: Record<string, unknown>) => {
@@ -169,7 +167,6 @@ afterEach(() => {
     backend.javas = []
     backend.javaDefaults = []
     backend.externalJava = false
-    backend.acceptExternalJava = false
 })
 
 function i18n(locale: 'en-US' | 'zh-CN') {
@@ -1049,17 +1046,34 @@ it('requires approval before persisting an external Java choice during setup', a
         Array.from(document.querySelectorAll<HTMLElement>('.oobe-root [role="radio"]')).find(
             (entry) => entry.textContent?.includes(backend.javas[0]!.path),
         )
+    const confirmDialog = () =>
+        Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).find(
+            (entry) =>
+                !entry.classList.contains('oobe-root') &&
+                entry.textContent?.includes(backend.javas[0]!.path),
+        )
+    const dialogButton = (label: string) =>
+        Array.from(confirmDialog()?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(
+            (entry) => entry.textContent?.trim() === label,
+        )
     await waitFor(() => !!choice(), { label: 'external Java choice' })
     choice()!.click()
-    await flushPromises()
+    await waitFor(() => !!dialogButton('Cancel'), { label: 'external Java confirmation modal' })
+    dialogButton('Cancel')!.click()
+    await waitFor(() => !confirmDialog(), {
+        label: 'confirmation modal closed after cancel',
+    })
     expect(backend.javaDefaults).toEqual([])
     expect(events.complete).toEqual([])
     expect(backend.invoke).not.toHaveBeenCalledWith(
         'plugin:jre|approve_java_selection',
         expect.anything(),
     )
-    backend.acceptExternalJava = true
     choice()!.click()
+    await waitFor(() => !!dialogButton('Use this Java'), {
+        label: 'external Java confirmation modal reopened',
+    })
+    dialogButton('Use this Java')!.click()
     await waitFor(() => backend.javaDefaults.length === 1, { label: 'approved Java default' })
     expect(backend.invoke).toHaveBeenCalledWith('plugin:jre|approve_java_selection', {
         path: 'E:/portable/bin/javaw.exe',

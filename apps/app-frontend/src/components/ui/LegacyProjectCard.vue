@@ -62,8 +62,11 @@ const toTransparent = computed(() => {
 
 <template>
     <div
-        class="card-shadow bg-surface-2 rounded-xl overflow-clip cursor-pointer hover:brightness-90 transition-all"
+        class="card-shadow bg-surface-2 rounded-xl overflow-clip cursor-pointer border border-solid border-transparent transition-colors hover:border-surface-4 hover:bg-surface-3 focus-visible:border-surface-4 focus-visible:bg-surface-3"
+        role="link"
+        tabindex="0"
         @click="router.push(`/project/${project.slug}`)"
+        @keydown.enter.self.prevent="router.push(`/project/${project.slug}`)"
     >
         <div
             class="w-full aspect-[2/1] bg-cover bg-center bg-no-repeat"

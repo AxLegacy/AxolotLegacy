@@ -121,6 +121,10 @@ pub(super) fn ancient_city_resources(
             include_bytes!("assets/versions/26.3/ancient-city-layout.json.gz"),
             include_bytes!("assets/versions/26.3/ancient-city-blocks.json.gz"),
         )),
+        "26.4" => Some((
+            include_bytes!("assets/versions/26.4/ancient-city-layout.json.gz"),
+            include_bytes!("assets/versions/26.4/ancient-city-blocks.json.gz"),
+        )),
         _ => None,
     }
 }

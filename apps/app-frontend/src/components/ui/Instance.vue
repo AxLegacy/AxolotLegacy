@@ -246,9 +246,13 @@ onMounted(() => checkProcess())
             :class="
                 flat
                     ? 'px-2 py-2 hover:bg-surface-4'
-                    : 'card-shadow bg-surface-2 p-3 pl-4 hover:brightness-90'
+                    : 'card-shadow border border-solid border-transparent bg-surface-2 p-3 pl-4 hover:border-surface-4 hover:bg-surface-3 focus-visible:border-surface-4 focus-visible:bg-surface-3'
             "
+            role="button"
+            tabindex="0"
             @click="seeInstance"
+            @keydown.enter.self.prevent="seeInstance"
+            @keydown.space.self.prevent="seeInstance"
             @mouseenter="checkProcess"
         >
             <InstanceIcon
@@ -457,7 +461,11 @@ onMounted(() => checkProcess())
     </div>
     <div v-else-if="variant === 'library'">
         <div
-            class="group relative flex w-full cursor-pointer select-none flex-col items-start justify-end gap-3 overflow-clip rounded-[20px] border border-solid border-surface-4 bg-surface-3 p-3 text-left transition-[border-color,filter,transform] hover:border-surface-5 hover:brightness-110 active:scale-[0.98]"
+            class="group relative flex w-full cursor-pointer select-none flex-col items-start justify-end gap-3 overflow-clip rounded-[20px] border border-solid border-surface-4 bg-surface-2 p-3 text-left transition-[background-color,border-color,transform] hover:border-surface-5 hover:bg-surface-3 focus-visible:border-surface-5 focus-visible:bg-surface-3 active:scale-[0.98]"
+            role="button"
+            tabindex="0"
+            @keydown.enter.self.prevent="seeInstance"
+            @keydown.space.self.prevent="seeInstance"
             @click="seeInstance"
             @mouseenter="checkProcess"
         >
@@ -566,8 +574,12 @@ onMounted(() => checkProcess())
             :class="
                 flat
                     ? 'rounded-lg bg-transparent px-2 py-2 hover:bg-surface-4'
-                    : 'rounded-xl bg-surface-2 p-4'
+                    : 'rounded-xl border border-solid border-transparent bg-surface-2 p-4 transition-colors hover:border-surface-4 hover:bg-surface-3 focus-visible:border-surface-4 focus-visible:bg-surface-3'
             "
+            role="button"
+            tabindex="0"
+            @keydown.enter.self.prevent="seeInstance"
+            @keydown.space.self.prevent="seeInstance"
             @click="seeInstance"
             @mouseenter="checkProcess"
         >

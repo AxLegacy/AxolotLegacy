@@ -49,6 +49,7 @@ vi.mock('@/components/ui/JavaArgumentsInput.vue', () => ({
     default: { props: ['gcContext'], render: () => null },
 }))
 vi.mock('@/components/ui/JavaSelector.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/ui/JavaStorageConfirmModal.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/components/ui/MemoryAllocationDisplay.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/components/ui/settings/LogShareSettings.vue', () => ({
     default: { render: () => null },

@@ -116,3 +116,47 @@ it('does not attach the analysis or error of one file to the file picked after i
         wrapper.unmount()
     }
 })
+
+it('clears an invalid model or provider without selecting another supplier', async () => {
+    const { sharedAIState } = await import('@/helpers/ai')
+    setActivePinia(createPinia())
+    const store = useModTranslationStore()
+    store.inputPath = 'C:/mods/a.jar'
+    store.providerId = 'openai-chatgpt'
+    store.modelId = 'chosen'
+    const provider = {
+        provider_id: 'openai-chatgpt',
+        custom_name: null,
+        protocol: 'openai' as const,
+        enabled: true,
+        endpoint: 'https://api.openai.com/v1',
+        settings: {},
+        has_api_key: false,
+        configured_credentials: [],
+        oauth_connected: true,
+        available_for_requests: true,
+        models: [{ id: 'chosen', name: 'Chosen', enabled: true, source: 'remote' as const }],
+    }
+    sharedAIState.value = {
+        settings: { enabled: true },
+        catalog_source: '',
+        providers: [provider, { ...provider, provider_id: 'another-provider' }],
+    }
+    const wrapper = mount(LabModTranslation)
+    try {
+        await flushPromises()
+        expect(store.modelId).toBe('chosen')
+        sharedAIState.value.providers[0].models[0].enabled = false
+        await flushPromises()
+        expect(store.providerId).toBe('openai-chatgpt')
+        expect(store.modelId).toBe('')
+        expect(wrapper.text()).toContain('Select an available AI provider')
+        sharedAIState.value.providers[0].available_for_requests = false
+        await flushPromises()
+        expect(store.providerId).toBe('')
+        expect(store.modelId).toBe('')
+    } finally {
+        wrapper.unmount()
+        sharedAIState.value = null
+    }
+})

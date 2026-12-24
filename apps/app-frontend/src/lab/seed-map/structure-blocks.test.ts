@@ -31,6 +31,19 @@ const piece = (name: string, rotation = 0, id = 0): SeedMapStructurePiece => ({
     position: { x: -30_000_000, y: 0, z: 29_999_900 },
 })
 
+it('selects the 26.4 resource pack for block previews', () => {
+    const latestPack = JSON.parse(
+        gunzipSync(
+            readFileSync(new URL('./assets/versions/26.4/structures.json.gz', import.meta.url)),
+        ).toString(),
+    ) as StructureTemplatePack
+    expect(latestPack.version).toBe('26.4')
+    expect(latestPack.dataVersion).toBe(5136)
+    expect(seedMapStructureResourceVersion('26.4')).toBe('26.4')
+    expect(supportsStructureBlocks('26.4', 'end-city')).toBe(true)
+    expect(supportsStructureBlocks('26.4', 'ancient-city')).toBe(true)
+})
+
 it('bundled original 26.3 templates include every engine End city piece and ship', () => {
     expect(pack.schemaVersion).toBe(2)
     expect(pack.version).toBe('26.3')

@@ -3,11 +3,10 @@
 
 <script setup lang="ts">
 import { Combobox, type ComboboxOption, defineMessages, Toggle, useVIntl } from '@modrinth/ui'
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref } from 'vue'
 
 import AIIcon from '@/components/ui/settings/AIIcon.vue'
 import { type AIProviderDefinition, getAICatalog, getAIState, sharedAIState } from '@/helpers/ai'
-import { getTranslationSettings } from '@/helpers/translation'
 import type { ModTranslationOptions } from '@/lab/mod-translation/types.ts'
 
 const props = defineProps<{
@@ -74,8 +73,9 @@ const messages = defineMessages({
 })
 
 const configuredProviders = computed(() =>
-    (sharedAIState.value?.providers ?? []).filter(
-        (provider) => provider.enabled && provider.models.some((model) => model.enabled),
+    (sharedAIState.value?.settings.enabled ? sharedAIState.value.providers : []).filter(
+        (provider) =>
+            provider.available_for_requests && provider.models.some((model) => model.enabled),
     ),
 )
 const aiAvailable = computed(
@@ -107,40 +107,19 @@ const batchSizeOptions: ComboboxOption<string>[] = [
     { value: '80', label: '80' },
 ]
 
-watchEffect(() => {
-    const providers = configuredProviders.value
-    if (!providers.length) return
-    if (!providers.some((provider) => provider.provider_id === props.providerId)) {
-        const first = providers[0]
-        emit('update:providerId', first.provider_id)
-        emit('update:modelId', first.models.find((model) => model.enabled)?.id ?? '')
-    }
-})
-
 function selectProvider(value: string) {
     emit('update:providerId', value)
-    const provider = configuredProviders.value.find((item) => item.provider_id === value)
-    emit('update:modelId', provider?.models.find((model) => model.enabled)?.id ?? '')
+    emit('update:modelId', '')
 }
 
 async function loadDefaults() {
     try {
-        const [settingsResult, stateResult, catalogResult] = await Promise.allSettled([
-            withTimeout(getTranslationSettings(), AI_LOAD_TIMEOUT_MS),
+        const [stateResult, catalogResult] = await Promise.allSettled([
             withTimeout(getAIState(), AI_LOAD_TIMEOUT_MS),
             withTimeout(getAICatalog(), AI_LOAD_TIMEOUT_MS),
         ])
         if (catalogResult.status === 'fulfilled') aiCatalog.value = catalogResult.value
         aiLoadFailed.value = stateResult.status === 'rejected' && !sharedAIState.value
-        const settings = settingsResult.status === 'fulfilled' ? settingsResult.value : null
-        if (
-            settings?.ai_provider_id &&
-            settings.ai_model_id &&
-            (!props.providerId || !props.modelId)
-        ) {
-            emit('update:providerId', settings.ai_provider_id)
-            emit('update:modelId', settings.ai_model_id)
-        }
     } finally {
         loading.value = false
     }
