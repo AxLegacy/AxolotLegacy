@@ -1,5 +1,5 @@
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
-
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # macOS Intel（x86-64）自行编译安装包指南
@@ -179,5 +179,5 @@ Xcode 自带的 macOS SDK 同时包含两种架构的系统库，配合 `ld64.ll
 ## 参考
 
 - 仓库贡献与环境说明：[CONTRIBUTING.md](../CONTRIBUTING.md)
-- 官方发布构建流程（供对照 CI 参数）：[.github/workflows/axolotl-release.yml](../.github/workflows/axolotl-release.yml)
+- 官方发布构建流程（CI 仅构建 ARM64 目标，供对照打包参数）：[.github/workflows/axolotl-release.yml](../.github/workflows/axolotl-release.yml)
 - Tauri 2 打包文档：[https://v2.tauri.app/distribute/](https://v2.tauri.app/distribute/)

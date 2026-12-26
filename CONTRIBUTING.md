@@ -1,4 +1,5 @@
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # 贡献指南 (Contributing)
@@ -115,21 +116,21 @@ Remove-Item -Recurse -Force target\debug
 
 持久化按数据职责划分，新增数据应先选择权威来源，再决定是否需要数据库事务：
 
-| 数据 | 权威来源 | 故障边界 |
-| --- | --- | --- |
-| 实例身份、内容集、实际安装来源与归属、共享文件引用 | `data/system.db` 协调的 `data/instances.db` 和 `data/storage.db` | 核心事务必须整体提交；未知关系暂停对应修改与清理 |
-| 跨平台项目映射、资源类型和别名 | `data/resources.db` | 独立连接池；不可用时仍可读取实际安装的平台身份。项目确认依据只用于验证，不落盘 |
-| 启动器设置、个性化、同步开关、资源偏好 | `data/settings/*.json` | 部署层与本机层的优先级不变；运行时不建立 SQL 配置副本 |
-| 账户元数据与当前账户 | `data/accounts/` | 凭据使用系统密钥库；旧账户凭据移交失败时保留身份并要求重新登录 |
-| 遥测身份、心跳及有界待发送队列 | `data/telemetry/` | 不可用仅影响遥测 |
-| 截图身份、分组、排序、皮肤关系 | `data/media/` | 截图本体仍在游戏的 `screenshots/`，列表扫描目录属性 |
-| 世界展示选择、资源收藏、实例置顶、分享记录、加入历史 | `data/user-state/` 下分领域 JSON | 单份文档损坏不清空其他领域；分享删除凭据不写入 JSON |
-| 实例与收藏分组 | `data/groups/` | 分组与成员关系由独立文档保存 |
-| 共享选项、服务器列表、快捷栏、命令历史及投影检查点 | `data/sync/` 的不可变文件与发布日志 | 原生文件保留未知字段；运行中不覆盖受保护的实例文件 |
-| 文件操作恢复依据 | 每实例 `.axolotl/operations/` 中的独立记录与附件 | 外部关联实例使用 `data/recovery/operations/`，不写外部游戏目录 |
-| 每日游玩历史 | `data/records.db` | 独立打开；不可用不阻止实例加载或启动 |
-| 平台查询结果、文件识别、指纹和具体文件匹配 | `cache/resources.db` | 可重建；同一个项目的不同文件仍需各自验证 |
-| 通用派生数据、可选任务历史 | `cache/derived.db` 和 `cache/operations-history.db` | 可重建或丢弃；不承担资源身份、所有权或恢复职责 |
+| 数据                                                 | 权威来源                                                         | 故障边界                                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 实例身份、内容集、实际安装来源与归属、共享文件引用   | `data/system.db` 协调的 `data/instances.db` 和 `data/storage.db` | 核心事务必须整体提交；未知关系暂停对应修改与清理                               |
+| 跨平台项目映射、资源类型和别名                       | `data/resources.db`                                              | 独立连接池；不可用时仍可读取实际安装的平台身份。项目确认依据只用于验证，不落盘 |
+| 启动器设置、个性化、同步开关、资源偏好               | `data/settings/*.json`                                           | 部署层与本机层的优先级不变；运行时不建立 SQL 配置副本                          |
+| 账户元数据与当前账户                                 | `data/accounts/`                                                 | 凭据使用系统密钥库；旧账户凭据移交失败时保留身份并要求重新登录                 |
+| 遥测身份、心跳及有界待发送队列                       | `data/telemetry/`                                                | 不可用仅影响遥测                                                               |
+| 截图身份、分组、排序、皮肤关系                       | `data/media/`                                                    | 截图本体仍在游戏的 `screenshots/`，列表扫描目录属性                            |
+| 世界展示选择、资源收藏、实例置顶、分享记录、加入历史 | `data/user-state/` 下分领域 JSON                                 | 单份文档损坏不清空其他领域；分享删除凭据不写入 JSON                            |
+| 实例与收藏分组                                       | `data/groups/`                                                   | 分组与成员关系由独立文档保存                                                   |
+| 共享选项、服务器列表、快捷栏、命令历史及投影检查点   | `data/sync/` 的不可变文件与发布日志                              | 原生文件保留未知字段；运行中不覆盖受保护的实例文件                             |
+| 文件操作恢复依据                                     | 每实例 `.axolotl/operations/` 中的独立记录与附件                 | 外部关联实例使用 `data/recovery/operations/`，不写外部游戏目录                 |
+| 每日游玩历史                                         | `data/records.db`                                                | 独立打开；不可用不阻止实例加载或启动                                           |
+| 平台查询结果、文件识别、指纹和具体文件匹配           | `cache/resources.db`                                             | 可重建；同一个项目的不同文件仍需各自验证                                       |
+| 通用派生数据、可选任务历史                           | `cache/derived.db` 和 `cache/operations-history.db`              | 可重建或丢弃；不承担资源身份、所有权或恢复职责                                 |
 
 首次升级只读选取旧 `app.db`、`release/app.db` 或 `beta/app.db`，从一致快照直接导入最终布局。两个旧渠道同时存在时选取现有渠道，保留另一个渠道的原始文件；跨渠道冲突不自动合并。各领域写入后独立校验并发布接管回执，失败后可以重试未完成的领域。已接管的持久数据缺失或损坏时，不重新打开旧库复活已删除的数据。此前开发版的多库目录没有正式升级路径。
 
@@ -212,14 +213,15 @@ node scripts/axolotl/downgrade-app-db.mjs --suffix pr538 --to 20260903120000 --a
 
 ## 仓库范围
 
-Axolotl 的产品改动主要位于：
+Axolotl Legacy 的产品改动主要位于：
 
 - `apps/app-frontend`
 - `apps/app`
+- `apps/installer-ui`
 - `packages/app-lib`
-- 上述包所需的共享 UI 与资源包
+- 上述包所需的共享 UI、MCP/可观测性与资源包
 
-本仓库**不包含** Modrinth 网站、Labrinth API 或其运营服务源码。桌面端保留对 Modrinth 公共 API 的客户端兼容；如果需要参考上游实现，请仅手动挑选与 Axolotl 产品相关的改动，避免直接合并无关代码。
+本仓库**不包含** Modrinth 网站、Labrinth API 或其运营服务源码。桌面端保留对 Modrinth 公共 API 的客户端兼容；如果需要参考上游实现，请仅手动挑选与 Axolotl Legacy 产品相关的改动，避免直接合并无关代码。
 
 ## 发布新版本
 
@@ -228,7 +230,7 @@ Axolotl 的产品改动主要位于：
 打标签并推送到远端即可触发发布工作流：
 
 ```powershell
-git tag -a v1.2.3 -m "Axolotl Launcher 1.2.3"
+git tag -a v1.2.3 -m "Axolotl Legacy 1.2.3"
 git push origin v1.2.3
 ```
 

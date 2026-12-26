@@ -1,7 +1,11 @@
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-# Axolotl telemetry worker
+# Telemetry Worker (Upstream Legacy Infrastructure)
+
+> [!NOTE]
+> **Status in Axolotl Legacy**: Official **Axolotl Legacy** desktop builds disable telemetry uploads by default (no `THESEUS_TELEMETRY_ENDPOINT` is configured, and upstream telemetry domains are blocked by `scripts/axolotl/brand-guard.mjs`). This Cloudflare Worker package is retained from upstream Axolotl Launcher for reference and optional self-hosted deployments. If you deploy your own instance, replace the upstream custom domain and `database_id` in `wrangler.toml` with your own Cloudflare resources.
 
 This Worker accepts only opted-in launcher heartbeat batches. It stores anonymous usage metadata in D1; error reports and error context are not accepted or persisted.
 

@@ -10,7 +10,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢你帮助改进 Axolotl Legacy！为了让我们快速定位问题，请按下方 **4 项信息**尽量完整填写。
+        感谢你帮助改进 Axolotl Legacy！为了让我们快速定位问题，请先阅读 [如何提交一份有效的 Bug Issue](https://github.com/AxLegacy/AxolotLegacy/blob/main/docs/bug-report-guide.md)，并按下方 **4 项信息**尽量完整填写。
         如果只是使用配置疑问或日常排错，欢迎前往 [Discussions 问答求助](https://github.com/AxLegacy/AxolotLegacy/discussions/categories/%E9%97%AE%E7%AD%94%E6%B1%82%E5%8A%A9) 提问。
         上传截图或日志前，请务必隐藏账号、API Key、访问令牌等敏感隐私信息。
 

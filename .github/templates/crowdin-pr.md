@@ -1,7 +1,8 @@
 <!-- SPDX-FileCopyrightText: Rinth, Inc. and Modrinth contributors -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
-This pull request is created according to the `.github/workflows/i18n-pull.yml` file.
-
-- 🌐 [Contribute to translations on Crowdin](https://translate.modrinth.com/)
-- 🔄 [Dispatch this workflow again to update this PR](https://github.com/Modrinth/code/actions/workflows/i18n-pull.yml)
+> [!NOTE]
+> Archived upstream Crowdin pull-request template. Axolotl Legacy does not run an external Crowdin sync workflow; localization catalogs (`apps/app-frontend/src/locales/` and `packages/ui/src/locales/`) are maintained directly in this repository (while root `crowdin.yml` is retained for local `i18n-icu-contract` catalog tooling).
+>
+> See [standards/frontend/INTERNATIONALIZATION.md](../../standards/frontend/INTERNATIONALIZATION.md) and run `pnpm axolotl:i18n-check` when updating translations.

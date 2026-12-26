@@ -1,6 +1,6 @@
 # Copying
 
-The source code of Modrinth's UI library is licensed under the GNU General Public License, Version 3 only, which is provided in the file [LICENSE](./LICENSE). However, some files listed below are licensed under a different license.
+The source code of this shared UI library (derived from Modrinth's UI library and upstream Axolotl Launcher, with community fork modifications Copyright © 2026 AxLegacy Community) is licensed under the GNU General Public License, Version 3 only, which is provided in the file [LICENSE](./LICENSE). However, some files listed below are licensed under a different license.
 
 ## Modrinth logo
 

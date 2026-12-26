@@ -1,13 +1,14 @@
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # Observability and OTLP
 
-Axolotl exports traces, metrics, and structured events through the OpenTelemetry
+Axolotl Legacy exports traces, metrics, and structured events through the OpenTelemetry
 Protocol (OTLP). Export is **off by default** and is currently a developer /
 diagnostics facility, not a user-facing privacy setting. It shares no endpoint
-or consent with the existing anonymous heartbeat in
-`packages/app-lib/src/telemetry.rs`.
+or consent with the optional anonymous heartbeat module in
+`packages/app-lib/src/telemetry.rs` (which is also disabled by default unless `THESEUS_TELEMETRY_ENDPOINT` is configured).
 
 ## Turning it on
 

@@ -1,5 +1,6 @@
 <!-- SPDX-FileCopyrightText: Rinth, Inc. and Modrinth contributors -->
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # Axolotl Legacy Monorepo
@@ -10,24 +11,30 @@ Axolotl Legacy contains a Vue 3 desktop frontend and a Rust / Tauri shell. Turbo
 
 Read the applicable instruction files before editing, even when your session starts at the repository root. Root rules apply everywhere; more specific files refine rules for their subtree. For a change spanning packages, read each affected package's instructions. Links are relative to the file containing them.
 
-| Changed area                                                    | Read                                                                                   |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Desktop frontend, routes, providers, settings                   | [apps/app-frontend/AGENTS.md](apps/app-frontend/AGENTS.md)                             |
-| Desktop shell, native IPC commands/callers, build and packaging | [apps/app/AGENTS.md](apps/app/AGENTS.md)                                               |
-| Shared UI, layouts and DI contracts                             | [packages/ui/AGENTS.md](packages/ui/AGENTS.md)                                         |
-| API client                                                      | [packages/api-client/AGENTS.md](packages/api-client/AGENTS.md)                         |
-| Desktop runtime, persistence, migrations or downgrade tooling   | [packages/app-lib/AGENTS.md](packages/app-lib/AGENTS.md)                               |
-| Adding, changing or removing a launcher setting or its document | [.agents/skills/launcher-settings/SKILL.md](.agents/skills/launcher-settings/SKILL.md) |
-| Any frontend implementation                                     | [Frontend development](standards/frontend/DEVELOPMENT.md)                              |
-| Agent instructions, Skills or their validation                  | [.agents/AGENTS.md](.agents/AGENTS.md)                                                 |
-| Agent delivery: commits, pushes, PRs, reviews, archiving        | [REVIEW.md](REVIEW.md)                                                                 |
+| Changed area                                                              | Read                                                                                   |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Desktop frontend, routes, providers, settings                             | [apps/app-frontend/AGENTS.md](apps/app-frontend/AGENTS.md)                             |
+| Desktop shell, native IPC commands/callers, Windows installer & packaging | [apps/app/AGENTS.md](apps/app/AGENTS.md)                                               |
+| Shared UI, layouts and DI contracts                                       | [packages/ui/AGENTS.md](packages/ui/AGENTS.md)                                         |
+| API client                                                                | [packages/api-client/AGENTS.md](packages/api-client/AGENTS.md)                         |
+| Desktop runtime, persistence, migrations or downgrade tooling             | [packages/app-lib/AGENTS.md](packages/app-lib/AGENTS.md)                               |
+| Deep-link URL protocol (`axlegacy://`)                                    | [standards/DEEP_LINKS.md](standards/DEEP_LINKS.md)                                     |
+| Theme packs and isolated theme-page bridge                                | [docs/theme-packs.md](docs/theme-packs.md)                                             |
+| Observability, OTLP export and local observability MCP                    | [docs/observability.md](docs/observability.md)                                         |
+| Adding, changing or removing a launcher setting or its document           | [.agents/skills/launcher-settings/SKILL.md](.agents/skills/launcher-settings/SKILL.md) |
+| Any frontend implementation                                               | [Frontend development](standards/frontend/DEVELOPMENT.md)                              |
+| Agent instructions, Skills or their validation                            | [.agents/AGENTS.md](.agents/AGENTS.md)                                                 |
+| Agent delivery: commits, pushes, PRs, reviews, archiving                  | [REVIEW.md](REVIEW.md)                                                                 |
 
 ## Repository Map
 
-- `apps/app-frontend`: desktop Vue frontend; `apps/app`: Tauri shell.
+- `apps/app-frontend`: desktop Vue frontend; `apps/app`: Tauri shell; `apps/installer-ui`: standalone Windows modern installer and portable updater UI.
+- `apps/telemetry-worker`, `apps/telemetry-dashboard`: inherited Cloudflare Worker and dashboard configuration for opt-in heartbeat telemetry (disabled by default in Axolotl Legacy builds).
 - `packages/ui`, `assets`, `utils`: shared components, theme assets and utilities.
-- `packages/api-client`: public content-service API client; `packages/app-lib`: desktop runtime library.
-- `packages/content-management`: provider-neutral resource and installation models.
+- `packages/api-client`: public content-service API client; `packages/app-lib`: desktop runtime library (`theseus`).
+- `packages/content-management`: provider-neutral resource and installation models; `packages/server`: shared Minecraft dedicated server configuration schemas, log parsing and download resolution.
+- `packages/launcher-tools`, `launcher-mcp`: launcher tool contracts and local loopback MCP server.
+- `packages/launcher-observability`, `launcher-observability-mcp`: transport-free observability contract and local diagnostics MCP server.
 - `packages/daedalus`, `async-minecraft-ping`: Minecraft metadata and server ping.
 - `packages/path-util`, `tooling-config`: shared paths and tooling.
 
@@ -42,11 +49,11 @@ A setting is composed from the build default, a deployment's documents and the m
 - Give new first-party source files these SPDX fields, using their native comment syntax and keeping any required shebang or frontmatter first.
 
   ```text
-  // SPDX-FileCopyrightText: 2026 Axolotl Team
+  // SPDX-FileCopyrightText: 2026 AxLegacy Community
   // SPDX-License-Identifier: GPL-3.0-only
   ```
 
-- Keep existing upstream copyright holders, notices and license terms on imported and derived work. Attribute Axolotl contributions alongside the upstream copyright when both apply. Follow the existing license of packages with separate terms.
+- Keep existing upstream copyright holders (`Rinth, Inc. and Modrinth contributors`, `2026 Axolotl Team`, `Garbage Human Studio`, etc.), notices and license terms on imported and derived work. Attribute `2026 AxLegacy Community` (or `2026 Axolotl Team` on inherited upstream files) alongside upstream copyrights when both apply. Follow the existing license of packages with separate terms.
 - Use [REUSE.toml](REUSE.toml) or an adjacent `.license` file for strict JSON, generated files and other files that cannot carry a stable header. Keep annotations narrow enough that missing headers on new source files still fail CI. Use external metadata for historical migrations to preserve their checksums.
 - Add the corresponding license text under [`LICENSES/`](LICENSES/) when introducing a new SPDX identifier or `LicenseRef`. Check third-party provenance before recording the owner and terms.
 - Run `python scripts/axolotl/check-spdx.py` after adding files or changing licensing metadata. Install the CI version with `python -m pip install reuse==6.3.0`. The [Repository checks workflow](.github/workflows/repo-check.yml) uses the same REUSE check on pull requests and pushes to `main`.

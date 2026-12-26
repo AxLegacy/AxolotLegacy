@@ -1,9 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-FileCopyrightText: 2026 AxLegacy Community -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 
 # REVIEW.md — Agent commit, push, review and archiving discipline
 
-> This file is the single home for **all Agent delivery work** in the Axolotl repository: commits, pushes, pull requests, commit and PR messages, code review, self-review, workflow reuse and archiving of carried-over work.
+> This file is the single home for **all Agent delivery work** in the Axolotl Legacy repository: commits, pushes, pull requests, commit and PR messages, code review, self-review, workflow reuse and archiving of carried-over work.
 > Read it before starting. It works **together with** [AGENTS.md](AGENTS.md) and the `AGENTS.md` files of the subdirectories and does not replace them; technical standards are in [standards/](standards/README.md), environment setup in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 1. Scope and priority

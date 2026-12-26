@@ -1,10 +1,10 @@
 # Copying
 
-Axolotl Launcher's backend is a modified version of Modrinth App's backend. It is licensed under the GNU General Public License, Version 3 only, provided in [LICENSE](./LICENSE).
+Axolotl Legacy's backend (`theseus`) is a community-maintained fork of upstream Axolotl Launcher's backend, derived from Modrinth App's backend. It is licensed under the GNU General Public License, Version 3 only, provided in [LICENSES/GPL-3.0-only.txt](../../LICENSES/GPL-3.0-only.txt).
 
-Copyright for the original work remains with Rinth, Inc. and the original contributors. Axolotl modifications are Copyright © 2026 Garbage Human Studio and were developed by Mystic Stars.
+Copyright for the original work remains with Rinth, Inc. and the original contributors. Upstream Axolotl modifications are Copyright © 2026 Garbage Human Studio and were developed by Mystic Stars. Axolotl Legacy community fork modifications are Copyright © 2026 AxLegacy Community.
 
-Axolotl Launcher is an independent, unofficial client. Modrinth is a trademark of Rinth, Inc. and is referenced only to identify API and file-format compatibility. Axolotl Launcher is not affiliated with or endorsed by Rinth, Inc.
+Axolotl Legacy is an independent, unofficial client maintained separately from upstream Axolotl Launcher. Modrinth is a trademark of Rinth, Inc. and is referenced only to identify API and file-format compatibility. Axolotl Legacy is not affiliated with or endorsed by Rinth, Inc.
 
 ## AI integration attribution
 

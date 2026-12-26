@@ -1,6 +1,6 @@
 # Copying
 
-This directory builds a web demo of Axolotl Launcher's frontend. The demo's code is part of the frontend and is covered by its [COPYING](../COPYING.md) and [LICENSE](../LICENSE).
+This directory builds a web demo of Axolotl Legacy's frontend (inherited from upstream Axolotl Launcher). The demo's code is part of the frontend and is covered by its [COPYING](../COPYING.md) and [LICENSE](../LICENSE).
 
 ## Third-party content shown in the demo
 
