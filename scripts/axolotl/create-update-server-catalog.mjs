@@ -24,9 +24,14 @@ const release = JSON.parse(fs.readFileSync(releasePath, 'utf8'))
 verifyRelease(release, tag, { published: true })
 
 function updaterTargets(filename) {
-    return (
-        manifestTargets.find((target) => filename.endsWith(target.assetSuffix))?.platforms ?? null
+    const target = manifestTargets.find(
+        (candidate) =>
+            filename.endsWith(candidate.assetSuffix) ||
+            (candidate.legacyAssetSuffixes ?? []).some((suffix) => filename.endsWith(suffix)),
     )
+    if (!target) return null
+    if (filename.endsWith('_universal.app.tar.gz')) return ['darwin-aarch64', 'darwin-x86_64']
+    return target.platforms
 }
 
 function describe(filename) {

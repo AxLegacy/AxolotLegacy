@@ -208,7 +208,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             node scripts/axolotl/package-windows.mjs --profile release --output target/release-assets/upload
           else
-            pnpm --filter @modrinth/app tauri bundle --ci --config tauri-release.conf.json --config tauri-updater.conf.json
+            pnpm --filter @modrinth/app tauri bundle --ci --bundles deb,rpm --config tauri-release.conf.json --config tauri-updater.conf.json
             node scripts/axolotl/stage-release-assets.mjs --input target/release/bundle --output target/release-assets/upload --platform linux --sign-packages
           fi
       - name: Upload release assets
@@ -226,8 +226,6 @@ jobs:
         include:
           - runner: macos-26
             target: aarch64-apple-darwin
-          - runner: macos-26-intel
-            target: x86_64-apple-darwin
     runs-on: ${{ matrix.runner }}
     env:
       SQLX_OFFLINE: true
@@ -259,8 +257,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  macos-universal:
-    name: Package macOS universal
+  macos-package:
+    name: Package macOS ARM64
     needs: [preflight, macos-build]
     runs-on: macos-26
     env:
@@ -282,20 +280,15 @@ jobs:
         with:
           name: macos-aarch64-apple-darwin
           path: target/macos-input/aarch64-apple-darwin
-      - name: Download macOS x64 build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: macos-x86_64-apple-darwin
-          path: target/macos-input/x86_64-apple-darwin
       - name: Set release version
         run: node scripts/axolotl/set-version.mjs "${{ github.ref_name }}"
-      - name: Merge architectures and package signed updater
+      - name: Package ARM64 DMG and stage release assets
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          node scripts/axolotl/package-macos-universal.mjs
-          node scripts/axolotl/stage-release-assets.mjs --input target/universal-apple-darwin/release/bundle --output target/release-assets/upload --platform macos
+          node scripts/axolotl/package-macos-arm64.mjs
+          node scripts/axolotl/stage-release-assets.mjs --input target/aarch64-apple-darwin/release/bundle --output target/release-assets/upload --platform macos
       - name: Upload macOS release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -330,11 +323,11 @@ jobs:
   verify-and-publish:
     name: Verify and publish existing assets
     # Waits for the web demo so the mirrors copy it, but its result does not gate publication.
-    needs: [build, macos-universal, web-demo]
+    needs: [build, macos-package, web-demo]
     if: >-
       ${{ !cancelled() &&
           (github.event_name == 'workflow_dispatch' ||
-           (github.event_name == 'push' && needs.build.result == 'success' && needs.macos-universal.result == 'success')) }}
+           (github.event_name == 'push' && needs.build.result == 'success' && needs.macos-package.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:

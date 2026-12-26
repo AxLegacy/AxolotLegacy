@@ -30,39 +30,59 @@ export const ANNOUNCEMENT_CHANGE_TYPES: readonly AnnouncementChangeType[] = [
 
 export const launcherAnnouncements: readonly LauncherAnnouncement[] = [
     {
-        id: 'launcher-legacy-1.0.0',
-        version: '1.0.0',
-        publishedAt: '2026-12-20',
+        id: 'launcher-1.0.0-beta.1',
+        version: '1.0.0-beta.1',
+        publishedAt: '2026-12-25',
         title: {
-            'en-US': 'Axolotl Legacy 1.0.0',
-            'zh-CN': 'Axolotl Legacy 1.0.0',
+            'en-US': 'Axolotl Legacy 1.0.0-beta.1 (Beta 1.0)',
+            'zh-CN': 'Axolotl Legacy 1.0.0-beta.1 (Beta 1.0)',
         },
         notes: {
             'en-US':
-                'Axolotl Legacy is a community-maintained continuation of the Tauri-based Axolotl Launcher v1 architecture, maintained independently by AxLegacy Community.',
+                'Axolotl Legacy is a community-maintained continuation of the Tauri-based Axolotl Launcher v1 architecture, maintained independently by AxLegacy Community. This Beta 1.0 preview is published while official Microsoft/Mojang OAuth application approval and SignPath Foundation Windows code signing are pending; Windows SmartScreen may prompt on unsigned installers, and SHA-256 digests are provided on GitHub Releases.',
             'zh-CN':
-                'Axolotl Legacy 是基于 Tauri 架构的 Axolotl Launcher v1 社区维护分支，由 AxLegacy Community 独立维护。',
+                'Axolotl Legacy 是基于 Tauri 架构的 Axolotl Launcher v1 社区维护分支，由 AxLegacy Community 独立维护。当前版本为首个公开测试版（Beta 1.0），由于官方 Microsoft / Mojang OAuth 白名单审核与 SignPath Foundation Windows 代码签名仍在申请中，Windows 首次运行安装包可能出现未签名提示，可在 GitHub Releases 核对 SHA-256 校验值。',
         },
         changes: {
             added: [
                 {
                     'en-US':
-                        'Established independent Axolotl Legacy identity, golden Axolotl visual branding, isolated data directory, and dedicated axlegacy:// deep-link scheme.',
+                        'Added remote VPS management so players can manage their Java environments and create or configure server instances directly inside the launcher.',
                     'zh-CN':
-                        '确立独立的 Axolotl Legacy 品牌标识、金色美西螈视觉主题、独立数据目录与专属 axlegacy:// 协议。',
+                        '添加了远程 VPS 管理功能，玩家现在可以在启动器内管理自己的 Java 环境，创建与配置实例了。',
                 },
                 {
                     'en-US':
-                        'Added automatic detection of upstream Axolotl Launcher v1 installations for one-click instance import.',
+                        'Added an upstream Axolotl Launcher v1 migration wizard in onboarding and settings with Windows registry detection and selective import of instances, accounts, settings, theme packs, and local skins.',
                     'zh-CN':
-                        '新增自动探测上游官方 Axolotl Launcher v1 数据目录，方便老用户一键导入实例。',
+                        '在首次引导与设置页新增上游 Axolotl Launcher v1 迁移向导，支持 Windows 注册表路径自动探测及按需迁移实例、账户、设置、主题包与本地皮肤。',
+                },
+                {
+                    'en-US': 'Added Minecraft 26.4 seed-map generation support.',
+                    'zh-CN': '新增 Minecraft 26.4 种子地图生成支持。',
                 },
             ],
             changed: [
                 {
                     'en-US':
-                        'Disabled upstream telemetry uploads and disconnected official Axolotl update and announcement endpoints.',
-                    'zh-CN': '停用上游遥测上报，并断开官方 Axolotl 更新与公告服务器地址。',
+                        'Streamlined built-in AI provider presets to seven curated providers while making custom providers easy to add.',
+                    'zh-CN': '缩减 AI 服务商预设至 7 个，另可方便地添加自定义服务商。',
+                },
+                {
+                    'en-US': 'Removed the skin editor and restored the AI mod translation feature.',
+                    'zh-CN': '移除皮肤编辑器，回调了 AI 翻译模组功能。',
+                },
+                {
+                    'en-US':
+                        'Switched to an independent Axolotl Legacy identity, golden Axolotl visual branding, isolated data directory, and dedicated axlegacy:// deep-link scheme.',
+                    'zh-CN':
+                        '换用了独立的 Axolotl Legacy 品牌标识、金色美西螈视觉主题、独立数据目录与专属 axlegacy:// 协议。',
+                },
+                {
+                    'en-US':
+                        'Disabled upstream telemetry uploads and disconnected official Axolotl update and announcement endpoints; independent community services will be established in future updates.',
+                    'zh-CN':
+                        '停用上游遥测上报，断开官方 Axolotl 更新与公告服务器地址，之后会重新设立独立的相关服务。',
                 },
             ],
         },

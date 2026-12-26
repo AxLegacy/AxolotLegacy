@@ -33,6 +33,7 @@ export function verifyUpdateManifest(manifest, tag, source = 'github', release) 
         if (target.arm64 && !arm64) continue
         for (const platform of target.platforms) {
             const update = manifest.platforms?.[platform]
+            if (target.optional && update === undefined) continue
             if (
                 !update ||
                 typeof update.signature !== 'string' ||
@@ -46,7 +47,8 @@ export function verifyUpdateManifest(manifest, tag, source = 'github', release) 
             }
             const filename = decodeURIComponent(new URL(update.url).pathname.split('/').at(-1))
             verifyAssetUrl(update.url, tag, filename, source)
-            if (!filename.endsWith(target.assetSuffix)) {
+            const allowedSuffixes = [target.assetSuffix, ...(target.legacyAssetSuffixes ?? [])]
+            if (!allowedSuffixes.some((suffix) => filename.endsWith(suffix))) {
                 throw new Error(`Unexpected updater artifact for ${platform}: ${filename}`)
             }
         }

@@ -59,7 +59,7 @@ test('website recovery records asset names with SHA-256, preserves newer downloa
         JSON.stringify(
             release('v1.11.0', [
                 asset('v1.11.0', 'Axolotl_1.11.0_x64-setup.exe', 'b'),
-                asset('v1.11.0', 'Axolotl_1.11.0_universal.dmg', 'c'),
+                asset('v1.11.0', 'Axolotl_1.11.0_aarch64.dmg', 'c'),
             ]),
         ),
     )
@@ -69,7 +69,7 @@ test('website recovery records asset names with SHA-256, preserves newer downloa
     assert.equal(written.tag_name, 'v1.11.0')
     assert.deepEqual(written.assets, [
         { name: 'Axolotl_1.11.0_x64-setup.exe', sha256: 'b'.repeat(64) },
-        { name: 'Axolotl_1.11.0_universal.dmg', sha256: 'c'.repeat(64) },
+        { name: 'Axolotl_1.11.0_aarch64.dmg', sha256: 'c'.repeat(64) },
     ])
     assert.match(newer.stdout, /\(2 assets\)/)
 

@@ -24,8 +24,10 @@ export function stageReleaseAssets(
     const destination = path.resolve(root, output)
     const suffixes =
         platform === 'linux'
-            ? ['.deb', '.rpm', '.AppImage', '.AppImage.tar.gz']
-            : ['.dmg', '.app.tar.gz']
+            ? ['.deb', '.rpm']
+            : updaterEnabled
+              ? ['.dmg', '.app.tar.gz']
+              : ['.dmg']
     const inputDirectory = path.resolve(root, input)
     const selected = fs
         .readdirSync(inputDirectory, { withFileTypes: true })
@@ -40,9 +42,6 @@ export function stageReleaseAssets(
                 )
                 .map((file) => path.join(directory, file.name))
         })
-    if (!updaterEnabled) {
-        suffixes.splice(suffixes.indexOf(platform === 'linux' ? '.AppImage.tar.gz' : '.app.tar.gz'), 1)
-    }
     for (const suffix of suffixes) {
         if (selected.filter((file) => file.endsWith(suffix)).length !== 1) {
             throw new Error(`Expected exactly one ${suffix} artifact`)
@@ -53,7 +52,7 @@ export function stageReleaseAssets(
         if (updaterEnabled && packageFile && signPackages) signPackage(file)
         if (
             updaterEnabled &&
-            (packageFile || file.endsWith('.AppImage.tar.gz') || file.endsWith('.app.tar.gz')) &&
+            (packageFile || file.endsWith('.app.tar.gz')) &&
             !fs.existsSync(`${file}.sig`)
         ) {
             throw new Error(`Missing updater signature for ${path.basename(file)}`)
@@ -63,7 +62,7 @@ export function stageReleaseAssets(
     for (const file of selected) {
         const name =
             platform === 'macos' && file.endsWith('.app.tar.gz')
-                ? 'Axolotl.Legacy_universal.app.tar.gz'
+                ? 'Axolotl.Legacy_aarch64.app.tar.gz'
                 : path.basename(file).replaceAll(' ', '.')
         fs.copyFileSync(file, path.join(destination, name))
         if (fs.existsSync(`${file}.sig`))

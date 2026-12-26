@@ -30,13 +30,13 @@ const files = [
     'Axolotl.Legacy_1.9.5-beta.1_amd64.deb.sig',
     'Axolotl.Legacy_1.9.5-beta.1_arm64.deb',
     'Axolotl.Legacy_1.9.5-beta.1_arm64.deb.sig',
-    'Axolotl.Legacy_1.9.5-beta.1_universal.dmg',
+    'Axolotl.Legacy_1.9.5-beta.1_aarch64.dmg',
     'Axolotl.Legacy_1.9.5-beta.1_x64-setup.exe',
     'Axolotl.Legacy_1.9.5-beta.1_x64-setup.exe.sig',
     'Axolotl.Legacy_1.9.5-beta.1_x64-setup.nsis.zip',
     'Axolotl.Legacy_1.9.5-beta.1_x64-setup.nsis.zip.sig',
-    'Axolotl.Legacy_universal.app.tar.gz',
-    'Axolotl.Legacy_universal.app.tar.gz.sig',
+    'Axolotl.Legacy_aarch64.app.tar.gz',
+    'Axolotl.Legacy_aarch64.app.tar.gz.sig',
     'Axolotl_Legacy_1.9.5-beta.1_x64_modern-setup.exe',
     'Axolotl_Legacy_1.9.5-beta.1_x64_modern-setup.exe.sig',
     'Axolotl_Legacy_1.9.5-beta.1_x64_nsis-setup.exe',
@@ -99,9 +99,14 @@ try {
         'Axolotl_Legacy_1.9.5-beta.1_x64_portable.zip.sig',
     )
     assert.deepEqual(
-        catalog.artifacts.find((artifact) => artifact.filename.endsWith('_universal.app.tar.gz'))
+        catalog.artifacts.find((artifact) => artifact.filename.endsWith('_aarch64.app.tar.gz'))
             .targetPlatforms,
-        ['darwin-aarch64', 'darwin-x86_64'],
+        ['darwin-aarch64'],
+    )
+    assert.equal(
+        catalog.artifacts.find((artifact) => artifact.filename.endsWith('_aarch64.dmg'))
+            .architecture,
+        'aarch64',
     )
     for (const [suffix, kind, variant] of [
         ['_arm64_modern-setup.exe', 'installer', 'modern'],
@@ -147,16 +152,23 @@ try {
     }
     const stagingInput = path.join(directory, 'bundle')
     const stagingOutput = path.join(directory, 'staged')
+    const stagingUnsignedOutput = path.join(directory, 'staged-unsigned')
     const bundleDirectory = path.join(stagingInput, 'packages')
     fs.mkdirSync(bundleDirectory, { recursive: true })
-    const stagedNames = [
-        'Axolotl.amd64.deb',
-        'Axolotl.x86_64.rpm',
-        'Axolotl.amd64.AppImage',
-        'Axolotl.amd64.AppImage.tar.gz',
-    ]
+    const stagedNames = ['Axolotl.amd64.deb', 'Axolotl.x86_64.rpm']
     for (const name of stagedNames) {
         fs.writeFileSync(path.join(bundleDirectory, name), name)
+    }
+    // Stray AppImage files are ignored because official Linux releases ship deb and rpm only.
+    fs.writeFileSync(path.join(bundleDirectory, 'Axolotl.amd64.AppImage'), 'ignored-appimage')
+    stageReleaseAssets({
+        input: stagingInput,
+        output: stagingUnsignedOutput,
+        platform: 'linux',
+        updaterEnabled: false,
+    })
+    assert.deepEqual(fs.readdirSync(stagingUnsignedOutput).sort(), [...stagedNames].sort())
+    for (const name of stagedNames) {
         fs.writeFileSync(path.join(bundleDirectory, `${name}.sig`), `signature:${name}`)
     }
     for (const extension of ['deb', 'rpm']) {
@@ -203,6 +215,10 @@ try {
         },
     )
     assert.deepEqual(signed.sort(), ['.deb', '.rpm'])
+    assert.deepEqual(
+        fs.readdirSync(stagingOutput).sort(),
+        stagedNames.flatMap((name) => [name, `${name}.sig`]).sort(),
+    )
     for (const extension of ['deb', 'rpm']) {
         const packageName = stagedNames.find((name) => name.endsWith(`.${extension}`))
         assert.equal(
@@ -210,6 +226,39 @@ try {
             `signed:${packageName}`,
         )
     }
+    const macBundle = path.join(directory, 'mac-bundle', 'dmg')
+    fs.mkdirSync(macBundle, { recursive: true })
+    const macNames = ['Axolotl.Legacy_1.0.0_aarch64.dmg', 'Axolotl.Legacy_1.0.0_aarch64.app.tar.gz']
+    for (const name of macNames) {
+        fs.writeFileSync(path.join(macBundle, name), name)
+    }
+    // Only updater archives carry a signature; official DMGs do not have one.
+    fs.writeFileSync(path.join(macBundle, `${macNames[1]}.sig`), `signature:${macNames[1]}`)
+    const macInput = path.join(directory, 'mac-bundle')
+    const macDmgsOnly = path.join(directory, 'mac-staged-dmgs')
+    stageReleaseAssets({
+        input: macInput,
+        output: macDmgsOnly,
+        platform: 'macos',
+        updaterEnabled: false,
+    })
+    assert.deepEqual(fs.readdirSync(macDmgsOnly), ['Axolotl.Legacy_1.0.0_aarch64.dmg'])
+    const macFullStage = path.join(directory, 'mac-staged-full')
+    stageReleaseAssets({
+        input: macInput,
+        output: macFullStage,
+        platform: 'macos',
+        updaterEnabled: true,
+    })
+    assert.deepEqual(fs.readdirSync(macFullStage), [
+        'Axolotl.Legacy_1.0.0_aarch64.dmg',
+        'Axolotl.Legacy_aarch64.app.tar.gz',
+        'Axolotl.Legacy_aarch64.app.tar.gz.sig',
+    ])
+    assert.equal(
+        fs.readFileSync(path.join(macFullStage, 'Axolotl.Legacy_aarch64.app.tar.gz.sig'), 'utf8'),
+        `signature:${macNames[1]}`,
+    )
     release.assets.reverse()
     fs.writeFileSync(releasePath, JSON.stringify(release))
     assert.equal(run().status, 0)

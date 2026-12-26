@@ -1,6 +1,7 @@
 {
   "mainBinaryName": "Axolotl Legacy",
   "bundle": {
+    "targets": ["deb", "rpm"],
     "linux": {
       "deb": {
         "desktopTemplate": "./linux/axolotl.desktop",
@@ -12,13 +13,6 @@
       },
       "rpm": {
         "desktopTemplate": "./linux/axolotl.desktop",
-        "files": {
-          "/usr/share/mime/packages/io.github.axlegacy.launcher.xml": "linux/file-types.xml",
-          "/usr/share/icons/hicolor/scalable/mimetypes/io.github.axlegacy.launcher-mrpack.svg": "../../packages/assets/file-icons/mrpack.svg",
-          "/usr/share/icons/hicolor/scalable/mimetypes/application-x-axlegacy-schematic.svg": "../../packages/assets/file-icons/schem.svg"
-        }
-      },
-      "appimage": {
         "files": {
           "/usr/share/mime/packages/io.github.axlegacy.launcher.xml": "linux/file-types.xml",
           "/usr/share/icons/hicolor/scalable/mimetypes/io.github.axlegacy.launcher-mrpack.svg": "../../packages/assets/file-icons/mrpack.svg",

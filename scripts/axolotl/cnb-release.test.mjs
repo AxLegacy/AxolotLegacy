@@ -13,7 +13,7 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
     const tag = 'v1.11.0-beta.1'
     const names = [
-        'Axolotl_universal.app.tar.gz',
+        'Axolotl_aarch64.app.tar.gz',
         'Axolotl_aarch64.AppImage.tar.gz',
         'Axolotl_amd64.AppImage.tar.gz',
         'Axolotl_x64-setup.nsis.zip',
@@ -22,12 +22,12 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
         'Axolotl_Legacy_1.11.0-beta.1_arm64_portable.zip',
     ]
     const platforms = Object.fromEntries(
-        ['darwin-aarch64', 'darwin-x86_64', 'linux-aarch64', 'linux-x86_64', 'windows-x86_64'].map(
+        ['darwin-aarch64', 'linux-aarch64', 'linux-x86_64', 'windows-x86_64'].map(
             (platform, index) => [
                 platform,
                 {
                     signature: 'signature'.repeat(12),
-                    url: `https://github.com/Example/Fork/releases/download/${tag}/${names[Math.max(0, index - 1)]}`,
+                    url: `https://github.com/Example/Fork/releases/download/${tag}/${names[index]}`,
                 },
             ],
         ),
@@ -127,6 +127,7 @@ test('CNB mirrors the configured GitHub repository and verifies the final tagged
         output.platforms['darwin-aarch64'].url,
         `https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/${tag}/${names[0]}`,
     )
+    assert.equal(output.platforms['darwin-x86_64'], undefined)
     assert.equal(
         output.platforms['windows-aarch64'].url,
         `https://cnb.cool/AxLegacy/AxolotLegacy/-/releases/download/${tag}/${names[5]}`,

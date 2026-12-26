@@ -14,9 +14,18 @@ import {
 } from './release-utils.mjs'
 
 export const updaterTargets = [
-    { platforms: ['darwin-aarch64', 'darwin-x86_64'], assetSuffix: '_universal.app.tar.gz' },
-    { platforms: ['linux-aarch64'], assetSuffix: '_aarch64.AppImage.tar.gz' },
-    { platforms: ['linux-x86_64'], assetSuffix: '_amd64.AppImage.tar.gz' },
+    // Official macOS releases are Apple Silicon (ARM64) only. Never point darwin-x86_64
+    // at an ARM64 archive; legacyAssetSuffixes only keeps old manifests verifiable.
+    {
+        platforms: ['darwin-aarch64'],
+        assetSuffix: '_aarch64.app.tar.gz',
+        legacyAssetSuffixes: ['_universal.app.tar.gz'],
+    },
+    // Official Linux releases ship .deb and .rpm only (updated via Update Server
+    // package installers rather than Tauri AppImage archives); optional keeps
+    // historical AppImage manifests verifiable.
+    { platforms: ['linux-aarch64'], assetSuffix: '_aarch64.AppImage.tar.gz', optional: true },
+    { platforms: ['linux-x86_64'], assetSuffix: '_amd64.AppImage.tar.gz', optional: true },
     { platforms: ['windows-x86_64'], assetSuffix: '_x64-setup.nsis.zip' },
     { platforms: ['windows-aarch64'], assetSuffix: '_arm64-setup.nsis.zip', arm64: true },
 ]
@@ -67,6 +76,7 @@ export function createUpdateManifest(release, signaturesPath, tag) {
     for (const target of updaterTargets) {
         if (target.arm64 && !arm64) continue
         const matches = release.assets.filter((asset) => asset.name.endsWith(target.assetSuffix))
+        if (target.optional && matches.length === 0) continue
         if (matches.length !== 1) {
             throw new Error(
                 `Expected one release asset ending in ${target.assetSuffix}, found ${matches.length}`,

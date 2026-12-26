@@ -293,15 +293,11 @@ async function mirrorGithubAssets(release, githubRelease) {
 }
 
 function createCnbManifest(githubManifest, mirroredNames) {
-    const requiredPlatforms = [
-        'darwin-aarch64',
-        'darwin-x86_64',
-        'linux-aarch64',
-        'linux-x86_64',
-        'windows-x86_64',
-    ]
-    if (Object.hasOwn(githubManifest.platforms ?? {}, 'windows-aarch64'))
-        requiredPlatforms.push('windows-aarch64')
+    const requiredPlatforms = ['darwin-aarch64', 'windows-x86_64']
+    for (const platform of ['darwin-x86_64', 'linux-aarch64', 'linux-x86_64', 'windows-aarch64']) {
+        if (Object.hasOwn(githubManifest.platforms ?? {}, platform))
+            requiredPlatforms.push(platform)
+    }
     const platforms = {}
     for (const platform of requiredPlatforms) {
         const update = githubManifest.platforms?.[platform]

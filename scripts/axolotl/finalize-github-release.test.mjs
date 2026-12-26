@@ -13,7 +13,7 @@ import { assetDownloadUrl } from './release-utils.mjs'
 
 const tag = 'v1.11.0-beta.1'
 const names = [
-    'Axolotl_universal.app.tar.gz',
+    'Axolotl_aarch64.app.tar.gz',
     'Axolotl_aarch64.AppImage.tar.gz',
     'Axolotl_amd64.AppImage.tar.gz',
     'Axolotl_x64-setup.nsis.zip',
@@ -116,7 +116,12 @@ test('publish full packages without updater signatures when updater is disabled'
 test('downstream-only recovery refuses a draft without mutating it', (t) => {
     const { directory, state, run } = fixture(t)
     assert.throws(
-        () => finalizeGithubRelease(tag, directory, { run, publishedOnly: true, updaterEnabled: true }),
+        () =>
+            finalizeGithubRelease(tag, directory, {
+                run,
+                publishedOnly: true,
+                updaterEnabled: true,
+            }),
         /must be published/,
     )
     assert.equal(state.calls.length, 2)

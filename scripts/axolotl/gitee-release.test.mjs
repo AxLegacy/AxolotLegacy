@@ -24,14 +24,14 @@ test('filters out updater metadata and keeps user installers', () => {
     const keep = [
         'Axolotl_Legacy_1.12.0_x64_modern-setup.exe',
         'Axolotl_Legacy_1.12.0_x64_portable.zip',
-        'Axolotl_Legacy_1.12.0_universal.dmg',
+        'Axolotl_Legacy_1.12.0_aarch64.dmg',
         'Axolotl_Legacy_1.12.0_amd64.deb',
         'Axolotl_Legacy_1.12.0_amd64.AppImage',
     ]
     const skip = [
         'latest.json',
         'Axolotl_Legacy_1.12.0_x64_portable.zip.sig',
-        'Axolotl_Legacy_1.12.0_universal.app.tar.gz',
+        'Axolotl_Legacy_1.12.0_aarch64.app.tar.gz',
         'Axolotl_Legacy_1.12.0_amd64.AppImage.tar.gz',
         'Axolotl_Legacy_1.12.0_x64-setup.nsis.zip',
         'Axolotl_Legacy_1.12.0_web_demo.zip',
@@ -49,10 +49,10 @@ test('partitions oversized assets and renders idempotent mirror notes with CNB a
                 'https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.12.0/Axolotl_Legacy_1.12.0_x64_modern-setup.exe',
         },
         {
-            name: 'Axolotl_Legacy_1.12.0_universal.dmg',
+            name: 'Axolotl_Legacy_1.12.0_aarch64.dmg',
             size: 110 * 1024 * 1024,
             browser_download_url:
-                'https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.12.0/Axolotl_Legacy_1.12.0_universal.dmg',
+                'https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.12.0/Axolotl_Legacy_1.12.0_aarch64.dmg',
         },
     ]
     const { uploadable, oversized } = partitionAssetsBySize(assets, 95 * 1024 * 1024)
@@ -62,7 +62,7 @@ test('partitions oversized assets and renders idempotent mirror notes with CNB a
     )
     assert.deepEqual(
         oversized.map((a) => a.name),
-        ['Axolotl_Legacy_1.12.0_universal.dmg'],
+        ['Axolotl_Legacy_1.12.0_aarch64.dmg'],
     )
 
     const once = renderGiteeReleaseBody('Release changelog', {
@@ -70,8 +70,14 @@ test('partitions oversized assets and renders idempotent mirror notes with CNB a
         oversizedAssets: oversized,
         cnbRepoSlug: 'Axolotl_Legacy/AxLegacy',
     })
-    assert.match(once, /https:\/\/cnb\.cool\/Axolotl_Legacy\/AxLegacy\/-\/releases\/download\/v1\.12\.0\/Axolotl_Legacy_1\.12\.0_universal\.dmg/)
-    assert.match(once, /https:\/\/github\.com\/AxLegacy\/AxolotLegacy\/releases\/download\/v1\.12\.0\/Axolotl_Legacy_1\.12\.0_universal\.dmg/)
+    assert.match(
+        once,
+        /https:\/\/cnb\.cool\/Axolotl_Legacy\/AxLegacy\/-\/releases\/download\/v1\.12\.0\/Axolotl_Legacy_1\.12\.0_aarch64\.dmg/,
+    )
+    assert.match(
+        once,
+        /https:\/\/github\.com\/AxLegacy\/AxolotLegacy\/releases\/download\/v1\.12\.0\/Axolotl_Legacy_1\.12\.0_aarch64\.dmg/,
+    )
     const twice = renderGiteeReleaseBody(once, {
         tag: 'v1.12.0',
         oversizedAssets: oversized,
@@ -159,9 +165,9 @@ test('Gitee finalize mirrors installers, links oversized packages, verifies, and
                 browser_download_url: `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl_Legacy_1.12.0-beta.2_x64_modern-setup.exe`,
             },
             {
-                name: 'Axolotl_Legacy_1.12.0-beta.2_universal.dmg',
+                name: 'Axolotl_Legacy_1.12.0-beta.2_aarch64.dmg',
                 size: 500,
-                browser_download_url: `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl_Legacy_1.12.0-beta.2_universal.dmg`,
+                browser_download_url: `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl_Legacy_1.12.0-beta.2_aarch64.dmg`,
             },
             {
                 name: 'latest.json',
@@ -178,7 +184,12 @@ test('Gitee finalize mirrors installers, links oversized packages, verifies, and
             releases: [
                 { id: 10, tag_name: 'v1.10.0', created_at: '2026-10-01T00:00:00Z', body: '' },
                 { id: 11, tag_name: 'v1.11.0', created_at: '2026-11-01T00:00:00Z', body: '' },
-                { id: 12, tag_name: 'v1.12.0-beta.1', created_at: '2026-12-01T00:00:00Z', body: '' },
+                {
+                    id: 12,
+                    tag_name: 'v1.12.0-beta.1',
+                    created_at: '2026-12-01T00:00:00Z',
+                    body: '',
+                },
             ],
             attachments: {},
             nextReleaseId: 20,
@@ -288,14 +299,14 @@ test('Gitee finalize mirrors installers, links oversized packages, verifies, and
 
     const summary = JSON.parse(fs.readFileSync(path.join(outDir, 'gitee-release.json'), 'utf8'))
     assert.deepEqual(summary.uploaded, ['Axolotl_Legacy_1.12.0-beta.2_x64_modern-setup.exe'])
-    assert.deepEqual(summary.oversized, ['Axolotl_Legacy_1.12.0-beta.2_universal.dmg'])
+    assert.deepEqual(summary.oversized, ['Axolotl_Legacy_1.12.0-beta.2_aarch64.dmg'])
     assert.deepEqual(summary.pruned.sort(), ['v1.10.0', 'v1.12.0-beta.1'])
 
     const finalState = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
-    assert.deepEqual(
-        finalState.releases.map((r) => r.tag_name).sort(),
-        ['v1.11.0', 'v1.12.0-beta.2'],
-    )
+    assert.deepEqual(finalState.releases.map((r) => r.tag_name).sort(), [
+        'v1.11.0',
+        'v1.12.0-beta.2',
+    ])
     const published = finalState.releases.find((r) => r.tag_name === tag)
     assert.match(published.body, /cnb\.cool\/Axolotl_Legacy\/AxLegacy/)
 

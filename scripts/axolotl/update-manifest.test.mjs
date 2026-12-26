@@ -17,7 +17,7 @@ test('generate stable tagged URLs from draft assets and verify the repository an
     const outputPath = path.join(directory, 'latest.json')
     const signature = `${'signed-update-'.repeat(8)}\n`
     const names = [
-        'Axolotl Legacy_universal.app.tar.gz',
+        'Axolotl.Legacy_aarch64.app.tar.gz',
         'Axolotl.Legacy_aarch64.AppImage.tar.gz',
         'Axolotl.Legacy_amd64.AppImage.tar.gz',
         'Axolotl.Legacy_x64-setup.nsis.zip',
@@ -25,7 +25,6 @@ test('generate stable tagged URLs from draft assets and verify the repository an
     ]
     const platformNames = {
         'darwin-aarch64': names[0],
-        'darwin-x86_64': names[0],
         'linux-aarch64': names[1],
         'linux-x86_64': names[2],
         'windows-x86_64': names[3],
@@ -65,15 +64,13 @@ test('generate stable tagged URLs from draft assets and verify the repository an
             const manifest = JSON.parse(fs.readFileSync(outputPath, 'utf8'))
             assert.equal(manifest.version, '1.11.0-beta.1')
             assert.equal(manifest.notes, release.body)
-            assert.equal(Object.keys(manifest.platforms).length, 5)
+            assert.equal(Object.keys(manifest.platforms).length, 4)
             assert.equal(
                 manifest.platforms['darwin-aarch64'].url,
                 `https://github.com/${repository}/releases/download/${tag}/${encodeURIComponent(names[0])}`,
             )
-            assert.deepEqual(
-                manifest.platforms['darwin-aarch64'],
-                manifest.platforms['darwin-x86_64'],
-            )
+            // Never expose an ARM64 update archive to darwin-x86_64 clients.
+            assert.equal(manifest.platforms['darwin-x86_64'], undefined)
             for (const update of Object.values(manifest.platforms))
                 assert.equal(update.signature, signature)
             for (const [platform, name] of Object.entries(platformNames))
@@ -118,11 +115,11 @@ test('generate stable tagged URLs from draft assets and verify the repository an
             `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/asset.tar.gz`,
             'https://github.com/AxLegacy/AxolotLegacy/releases/download/untagged-example/asset.tar.gz',
             'https://github.com/AxLegacy/AxolotLegacy/releases/download/v1.10.0-beta.4/asset.tar.gz',
-            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz?download=1`,
-            `https://github.com:443/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz`,
-            `https://user@github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz`,
-            `http://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz`,
-            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_universal.app.tar.gz#fragment`,
+            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_aarch64.app.tar.gz?download=1`,
+            `https://github.com:443/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_aarch64.app.tar.gz`,
+            `https://user@github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_aarch64.app.tar.gz`,
+            `http://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_aarch64.app.tar.gz`,
+            `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/Axolotl.Legacy_aarch64.app.tar.gz#fragment`,
             `https://github.com/extra/AxLegacy/AxolotLegacy/releases/download/${tag}/asset.tar.gz`,
             `https://github.com/AxLegacy/AxolotLegacy/releases/download/${tag}/wrong-platform_x64-setup.nsis.zip`,
         ]) {
@@ -144,6 +141,14 @@ test('generate stable tagged URLs from draft assets and verify the repository an
         fs.writeFileSync(outputPath, JSON.stringify(legacyManifest))
         const legacyResult = verify()
         assert.equal(legacyResult.status, 0, legacyResult.stderr)
+
+        // Historical manifests for previously published universal DMG/updater bundles stay verifiable.
+        const historicalUniversal = structuredClone(original)
+        historicalUniversal.platforms['darwin-aarch64'].url = original.platforms[
+            'darwin-aarch64'
+        ].url.replace('Axolotl.Legacy_aarch64.app.tar.gz', 'Axolotl.Legacy_universal.app.tar.gz')
+        fs.writeFileSync(outputPath, JSON.stringify(historicalUniversal))
+        assert.equal(verify().status, 0, 'Historical universal manifest remains verifiable')
 
         const missingDigest = structuredClone(release)
         for (const asset of missingDigest.assets) if (asset.name === names[1]) delete asset.digest
@@ -273,4 +278,49 @@ test('Windows ARM64 metadata is complete, signed and optional for historical rel
         else process.env.AXOLOTL_REQUIRE_WINDOWS_ARM64 = previousRequirement
     }
     assert.doesNotThrow(() => verifyUpdateManifest(oldManifest, tag, 'github', historical))
+})
+
+test('Linux deb/rpm-only releases generate and verify manifests without AppImage archives', async (t) => {
+    const { createUpdateManifest, portableArtifactName, portableTargets } =
+        await import('./create-update-manifest.mjs')
+    const { verifyUpdateManifest } = await import('./verify-update-manifest.mjs')
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'axolotl-linux-pkg-manifest-'))
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+    const tag = 'v1.0.0-beta.1'
+    const signedNames = [
+        'Axolotl.Legacy_aarch64.app.tar.gz',
+        'Axolotl.Legacy_x64-setup.nsis.zip',
+        'Axolotl.Legacy_arm64-setup.nsis.zip',
+        ...portableTargets.map((target) => portableArtifactName(tag, target)),
+        'Axolotl.Legacy_1.0.0-beta.1_amd64.deb',
+        'Axolotl.Legacy-1.0.0-beta.1-1.x86_64.rpm',
+    ]
+    const signature = 'signature'.repeat(12)
+    for (const name of signedNames) fs.writeFileSync(path.join(directory, `${name}.sig`), signature)
+    const release = {
+        tag_name: tag,
+        assets: signedNames
+            .flatMap((name) => [name, `${name}.sig`])
+            .map((name) => ({
+                name,
+                size: 123,
+                digest: `sha256:${'b'.repeat(64)}`,
+            })),
+    }
+    const manifest = createUpdateManifest(release, directory, tag)
+    assert.deepEqual(Object.keys(manifest.platforms).sort(), [
+        'darwin-aarch64',
+        'windows-aarch64',
+        'windows-x86_64',
+    ])
+    assert.doesNotThrow(() => verifyUpdateManifest(manifest, tag, 'github', release))
+    const brokenLinux = structuredClone(manifest)
+    brokenLinux.platforms['linux-x86_64'] = {
+        signature: 'short',
+        url: manifest.platforms['windows-x86_64'].url,
+    }
+    assert.throws(
+        () => verifyUpdateManifest(brokenLinux, tag, 'github', release),
+        /Missing signed update for linux-x86_64/,
+    )
 })
