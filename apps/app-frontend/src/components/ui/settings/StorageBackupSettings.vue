@@ -5,6 +5,7 @@
 import { useVIntl } from '@modrinth/ui'
 import { ref } from 'vue'
 
+import LegacyAxolotlMigrationCard from '../migration/LegacyAxolotlMigrationCard.vue'
 import BackupRepositorySettings from './BackupRepositorySettings.vue'
 import ResourceManagementSettings from './ResourceManagementSettings.vue'
 import SettingsExportSection from './SettingsExportSection.vue'
@@ -29,5 +30,6 @@ function reloadSettings() {
             <div class="p-4"><StorageSettings /></div>
         </SettingsSection>
         <SettingsExportSection @changed="reloadSettings" />
+        <LegacyAxolotlMigrationCard mode="settings" @completed="reloadSettings" />
     </div>
 </template>

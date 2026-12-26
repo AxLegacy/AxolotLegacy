@@ -339,3 +339,31 @@ test('long uninstall failure details scroll vertically while actions remain avai
         await browser.close()
     }
 })
+
+for (const language of ['en', 'zhCn']) {
+    test('legacy Axolotl data detection checkbox and handoff payload: ' + language, async () => {
+        const legacyDir = String.raw`C:\Users\Player\AppData\Roaming\red.ghs.axolotl`
+        const browser = await chromium.launch({ headless: true })
+        try {
+            const { page, errors } = await openPage(browser, {
+                language,
+                freshInstall: true,
+                legacyDataDetected: true,
+                detectedLegacyDir: legacyDir,
+            })
+            await page.locator('#primary-action').click()
+            assert.equal(await page.locator('#import-legacy-row').isVisible(), true)
+            assert.equal(await page.locator('#import-legacy-data').isChecked(), true)
+            await checkBounds(page)
+            await page.locator('#primary-action').click()
+            const cmd = await page.evaluate(() => window.testCommands.pop())
+            assert.equal(cmd.command, 'install')
+            assert.equal(cmd.importLegacyData, true)
+            assert.equal(cmd.legacySourceDir, legacyDir)
+            assert.deepEqual(errors, [])
+            await page.close()
+        } finally {
+            await browser.close()
+        }
+    })
+}

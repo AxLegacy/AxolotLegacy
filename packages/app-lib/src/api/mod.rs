@@ -14,6 +14,7 @@ pub mod handler;
 pub mod hongshi;
 pub mod instance;
 pub mod jre;
+pub mod legacy_migration;
 pub(crate) mod loader_metadata;
 pub mod logs;
 pub mod maintenance;

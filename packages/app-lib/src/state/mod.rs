@@ -48,11 +48,11 @@ pub use self::settings::*;
 mod game_options;
 pub(crate) use self::game_options::*;
 
-mod proxy_settings;
+pub(crate) mod proxy_settings;
 
 pub(crate) mod curseforge_settings;
 
-mod installer_settings;
+pub(crate) mod installer_settings;
 
 mod process;
 pub use self::process::*;

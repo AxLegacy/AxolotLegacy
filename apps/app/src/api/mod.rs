@@ -13,6 +13,7 @@ pub mod import;
 pub mod install;
 pub mod instance;
 pub mod jre;
+pub mod legacy_migration;
 pub mod logs;
 pub mod mcarchive;
 pub mod mcp;

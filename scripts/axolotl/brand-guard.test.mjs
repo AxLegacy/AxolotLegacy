@@ -13,7 +13,7 @@ const guard = fileURLToPath(new URL('./brand-guard.mjs', import.meta.url))
 
 async function runGuard(
     permissions,
-    frontendConfig = 'AxLegacy/${version} (${os})\n',
+    frontendConfig = "productName: 'Axolotl Legacy',\nAxLegacy/${version} (${os})\n",
     extraFiles = {},
 ) {
     const directory = await mkdtemp(path.join(tmpdir(), 'axolotl-brand-guard-'))
@@ -30,6 +30,7 @@ async function runGuard(
             'apps/app/tauri.conf.json': JSON.stringify({
                 productName: 'Axolotl Legacy',
                 identifier: 'io.github.axlegacy.launcher',
+                app: { windows: [{ title: 'Axolotl Legacy' }] },
                 bundle: { publisher: 'AxLegacy' },
                 plugins: { 'deep-link': { desktop: { schemes: ['axlegacy'] } } },
             }),
@@ -70,17 +71,21 @@ test('allows unrelated string and scoped object permissions', async () => {
 test('rejects a configuration that turns GHS telemetry on', async () => {
     const result = await runGuard(
         [],
-        'AxLegacy/${version} (${os})\nghsTelemetry: true\n',
+        "productName: 'Axolotl Legacy',\nAxLegacy/${version} (${os})\nghsTelemetry: true\n",
     )
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stderr, /GHS telemetry disabled/)
 })
 
 test('rejects upstream Axolotl v1 endpoints and identifiers', async () => {
-    const result = await runGuard([], 'AxLegacy/${version} (${os})\n', {
-        'packages/app-lib/src/leak.rs':
-            'const T: &str = "https://telemetry.axlmc.org/v1/batch"; const U: &str = "axolotl://launch";',
-    })
+    const result = await runGuard(
+        [],
+        "productName: 'Axolotl Legacy',\nAxLegacy/${version} (${os})\n",
+        {
+            'packages/app-lib/src/leak.rs':
+                'const T: &str = "https://telemetry.axlmc.org/v1/batch"; const U: &str = "axolotl://launch";',
+        },
+    )
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stderr, /upstream Axolotl telemetry endpoint/)
     assert.match(result.stderr, /upstream Axolotl deep link/)

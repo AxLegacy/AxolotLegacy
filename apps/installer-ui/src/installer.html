@@ -34,7 +34,8 @@
                 --radius-full: 9999px;
                 --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
                 --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-                --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+                --shadow-lg:
+                    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
             }
 
             * {
@@ -1006,13 +1007,16 @@
                 <div class="screen-stack">
                     <!-- Welcome Screen -->
                     <section class="screen active" data-screen="welcome">
-                        <div class="screen-content-wrapper" style="align-items: center; text-align: center">
+                        <div
+                            class="screen-content-wrapper"
+                            style="align-items: center; text-align: center"
+                        >
                             <h1 id="welcome-title" data-i18n="welcomeTitle">
                                 Your Minecraft worlds, in one place.
                             </h1>
                             <p id="welcome-copy" class="lead" data-i18n="welcomeCopy">
-                                Install Axolotl Legacy, a focused home for instances, content, saves, and Java
-                                runtimes.
+                                Install Axolotl Legacy, a focused home for instances, content,
+                                saves, and Java runtimes.
                             </p>
 
                             <!-- Version tag for sidebar parity -->
@@ -1027,7 +1031,9 @@
                             <p class="task-copy" data-i18n="uninstallCopy"></p>
                             <div class="install-facts">
                                 <div class="install-fact">
-                                    <span class="fact-label" data-i18n="programLocation">Program location</span>
+                                    <span class="fact-label" data-i18n="programLocation"
+                                        >Program location</span
+                                    >
                                     <span class="fact-value" id="uninstall-directory"></span>
                                 </div>
                             </div>
@@ -1042,7 +1048,11 @@
                                             stroke="currentColor"
                                             stroke-width="3"
                                         >
-                                            <path d="M5 12l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                            <path
+                                                d="M5 12l4 4L19 7"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
                                         </svg>
                                     </div>
                                     <span data-i18n="deleteAppData">Delete application data</span>
@@ -1055,16 +1065,21 @@
                     <!-- Configure Screen -->
                     <section class="screen" data-screen="configure">
                         <div class="screen-content-wrapper">
-                            <h2 id="configure-title" data-i18n="configureTitle">Choose installation locations</h2>
+                            <h2 id="configure-title" data-i18n="configureTitle">
+                                Choose installation locations
+                            </h2>
                             <p class="section-copy" id="configure-copy" data-i18n="configureCopy">
-                                You can keep the defaults or choose separate locations for the program and its data.
+                                You can keep the defaults or choose separate locations for the
+                                program and its data.
                             </p>
 
                             <div class="form">
                                 <label class="field">
                                     <span class="field-label">
                                         <span data-i18n="programLocation">Program location</span>
-                                        <span class="field-hint" data-i18n="programHint">Launcher files</span>
+                                        <span class="field-hint" data-i18n="programHint"
+                                            >Launcher files</span
+                                        >
                                     </span>
                                     <span class="input-group">
                                         <input
@@ -1080,7 +1095,12 @@
                                             aria-label="Browse"
                                             data-i18n-label="browse"
                                         >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
                                                 <path
                                                     d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
                                                 />
@@ -1111,7 +1131,12 @@
                                             aria-label="Browse"
                                             data-i18n-label="browse"
                                         >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
                                                 <path
                                                     d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
                                                 />
@@ -1122,13 +1147,18 @@
                                 </label>
 
                                 <div class="notice hidden" id="existing-notice">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
                                         <circle cx="12" cy="12" r="9" />
                                         <path d="M12 11v5m0-8h.01" />
                                     </svg>
                                     <span data-i18n="existingNotice"
-                                        >Your existing application directory will be preserved. You can change it later
-                                        in Settings.</span
+                                        >Your existing application directory will be preserved. You
+                                        can change it later in Settings.</span
                                     >
                                 </div>
 
@@ -1143,7 +1173,11 @@
                                                 stroke="currentColor"
                                                 stroke-width="3"
                                             >
-                                                <path d="M5 12l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                                <path
+                                                    d="M5 12l4 4L19 7"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
                                             </svg>
                                         </div>
                                         <span data-i18n="desktopShortcut">Desktop shortcut</span>
@@ -1159,7 +1193,11 @@
                                                 stroke="currentColor"
                                                 stroke-width="3"
                                             >
-                                                <path d="M5 12l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                                <path
+                                                    d="M5 12l4 4L19 7"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
                                             </svg>
                                         </div>
                                         <span data-i18n="fileAssociationModpack"
@@ -1204,10 +1242,37 @@
                                                 stroke="currentColor"
                                                 stroke-width="3"
                                             >
-                                                <path d="M5 12l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                                <path
+                                                    d="M5 12l4 4L19 7"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
                                             </svg>
                                         </div>
                                         <span data-i18n="launchAfter">Launch when complete</span>
+                                    </label>
+
+                                    <label class="checkbox-label hidden" id="import-legacy-row">
+                                        <input id="import-legacy-data" type="checkbox" />
+                                        <div class="checkbox-box">
+                                            <svg
+                                                class="check-icon"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="3"
+                                            >
+                                                <path
+                                                    d="M5 12l4 4L19 7"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <span data-i18n="importLegacyData"
+                                            >Import data from Axolotl Launcher (v1) on first
+                                            launch</span
+                                        >
                                     </label>
                                 </div>
                             </div>
@@ -1224,7 +1289,9 @@
                                         Preparing Axolotl Legacy
                                     </h2>
                                 </div>
-                                <div class="progress-value"><span id="progress-value">4</span>%</div>
+                                <div class="progress-value">
+                                    <span id="progress-value">4</span>%
+                                </div>
                             </div>
                             <div
                                 class="progress-track"
@@ -1243,11 +1310,13 @@
                             </div>
                             <div class="install-facts">
                                 <div class="install-fact">
-                                    <span class="fact-label" data-i18n="programLocation">Program location</span
+                                    <span class="fact-label" data-i18n="programLocation"
+                                        >Program location</span
                                     ><span class="fact-value" id="install-summary"></span>
                                 </div>
                                 <div class="install-fact" id="resource-summary-row">
-                                    <span class="fact-label" data-i18n="dataLocation">Application directory</span
+                                    <span class="fact-label" data-i18n="dataLocation"
+                                        >Application directory</span
                                     ><span class="fact-value" id="resource-summary"></span>
                                 </div>
                             </div>
@@ -1257,18 +1326,35 @@
 
                     <!-- Complete Screen -->
                     <section class="screen" data-screen="complete">
-                        <div class="screen-content-wrapper" style="align-items: center; text-align: center">
+                        <div
+                            class="screen-content-wrapper"
+                            style="align-items: center; text-align: center"
+                        >
                             <div class="complete-brand">
-                                <img id="complete-logo" alt="Axolotl Legacy" class="complete-logo" />
+                                <img
+                                    id="complete-logo"
+                                    alt="Axolotl Legacy"
+                                    class="complete-logo"
+                                />
                                 <div class="complete-badge">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
-                                        <path d="M5 12l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="3.5"
+                                    >
+                                        <path
+                                            d="M5 12l4 4L19 7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
                                     </svg>
                                 </div>
                             </div>
                             <h2 data-i18n="completeTitle">Axolotl Legacy is ready</h2>
                             <p class="lead" style="margin-top: 16px" data-i18n="completeCopy">
-                                Installation completed successfully. Your new launcher is ready to use.
+                                Installation completed successfully. Your new launcher is ready to
+                                use.
                             </p>
                             <div class="error-panel" id="launch-error" role="alert"></div>
                         </div>
@@ -1280,7 +1366,11 @@
                         No account or game files are changed during setup.
                     </div>
                     <div class="footer-actions">
-                        <button class="action-button hidden" id="secondary-action" type="button"></button>
+                        <button
+                            class="action-button hidden"
+                            id="secondary-action"
+                            type="button"
+                        ></button>
                         <button class="action-button primary" id="primary-action" type="button">
                             <span id="primary-label">Continue</span>
                             <svg
@@ -1325,7 +1415,8 @@
                     scope: 'Windows 10/11 · Current user',
                     ready: 'Ready to install',
                     welcomeTitle: 'Your last next launcher.',
-                    welcomeCopy: 'Install Axolotl Legacy and start a whole new Minecraft experience.',
+                    welcomeCopy:
+                        'Install Axolotl Legacy and start a whole new Minecraft experience.',
                     packageVersion: 'Version',
                     packageArch: 'Architecture',
                     packageScope: 'Scope',
@@ -1348,6 +1439,7 @@
                     fileAssociationSchematic:
                         'Associate .litematic, .schem and .schematic schematics',
                     launchAfter: 'Launch when complete',
+                    importLegacyData: 'Import data from Axolotl Launcher (v1) on first launch',
                     deleteAppData: 'Delete configuration and caches',
                     uninstallTitle: 'Uninstall Axolotl Legacy',
                     uninstallCopy:
@@ -1377,12 +1469,14 @@
                     progressFinalizing: 'Finishing setup',
                     progressWait: 'This usually takes less than a minute.',
                     completeTitle: 'Axolotl Legacy is ready',
-                    completeCopy: 'Installation completed successfully. Your new launcher is ready to use.',
+                    completeCopy:
+                        'Installation completed successfully. Your new launcher is ready to use.',
                     footerWelcome: 'No account or game files are changed during setup.',
                     footerConfigure: 'Both locations can be changed later.',
                     footerInstalling: 'Keep this window open while setup completes.',
                     footerComplete: 'You can now close this installer.',
-                    footerLaunchFailed: 'Installation is complete. Retry launching or close this installer.',
+                    footerLaunchFailed:
+                        'Installation is complete. Retry launching or close this installer.',
                     continue: 'Continue',
                     back: 'Back',
                     install: 'Install',
@@ -1393,7 +1487,8 @@
                     close: 'Close',
                     absolutePath: 'Choose an absolute Windows path.',
                     driveRoot: 'A drive root cannot be used as the application directory.',
-                    insideInstall: 'The application directory must be separate from the program location.',
+                    insideInstall:
+                        'The application directory must be separate from the program location.',
                     notWritable: 'Axolotl cannot write to this directory.',
                     installFailed: 'Installation failed',
                     installFailedDetail:
@@ -1433,9 +1528,11 @@
                     fileAssociationModpack: '关联 .mrpack 整合包',
                     fileAssociationSchematic: '关联 .litematic、.schem、.schematic 投影文件',
                     launchAfter: '完成后启动',
+                    importLegacyData: '首次启动时从原 Axolotl Launcher 导入数据',
                     deleteAppData: '删除配置与缓存',
                     uninstallTitle: '卸载 Axolotl Legacy',
-                    uninstallCopy: '从此电脑移除 Axolotl Legacy 及其 Windows 快捷方式。默认保留应用数据。',
+                    uninstallCopy:
+                        '从此电脑移除 Axolotl Legacy 及其 Windows 快捷方式。默认保留应用数据。',
                     uninstallDataScope:
                         '可选清理仅移除 AppData 中的 Axolotl 数据。自定义应用目录中的实例、存档、Java 和资源会保留。',
                     uninstall: '卸载',
@@ -1447,7 +1544,8 @@
                     uninstallFinalizing: '正在完成卸载',
                     uninstallWait: '卸载完成前请保持此窗口打开。',
                     uninstallFailed: '卸载失败',
-                    uninstallFailedDetail: '请关闭 Axolotl Legacy，检查安装目录的访问权限，然后重试。',
+                    uninstallFailedDetail:
+                        '请关闭 Axolotl Legacy，检查安装目录的访问权限，然后重试。',
                     uninstallFooter: '自定义应用目录会保留。',
                     uninstallCompleteFooter: '现在可以关闭卸载程序。',
                     uninstallCompleteTitle: 'Axolotl Legacy 已卸载',
@@ -1479,7 +1577,8 @@
                     insideInstall: '应用目录必须与程序安装位置分开。',
                     notWritable: 'Axolotl 无法写入此目录。',
                     installFailed: '安装失败',
-                    installFailedDetail: '安装核心返回了错误。请确认 Axolotl Legacy 已关闭，然后重试。',
+                    installFailedDetail:
+                        '安装核心返回了错误。请确认 Axolotl Legacy 已关闭，然后重试。',
                     launchFailed: '安装已完成，但无法启动 Axolotl Legacy。请重试或关闭安装程序。',
                 },
             }
@@ -1518,6 +1617,10 @@
             // associations off does not get them back by pressing Update.
             $('#file-association').checked = boot.fileAssociation === true
             $('#schematic-file-association').checked = boot.schematicFileAssociation === true
+            if (boot.freshInstall && boot.legacyDataDetected && boot.detectedLegacyDir) {
+                $('#import-legacy-row').classList.remove('hidden')
+                $('#import-legacy-data').checked = true
+            }
             if (boot.uninstall) {
                 document.body.classList.add('is-uninstalling')
                 $('#uninstall-directory').textContent = boot.installDir
@@ -1536,7 +1639,10 @@
 
             function setScreen(screen) {
                 state.screen = screen
-                document.body.classList.toggle('is-installing', screen === 'installing' && !state.failed)
+                document.body.classList.toggle(
+                    'is-installing',
+                    screen === 'installing' && !state.failed,
+                )
                 document.body.classList.toggle('is-failed', state.failed)
                 document
                     .querySelectorAll('[data-screen]')
@@ -1580,12 +1686,14 @@
                     secondary.textContent = t.back
                     secondary.classList.remove('hidden')
                 } else if (state.screen === 'installing') {
-                    $('#footer-note').textContent = boot.uninstall ? t.uninstallWait : t.footerInstalling
+                    $('#footer-note').textContent = boot.uninstall
+                        ? t.uninstallWait
+                        : t.footerInstalling
                     $('#primary-label').textContent = state.failed
                         ? t.retry
                         : boot.uninstall
-                            ? t.uninstalling
-                            : t.install
+                          ? t.uninstalling
+                          : t.install
                     if (boot.uninstall && state.failed) {
                         secondary.textContent = t.close
                         secondary.classList.remove('hidden')
@@ -1595,13 +1703,13 @@
                     $('#footer-note').textContent = state.launchFailed
                         ? t.footerLaunchFailed
                         : boot.uninstall
-                            ? t.uninstallCompleteFooter
-                            : t.footerComplete
+                          ? t.uninstallCompleteFooter
+                          : t.footerComplete
                     $('#primary-label').textContent = boot.uninstall
                         ? t.close
                         : state.launchAfter
-                            ? t.launch
-                            : t.finish
+                          ? t.launch
+                          : t.finish
                     icon.innerHTML = state.launchAfter
                         ? '<path d="M5 12h14m-6-6 6 6-6 6"/>'
                         : '<path d="m5 12 4 4L19 6"/>'
@@ -1629,6 +1737,14 @@
                     fileAssociation: $('#file-association').checked,
                     schematicFileAssociation: $('#schematic-file-association').checked,
                     launchAfter: state.launchAfter,
+                    importLegacyData:
+                        !$('#import-legacy-row').classList.contains('hidden') &&
+                        $('#import-legacy-data').checked,
+                    legacySourceDir:
+                        !$('#import-legacy-row').classList.contains('hidden') &&
+                        $('#import-legacy-data').checked
+                            ? boot.detectedLegacyDir || null
+                            : null,
                 })
 
                 // Developer Preview Mock
@@ -1658,10 +1774,10 @@
                         state.progress >= 82
                             ? 'uninstallFinalizing'
                             : state.progress >= 66
-                                ? 'uninstallIntegrations'
-                                : state.progress >= 26
-                                    ? 'uninstallFiles'
-                                    : 'uninstallPreparing'
+                              ? 'uninstallIntegrations'
+                              : state.progress >= 26
+                                ? 'uninstallFiles'
+                                : 'uninstallPreparing'
                 } else if (state.progress >= 82) key = 'progressFinalizing'
                 else if (state.progress >= 66) key = 'progressIntegrations'
                 else if (state.progress >= 26) key = 'progressFiles'
@@ -1688,9 +1804,13 @@
             $('#primary-action').addEventListener('click', () => {
                 if (state.screen === 'uninstall') install()
                 else if (state.screen === 'welcome') setScreen('configure')
-                else if (state.screen === 'configure' || (state.screen === 'installing' && state.failed))
+                else if (
+                    state.screen === 'configure' ||
+                    (state.screen === 'installing' && state.failed)
+                )
                     install()
-                else if (state.screen === 'complete') post({ command: 'finish', launch: state.launchAfter })
+                else if (state.screen === 'complete')
+                    post({ command: 'finish', launch: state.launchAfter })
             })
             $('#secondary-action').addEventListener('click', () =>
                 boot.uninstall ? post({ command: 'close' }) : setScreen('welcome'),
@@ -1705,7 +1825,9 @@
                         $('#field-error').textContent = t[message.code] || t.absolutePath
                         $(`#${message.field}-dir`).focus()
                     } else if (message.type === 'installStarted') {
-                        $('#progress-detail').textContent = boot.uninstall ? t.uninstallWait : t.progressWait
+                        $('#progress-detail').textContent = boot.uninstall
+                            ? t.uninstallWait
+                            : t.progressWait
                         $('#install-summary').textContent = $('#install-dir').value
                         $('#resource-summary').textContent = $('#resource-dir').value
                         $('#resource-summary-row').classList.toggle(
@@ -1718,7 +1840,8 @@
                     } else if (message.type === 'progress') {
                         setProgress(message.value)
                     } else if (message.type === 'installFinished') {
-                        state.launchAfter = !boot.uninstall && (message.launchAfter ?? state.launchAfter)
+                        state.launchAfter =
+                            !boot.uninstall && (message.launchAfter ?? state.launchAfter)
                         setProgress(100)
                         setScreen('complete')
                     } else if (message.type === 'launchFailed') {
@@ -1734,7 +1857,9 @@
                         $('#install-error').textContent =
                             `${boot.uninstall ? t.uninstallFailed : t.installFailed}${suffix}. ${boot.uninstall ? t.uninstallFailedDetail : t.installFailedDetail}${boot.uninstall && message.message ? ` ${message.message}` : ''}`
                         $('#install-error').classList.add('visible')
-                        $('#progress-title').textContent = boot.uninstall ? t.uninstallFailed : t.installFailed
+                        $('#progress-title').textContent = boot.uninstall
+                            ? t.uninstallFailed
+                            : t.installFailed
                         $('#progress-detail').textContent = t.retry
                         setScreen('installing')
                     }

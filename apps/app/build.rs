@@ -503,6 +503,19 @@ fn main() {
                     ),
             )
             .plugin(
+                "legacy-migration",
+                InlinedPlugin::new()
+                    .commands(&[
+                        "legacy_migration_detect_source",
+                        "legacy_migration_dismiss_pending",
+                        "legacy_migration_inspect",
+                        "legacy_migration_run",
+                    ])
+                    .default_permission(
+                        DefaultPermissionRule::AllowAllCommands,
+                    ),
+            )
+            .plugin(
                 "jre",
                 InlinedPlugin::new()
                     .commands(&[

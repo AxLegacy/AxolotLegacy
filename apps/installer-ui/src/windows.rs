@@ -3,6 +3,7 @@
 
 use std::{
     cell::Cell,
+    collections::HashSet,
     env, fs,
     io::{self, Write},
     os::windows::process::CommandExt,
@@ -31,14 +32,23 @@ use webview2_com::{
 };
 use windows::{
     Win32::{
-        Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT},
+        Foundation::{
+            CloseHandle, ERROR_NO_MORE_ITEMS, HANDLE, WAIT_OBJECT_0,
+            WAIT_TIMEOUT,
+        },
+        System::Registry::{
+            HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ,
+            KEY_SET_VALUE, REG_EXPAND_SZ, REG_OPTION_NON_VOLATILE, REG_SZ,
+            REG_VALUE_TYPE, RegCloseKey, RegCreateKeyExW, RegEnumKeyExW,
+            RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
+        },
         System::Threading::{GetExitCodeProcess, WaitForSingleObject},
         UI::Shell::{
             SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
         },
         UI::WindowsAndMessaging::SW_HIDE,
     },
-    core::{Interface, PCWSTR},
+    core::{Interface, PCWSTR, PWSTR},
 };
 use wry::{
     NewWindowResponse, WebContext, WebView, WebViewBuilder, WebViewExtWindows,
@@ -49,6 +59,24 @@ const HTML: &str = include_str!("installer.html");
 const LOGO: &[u8] = include_bytes!("../../app/icons/128x128.png");
 const MAIN_BINARY_NAME: &str = "Axolotl Legacy.exe";
 const WEBVIEW_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
+const INSTALLER_REGISTRY_KEY: &str = "Software\\AxLegacy\\Axolotl Legacy";
+const PENDING_LEGACY_IMPORT_DIRECTORY_VALUE: &str =
+    "PendingLegacyImportDirectory";
+const UPSTREAM_DATA_DIR_NAME: &str = "red.ghs.axolotl";
+const UPSTREAM_PORTABLE_DIR_NAME: &str = ".Axolotl";
+const UPSTREAM_MAIN_BINARY_NAME: &str = "Axolotl Launcher.exe";
+const UPSTREAM_MANU_KEY: &str = "Software\\ghs\\Axolotl Launcher";
+const UPSTREAM_MANU_KEY_WOW64: &str =
+    "Software\\WOW6432Node\\ghs\\Axolotl Launcher";
+const UNINSTALL_ROOT_KEY: &str =
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
+const UNINSTALL_ROOT_KEY_WOW64: &str =
+    "Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
+const UPSTREAM_UNINSTALL_KEY: &str =
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Axolotl Launcher";
+const UPSTREAM_UNINSTALL_KEY_WOW64: &str = "Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Axolotl Launcher";
+const UPSTREAM_PROTOCOL_CMD_KEY: &str =
+    "Software\\Classes\\axolotl\\shell\\open\\command";
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -65,6 +93,8 @@ struct Bootstrap {
     language: Language,
     logo_data_url: String,
     uninstall: bool,
+    detected_legacy_dir: Option<String>,
+    legacy_data_detected: bool,
 }
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -91,6 +121,10 @@ struct InstallRequest {
     #[serde(default = "default_file_association")]
     schematic_file_association: bool,
     launch_after: bool,
+    #[serde(default)]
+    import_legacy_data: bool,
+    #[serde(default)]
+    legacy_source_dir: Option<String>,
 }
 
 fn default_file_association() -> bool {
@@ -524,6 +558,9 @@ where
         .map_err(|error| error.message)?;
     }
 
+    let detected_legacy_dir = detect_upstream_axolotl_dir();
+    let legacy_data_detected = detected_legacy_dir.is_some();
+
     Ok(Arguments {
         installer,
         bootstrap: Bootstrap {
@@ -539,8 +576,445 @@ where
                 BASE64.encode(LOGO)
             ),
             uninstall,
+            detected_legacy_dir,
+            legacy_data_detected,
         },
     })
+}
+
+fn has_plausible_upstream_data(dir: &Path) -> bool {
+    if !dir.is_dir() {
+        return false;
+    }
+    dir.join("data").join("settings").is_dir()
+        || dir.join("settings").is_dir()
+        || dir.join("data").join("system.db").is_file()
+        || dir.join("app.db").is_file()
+        || dir.join("profiles").is_dir()
+        || dir.join("servers").is_dir()
+        || dir.join("themes").is_dir()
+}
+
+fn strip_trailing_separators(path: &str) -> &str {
+    let mut s = path;
+    while s.len() > 3 && (s.ends_with('\\') || s.ends_with('/')) {
+        s = &s[..s.len() - 1];
+    }
+    s
+}
+
+fn extract_install_dir_from_registry_value(raw: &str) -> Option<PathBuf> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+
+    let token = if let Some(rest) = trimmed.strip_prefix('"') {
+        rest.split('"').next().unwrap_or("")
+    } else if let Some(exe_idx) = trimmed.to_ascii_lowercase().find(".exe") {
+        &trimmed[..exe_idx + 4]
+    } else {
+        trimmed
+    };
+
+    let cleaned = match token.rfind(',') {
+        Some(idx)
+            if !token[idx + 1..].trim().is_empty()
+                && token[idx + 1..]
+                    .trim()
+                    .chars()
+                    .all(|c| c.is_ascii_digit() || c == '-') =>
+        {
+            &token[..idx]
+        }
+        _ => token,
+    }
+    .trim()
+    .trim_matches('"');
+
+    if cleaned.is_empty() {
+        return None;
+    }
+
+    let lower = cleaned.to_ascii_lowercase();
+    if lower.contains("axolotl legacy") || lower.contains("axlegacy") {
+        return None;
+    }
+
+    let trimmed_sep = strip_trailing_separators(cleaned);
+    if trimmed_sep.is_empty() {
+        return None;
+    }
+
+    if trimmed_sep.to_ascii_lowercase().ends_with(".exe") {
+        let idx = trimmed_sep.rfind(['\\', '/'])?;
+        let parent = strip_trailing_separators(&trimmed_sep[..idx]);
+        if parent.is_empty() {
+            return None;
+        }
+        Some(PathBuf::from(parent))
+    } else {
+        Some(PathBuf::from(trimmed_sep))
+    }
+}
+
+fn derive_sibling_roaming_dir(install_dir: &Path) -> Option<PathBuf> {
+    let parent = install_dir.parent()?;
+    let parent_name = parent.file_name()?.to_string_lossy();
+    if !parent_name.eq_ignore_ascii_case("Local") {
+        return None;
+    }
+    let appdata = parent.parent()?;
+    let appdata_name = appdata.file_name()?.to_string_lossy();
+    if !appdata_name.eq_ignore_ascii_case("AppData") {
+        return None;
+    }
+    Some(appdata.join("Roaming").join(UPSTREAM_DATA_DIR_NAME))
+}
+
+fn build_upstream_data_candidates(
+    install_dirs: &[PathBuf],
+    pending_resource_dir: Option<&Path>,
+    roaming_data_dir: Option<&Path>,
+) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    let mut push_unique = |path: PathBuf| {
+        let key = path
+            .to_string_lossy()
+            .replace('\\', "/")
+            .trim_end_matches('/')
+            .to_ascii_lowercase();
+        if !key.is_empty() && seen.insert(key) {
+            out.push(path);
+        }
+    };
+
+    for install_dir in install_dirs {
+        push_unique(install_dir.join(UPSTREAM_PORTABLE_DIR_NAME));
+        push_unique(install_dir.clone());
+    }
+
+    if let Some(roaming) = roaming_data_dir {
+        push_unique(roaming.to_path_buf());
+    }
+
+    for install_dir in install_dirs {
+        if let Some(sibling) = derive_sibling_roaming_dir(install_dir) {
+            push_unique(sibling);
+        }
+    }
+
+    if let Some(pending) = pending_resource_dir {
+        push_unique(pending.to_path_buf());
+    }
+
+    out
+}
+
+struct OwnedRegKey(HKEY);
+
+impl Drop for OwnedRegKey {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = RegCloseKey(self.0);
+        }
+    }
+}
+
+fn open_registry_key_read(root: HKEY, subkey: &str) -> Option<OwnedRegKey> {
+    let wide = wide_null(subkey);
+    let mut key = HKEY::default();
+    let status = unsafe {
+        RegOpenKeyExW(root, PCWSTR(wide.as_ptr()), Some(0), KEY_READ, &mut key)
+    };
+    if status.is_ok() {
+        Some(OwnedRegKey(key))
+    } else {
+        None
+    }
+}
+
+fn read_registry_string(key: &OwnedRegKey, value_name: &str) -> Option<String> {
+    let name_wide = if value_name.is_empty() {
+        None
+    } else {
+        Some(wide_null(value_name))
+    };
+    let name_ptr = match &name_wide {
+        Some(buf) => PCWSTR(buf.as_ptr()),
+        None => PCWSTR::null(),
+    };
+
+    let mut value_type = REG_VALUE_TYPE(0);
+    let mut byte_len: u32 = 0;
+    let probe = unsafe {
+        RegQueryValueExW(
+            key.0,
+            name_ptr,
+            None,
+            Some(&mut value_type),
+            None,
+            Some(&mut byte_len),
+        )
+    };
+    if probe.is_err()
+        || byte_len == 0
+        || byte_len > 64 * 1024
+        || (value_type != REG_SZ && value_type != REG_EXPAND_SZ)
+    {
+        return None;
+    }
+
+    let mut buffer = vec![0u8; byte_len as usize];
+    let status = unsafe {
+        RegQueryValueExW(
+            key.0,
+            name_ptr,
+            None,
+            Some(&mut value_type),
+            Some(buffer.as_mut_ptr()),
+            Some(&mut byte_len),
+        )
+    };
+    if status.is_err() {
+        return None;
+    }
+
+    let u16_len = (byte_len as usize) / 2;
+    let mut wide = Vec::with_capacity(u16_len);
+    for chunk in buffer[..u16_len * 2].chunks_exact(2) {
+        wide.push(u16::from_le_bytes([chunk[0], chunk[1]]));
+    }
+    while wide.last() == Some(&0) {
+        wide.pop();
+    }
+    String::from_utf16(&wide).ok()
+}
+
+fn enum_registry_subkeys(key: &OwnedRegKey) -> Vec<String> {
+    let mut names = Vec::new();
+    let mut index: u32 = 0;
+    let mut buf = vec![0u16; 512];
+    while index < 4096 {
+        let mut len = buf.len() as u32;
+        let status = unsafe {
+            RegEnumKeyExW(
+                key.0,
+                index,
+                Some(PWSTR(buf.as_mut_ptr())),
+                &mut len,
+                None,
+                None,
+                None,
+                None,
+            )
+        };
+        if status == ERROR_NO_MORE_ITEMS {
+            break;
+        }
+        if status.is_ok() {
+            if let Ok(name) = String::from_utf16(&buf[..len as usize]) {
+                names.push(name);
+            }
+        }
+        index += 1;
+    }
+    names
+}
+
+fn discover_upstream_registry_hints() -> (Vec<PathBuf>, Option<PathBuf>) {
+    let mut install_dirs = Vec::new();
+    let mut pending_resource_dir = None;
+    let mut seen = HashSet::new();
+
+    let mut push_install_dir = |raw: &str| {
+        if let Some(dir) = extract_install_dir_from_registry_value(raw) {
+            let key = dir
+                .to_string_lossy()
+                .replace('\\', "/")
+                .trim_end_matches('/')
+                .to_ascii_lowercase();
+            if seen.insert(key) {
+                install_dirs.push(dir);
+            }
+        }
+    };
+
+    // 1. Manufacturer key (`Software\ghs\Axolotl Launcher`).
+    for (hive, subkey) in [
+        (HKEY_CURRENT_USER, UPSTREAM_MANU_KEY),
+        (HKEY_LOCAL_MACHINE, UPSTREAM_MANU_KEY),
+        (HKEY_LOCAL_MACHINE, UPSTREAM_MANU_KEY_WOW64),
+    ] {
+        if let Some(key) = open_registry_key_read(hive, subkey) {
+            if let Some(default_dir) = read_registry_string(&key, "") {
+                push_install_dir(&default_dir);
+            }
+            if pending_resource_dir.is_none() {
+                if let Some(pending) =
+                    read_registry_string(&key, "PendingResourceDirectory")
+                {
+                    pending_resource_dir =
+                        extract_install_dir_from_registry_value(&pending);
+                }
+            }
+        }
+    }
+
+    // 2. Direct Uninstall keys (`Uninstall\Axolotl Launcher`).
+    for (hive, subkey) in [
+        (HKEY_CURRENT_USER, UPSTREAM_UNINSTALL_KEY),
+        (HKEY_LOCAL_MACHINE, UPSTREAM_UNINSTALL_KEY),
+        (HKEY_LOCAL_MACHINE, UPSTREAM_UNINSTALL_KEY_WOW64),
+    ] {
+        if let Some(key) = open_registry_key_read(hive, subkey) {
+            for name in ["InstallLocation", "UninstallString", "DisplayIcon"] {
+                if let Some(value) = read_registry_string(&key, name) {
+                    push_install_dir(&value);
+                }
+            }
+        }
+    }
+
+    // 3. Enumerate Uninstall subkeys (covers WiX/MSI ProductCode GUID installs).
+    for (hive, root_path) in [
+        (HKEY_CURRENT_USER, UNINSTALL_ROOT_KEY),
+        (HKEY_LOCAL_MACHINE, UNINSTALL_ROOT_KEY),
+        (HKEY_LOCAL_MACHINE, UNINSTALL_ROOT_KEY_WOW64),
+    ] {
+        let Some(root) = open_registry_key_read(hive, root_path) else {
+            continue;
+        };
+        for child_name in enum_registry_subkeys(&root) {
+            let full = format!("{root_path}\\{child_name}");
+            let Some(sub) = open_registry_key_read(hive, &full) else {
+                continue;
+            };
+            let display_name =
+                read_registry_string(&sub, "DisplayName").unwrap_or_default();
+            if !display_name.trim().eq_ignore_ascii_case("Axolotl Launcher") {
+                continue;
+            }
+            let publisher =
+                read_registry_string(&sub, "Publisher").unwrap_or_default();
+            let main_binary = read_registry_string(&sub, "MainBinaryName")
+                .unwrap_or_default();
+            let publisher_ok = publisher.trim().eq_ignore_ascii_case("ghs")
+                || publisher.trim().eq_ignore_ascii_case("Axolotl Team")
+                || main_binary
+                    .trim()
+                    .eq_ignore_ascii_case(UPSTREAM_MAIN_BINARY_NAME);
+            if publisher_ok {
+                for name in
+                    ["InstallLocation", "UninstallString", "DisplayIcon"]
+                {
+                    if let Some(value) = read_registry_string(&sub, name) {
+                        push_install_dir(&value);
+                    }
+                }
+            }
+        }
+    }
+
+    // 4. Protocol registration fallback (`Software\Classes\axolotl\shell\open\command`).
+    for hive in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
+        if let Some(key) =
+            open_registry_key_read(hive, UPSTREAM_PROTOCOL_CMD_KEY)
+        {
+            if let Some(cmd) = read_registry_string(&key, "") {
+                if cmd.to_ascii_lowercase().contains("axolotl launcher.exe") {
+                    push_install_dir(&cmd);
+                }
+            }
+        }
+    }
+
+    (install_dirs, pending_resource_dir)
+}
+
+fn detect_upstream_axolotl_dir() -> Option<String> {
+    let (registry_install_dirs, pending_resource_dir) =
+        discover_upstream_registry_hints();
+    let existing_install_dirs: Vec<PathBuf> = registry_install_dirs
+        .into_iter()
+        .filter(|dir| dir.is_dir())
+        .collect();
+    let roaming_data_dir = env::var_os("APPDATA")
+        .map(|appdata| PathBuf::from(appdata).join(UPSTREAM_DATA_DIR_NAME));
+
+    let candidates = build_upstream_data_candidates(
+        &existing_install_dirs,
+        pending_resource_dir.as_deref(),
+        roaming_data_dir.as_deref(),
+    );
+
+    for candidate in candidates {
+        if has_plausible_upstream_data(&candidate) {
+            return Some(candidate.to_string_lossy().into_owned());
+        }
+    }
+
+    // If upstream is installed in the registry (even before data dir is found),
+    // hand off the install directory so the launcher's migration wizard can
+    // resolve it.
+    existing_install_dirs
+        .into_iter()
+        .find(|dir| dir.join(UPSTREAM_MAIN_BINARY_NAME).is_file())
+        .map(|dir| dir.to_string_lossy().into_owned())
+}
+
+fn record_pending_legacy_import(source_dir: &str) {
+    let trimmed = source_dir.trim();
+    if trimmed.is_empty() {
+        return;
+    }
+    let path = PathBuf::from(trimmed);
+    if !path.is_absolute() || !path.is_dir() {
+        return;
+    }
+    let subkey: Vec<u16> = INSTALLER_REGISTRY_KEY
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let value_name: Vec<u16> = PENDING_LEGACY_IMPORT_DIRECTORY_VALUE
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let value_wide: Vec<u16> =
+        trimmed.encode_utf16().chain(std::iter::once(0)).collect();
+    let value_bytes: &[u8] = unsafe {
+        std::slice::from_raw_parts(
+            value_wide.as_ptr() as *const u8,
+            value_wide.len() * std::mem::size_of::<u16>(),
+        )
+    };
+    let mut key = HKEY::default();
+    let status = unsafe {
+        RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR(subkey.as_ptr()),
+            Some(0),
+            PCWSTR::null(),
+            REG_OPTION_NON_VOLATILE,
+            KEY_SET_VALUE,
+            None,
+            &mut key,
+            None,
+        )
+    };
+    if status.is_ok() {
+        let _ = unsafe {
+            RegSetValueExW(
+                key,
+                PCWSTR(value_name.as_ptr()),
+                Some(0),
+                REG_SZ,
+                Some(value_bytes),
+            )
+        };
+        let _ = unsafe { RegCloseKey(key) };
+    }
 }
 
 struct WebViewDataDirectory(TempDir);
@@ -686,6 +1160,11 @@ fn start_install(
                     message,
                 })
             });
+        if result.is_ok() && request.import_legacy_data {
+            if let Some(source_dir) = request.legacy_source_dir.as_deref() {
+                record_pending_legacy_import(source_dir);
+            }
+        }
         let _ = fs::remove_file(status_path);
         let _ = proxy.send_event(UserEvent::Finished(result));
     });
@@ -1130,6 +1609,8 @@ mod tests {
                 file_association,
                 schematic_file_association,
                 launch_after: false,
+                import_legacy_data: false,
+                legacy_source_dir: None,
             };
         let status = PathBuf::from(r"C:\Temp\install.status");
 
@@ -1357,5 +1838,78 @@ mod tests {
 
         assert!(result.is_err());
         assert!(!path.exists());
+    }
+
+    #[test]
+    fn extract_install_dir_handles_registry_formats_and_rejects_legacy() {
+        use super::extract_install_dir_from_registry_value;
+
+        assert_eq!(
+            extract_install_dir_from_registry_value(
+                r#""F:\Users\Zhonxu\AppData\Local\Axolotl Launcher""#,
+            ),
+            Some(PathBuf::from(
+                r"F:\Users\Zhonxu\AppData\Local\Axolotl Launcher",
+            ))
+        );
+        assert_eq!(
+            extract_install_dir_from_registry_value(
+                r#""F:\Users\Zhonxu\AppData\Local\Axolotl Launcher\uninstall.exe""#,
+            ),
+            Some(PathBuf::from(
+                r"F:\Users\Zhonxu\AppData\Local\Axolotl Launcher",
+            ))
+        );
+        assert_eq!(
+            extract_install_dir_from_registry_value(
+                r#""D:\Games\Axolotl Launcher\Axolotl Launcher.exe" "%1""#,
+            ),
+            Some(PathBuf::from(r"D:\Games\Axolotl Launcher"))
+        );
+        assert_eq!(
+            extract_install_dir_from_registry_value(
+                r#""D:\Games\Axolotl Launcher\Axolotl Launcher.exe",0"#,
+            ),
+            Some(PathBuf::from(r"D:\Games\Axolotl Launcher"))
+        );
+        assert_eq!(
+            extract_install_dir_from_registry_value(
+                r#""F:\Users\Zhonxu\AppData\Local\Axolotl Legacy\Axolotl Legacy.exe""#,
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn upstream_candidates_prioritize_portable_dir_and_derive_sibling_roaming()
+    {
+        use super::build_upstream_data_candidates;
+
+        let install =
+            PathBuf::from(r"F:\Users\Zhonxu\AppData\Local\Axolotl Launcher");
+        let pending = PathBuf::from(r"E:\AxolotlData");
+        let roaming =
+            PathBuf::from(r"C:\Users\Zhonxu\AppData\Roaming\red.ghs.axolotl");
+
+        let candidates = build_upstream_data_candidates(
+            std::slice::from_ref(&install),
+            Some(&pending),
+            Some(&roaming),
+        );
+
+        assert_eq!(
+            candidates,
+            vec![
+                PathBuf::from(
+                    r"F:\Users\Zhonxu\AppData\Local\Axolotl Launcher\.Axolotl",
+                ),
+                install,
+                roaming,
+                PathBuf::from(
+                    r"F:\Users\Zhonxu\AppData\Roaming\red.ghs.axolotl",
+                ),
+                pending,
+            ]
+        );
     }
 }

@@ -11,6 +11,8 @@ mod windows {
 
     const INSTALLER_REGISTRY_KEY: &str = "Software\\AxLegacy\\Axolotl Legacy";
     const PENDING_RESOURCE_DIRECTORY_VALUE: &str = "PendingResourceDirectory";
+    const PENDING_LEGACY_IMPORT_DIRECTORY_VALUE: &str =
+        "PendingLegacyImportDirectory";
 
     #[derive(Debug, Eq, PartialEq)]
     enum PendingDirectoryDecision {
@@ -85,14 +87,54 @@ mod windows {
         )
     }
 
-    fn clear_pending_directory(key: &RegKey) -> crate::Result<()> {
-        match key.delete_value(PENDING_RESOURCE_DIRECTORY_VALUE) {
+    fn clear_registry_value(
+        key: &RegKey,
+        value_name: &str,
+    ) -> crate::Result<()> {
+        match key.delete_value(value_name) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 Ok(())
             }
             Err(error) => Err(error.into()),
         }
+    }
+
+    fn clear_pending_directory(key: &RegKey) -> crate::Result<()> {
+        clear_registry_value(key, PENDING_RESOURCE_DIRECTORY_VALUE)
+    }
+
+    /// Reads (peeks) the pending legacy import source directory written by the
+    /// Windows installer without deleting it.
+    ///
+    /// Portable builds and runs with `THESEUS_CONFIG_DIR` ignore the registry
+    /// handoff so installed and portable setups never interfere.
+    pub fn peek_pending_legacy_import_directory() -> Option<String> {
+        if std::env::var_os("THESEUS_CONFIG_DIR").is_some() {
+            return None;
+        }
+        let key = RegKey::predef(HKEY_CURRENT_USER)
+            .open_subkey_with_flags(INSTALLER_REGISTRY_KEY, KEY_READ)
+            .ok()?;
+        let value: String =
+            key.get_value(PENDING_LEGACY_IMPORT_DIRECTORY_VALUE).ok()?;
+        normalize_directory(&value)
+    }
+
+    /// Clears the pending legacy import handoff marker once the user skips or
+    /// completes the wizard.
+    pub fn clear_pending_legacy_import_directory() -> crate::Result<()> {
+        if std::env::var_os("THESEUS_CONFIG_DIR").is_some() {
+            return Ok(());
+        }
+        let key = match open_installer_registry_key() {
+            Ok(key) => key,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(());
+            }
+            Err(error) => return Err(error.into()),
+        };
+        clear_registry_value(&key, PENDING_LEGACY_IMPORT_DIRECTORY_VALUE)
     }
 
     pub async fn apply_pending_installer_directory(
@@ -260,7 +302,10 @@ mod windows {
 }
 
 #[cfg(target_os = "windows")]
-pub use windows::apply_pending_installer_directory;
+pub use windows::{
+    apply_pending_installer_directory, clear_pending_legacy_import_directory,
+    peek_pending_legacy_import_directory,
+};
 
 #[cfg(not(target_os = "windows"))]
 pub async fn apply_pending_installer_directory(
@@ -268,5 +313,15 @@ pub async fn apply_pending_installer_directory(
     _handle: &crate::state::store::Handle,
     _app_identifier: &str,
 ) -> crate::Result<()> {
+    Ok(())
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn peek_pending_legacy_import_directory() -> Option<String> {
+    None
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn clear_pending_legacy_import_directory() -> crate::Result<()> {
     Ok(())
 }

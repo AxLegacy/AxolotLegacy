@@ -981,6 +981,7 @@ fn main() {
         .plugin(api::schematics::init())
         .plugin(api::auth::init())
         .plugin(api::import::init())
+        .plugin(api::legacy_migration::init())
         .plugin(api::install::init())
         .plugin(api::instance::init())
         .plugin(api::logs::init())

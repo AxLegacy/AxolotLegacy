@@ -145,6 +145,7 @@
     },
     "auth:default",
     "import:default",
+    "legacy-migration:default",
     "jre:default",
     "logs:default",
     "metadata:default",

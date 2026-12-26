@@ -28,6 +28,7 @@ import type { DirectLinkSyncReport } from '@/helpers/instance'
 import { type ChooseImportMethod, startLauncherImport } from '@/helpers/launcher-import'
 import { addMinecraftRoot } from '@/helpers/minecraft-roots'
 
+import LegacyAxolotlMigrationCard from '../../../migration/LegacyAxolotlMigrationCard.vue'
 import { useOobeStep } from '../../context'
 import {
     folderKey,
@@ -312,6 +313,8 @@ async function linkFolder(choice: string, origin: AddedFolder['origin']) {
 
 <template>
     <div class="flex flex-col gap-6">
+        <LegacyAxolotlMigrationCard mode="oobe" @completed="step.markChanged()" />
+
         <section class="flex flex-col gap-3">
             <div class="flex flex-col gap-1">
                 <h2 class="m-0 text-base font-semibold text-[var(--color-text-primary)]">

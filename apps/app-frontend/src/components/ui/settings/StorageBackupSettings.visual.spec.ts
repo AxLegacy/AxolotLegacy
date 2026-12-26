@@ -32,6 +32,9 @@ vi.mock('./StorageSettings.vue', () => ({
 vi.mock('./SettingsExportSection.vue', () => ({
     default: defineComponent({ setup: () => () => h('div', { 'data-test': 'settings-export' }) }),
 }))
+vi.mock('../migration/LegacyAxolotlMigrationCard.vue', () => ({
+    default: defineComponent({ setup: () => () => h('div', { 'data-test': 'legacy-migration' }) }),
+}))
 vi.mock('./SettingsRow.vue', () => ({
     default: defineComponent({
         setup:

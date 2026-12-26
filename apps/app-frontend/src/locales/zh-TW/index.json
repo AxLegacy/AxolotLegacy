@@ -278,32 +278,11 @@
   "app.action-bar.view-logs": {
     "message": "查看紀錄"
   },
-  "app.ai-settings.auth-connect": {
-    "message": "使用 ChatGPT 繼續"
-  },
-  "app.ai-settings.auth-disconnect": {
-    "message": "中斷帳號連線"
-  },
-  "app.ai-settings.auth-cancel": {
-    "message": "取消登入"
-  },
-  "app.ai-settings.auth-usage": {
-    "message": "管理用量"
-  },
-  "app.ai-settings.auth-sharing": {
-    "message": "正在使用你的 ChatGPT 訂閱額度"
-  },
-  "app.ai-settings.auth-no-sharing": {
-    "message": "尚未授權使用 ChatGPT 訂閱額度。請重新連線並檢查授權。"
-  },
-  "app.ai-settings.auth-failed": {
-    "message": "ChatGPT 登入失敗，請重試。"
+  "app.ai-settings.add-model": {
+    "message": "新增模型"
   },
   "app.ai-settings.add-provider": {
     "message": "新增自訂供應商"
-  },
-  "app.ai-settings.add-model": {
-    "message": "新增模型"
   },
   "app.ai-settings.all-providers": {
     "message": "全部"
@@ -319,6 +298,27 @@
   },
   "app.ai-settings.api-key-required-hint": {
     "message": "尚未儲存金鑰。請填寫該供應商的 API 金鑰以啟用呼叫。"
+  },
+  "app.ai-settings.auth-cancel": {
+    "message": "取消登入"
+  },
+  "app.ai-settings.auth-connect": {
+    "message": "使用 ChatGPT 繼續"
+  },
+  "app.ai-settings.auth-disconnect": {
+    "message": "中斷帳號連線"
+  },
+  "app.ai-settings.auth-failed": {
+    "message": "ChatGPT 登入失敗，請重試。"
+  },
+  "app.ai-settings.auth-no-sharing": {
+    "message": "尚未授權使用 ChatGPT 訂閱額度。請重新連線並檢查授權。"
+  },
+  "app.ai-settings.auth-sharing": {
+    "message": "正在使用你的 ChatGPT 訂閱額度"
+  },
+  "app.ai-settings.auth-usage": {
+    "message": "管理用量"
   },
   "app.ai-settings.bedrock.access-key-id": {
     "message": "AWS 訪問金鑰 ID"
@@ -346,6 +346,9 @@
   },
   "app.ai-settings.configured-models": {
     "message": "{count} 個文字模型"
+  },
+  "app.ai-settings.confirm-remove-provider": {
+    "message": "要移除 {name} 及其已儲存的 API 金鑰和模型嗎？"
   },
   "app.ai-settings.credential-configured": {
     "message": "已安全儲存在作業系統憑據庫中。"
@@ -485,14 +488,11 @@
   "app.ai-settings.refreshing-models": {
     "message": "正在獲取……"
   },
-  "app.ai-settings.confirm-remove-provider": {
-    "message": "要移除 {name} 及其已儲存的 API 金鑰和模型嗎？"
+  "app.ai-settings.remove-model": {
+    "message": "移除模型"
   },
   "app.ai-settings.remove-provider": {
     "message": "移除自訂供應商"
-  },
-  "app.ai-settings.remove-model": {
-    "message": "移除模型"
   },
   "app.ai-settings.save-credential": {
     "message": "儲存憑據"
@@ -2249,6 +2249,12 @@
   "app.drop.content-installed-title": {
     "message": "內容已安裝"
   },
+  "app.drop.duplicate-body": {
+    "message": "每組同名檔案最多保留一個。標記為未知的檔案沒有可辨識的中繼資料。"
+  },
+  "app.drop.duplicate-title": {
+    "message": "檢查同名模組"
+  },
   "app.drop.error.invalid-folder-text": {
     "message": "在此資料夾中找不到有效的遊戲實例或支援的內容。請選擇其他資料夾。"
   },
@@ -2317,6 +2323,9 @@
   },
   "app.drop.instance-imported-title": {
     "message": "實例已導入"
+  },
+  "app.drop.invalid-jar": {
+    "message": "{file} 已損壞或無法作為 JAR 讀取。"
   },
   "app.drop.minecraft-root-added": {
     "message": "已新增 Minecraft 資料夾"
@@ -2435,6 +2444,9 @@
   "app.drop.unexpected-type": {
     "message": "意外的類型：{type}"
   },
+  "app.drop.unknown-file": {
+    "message": "未知 · {file}"
+  },
   "app.drop.unknown-force-analysis-button": {
     "message": "強力解析"
   },
@@ -2452,18 +2464,6 @@
   },
   "app.drop.unknown-force-analyzing": {
     "message": "正在強力解析壓縮檔..."
-  },
-  "app.drop.invalid-jar": {
-    "message": "{file} 已損壞或無法作為 JAR 讀取。"
-  },
-  "app.drop.duplicate-title": {
-    "message": "檢查同名模組"
-  },
-  "app.drop.duplicate-body": {
-    "message": "每組同名檔案最多保留一個。標記為未知的檔案沒有可辨識的中繼資料。"
-  },
-  "app.drop.unknown-file": {
-    "message": "未知 · {file}"
   },
   "app.drop.unknown-mod.body": {
     "message": "啟動器無法確認這些檔案支援的 Minecraft 版本和模組載入器。"
@@ -9176,9 +9176,6 @@
   "app.lab.mod-translation.ai-load-error": {
     "message": "AI 設定載入失敗，請檢查網路後重試。"
   },
-  "app.lab.mod-translation.reselect-ai": {
-    "message": "請選擇可用的 AI 供應商和已啟用的模型，再開始翻譯。"
-  },
   "app.lab.mod-translation.ai-not-configured": {
     "message": "AI 尚未配置。請先在 AI 設定中啟用提供商和模型。"
   },
@@ -9334,6 +9331,9 @@
   },
   "app.lab.mod-translation.repair-enabled": {
     "message": "複驗後批次修復疑難翻譯"
+  },
+  "app.lab.mod-translation.reselect-ai": {
+    "message": "請選擇可用的 AI 供應商和已啟用的模型，再開始翻譯。"
   },
   "app.lab.mod-translation.result.changed-files": {
     "message": "變更的檔案：{files}"
@@ -10580,9 +10580,6 @@
   "app.lab.seed-map.biome.crimson-forest": {
     "message": "緋紅森林"
   },
-  "app.lab.seed-map.biome.ice-caves": {
-    "message": "冰洞"
-  },
   "app.lab.seed-map.biome.dappled-forest": {
     "message": "斑駁森林"
   },
@@ -10639,6 +10636,9 @@
   },
   "app.lab.seed-map.biome.grove": {
     "message": "雪林"
+  },
+  "app.lab.seed-map.biome.ice-caves": {
+    "message": "冰洞"
   },
   "app.lab.seed-map.biome.ice-spikes": {
     "message": "冰刺"
@@ -12199,6 +12199,150 @@
   },
   "app.lab.tool-count-plural": {
     "message": "{count} 個工具"
+  },
+  "app.legacy-migration.ai.action.custom": {
+    "message": "轉為自訂提供商"
+  },
+  "app.legacy-migration.ai.action.needs-endpoint": {
+    "message": "轉為自訂提供商（暫未啟用，需補填端點網址）"
+  },
+  "app.legacy-migration.ai.action.skip-oauth": {
+    "message": "已略過（OAuth 登入需重新授權）"
+  },
+  "app.legacy-migration.ai.convert-note": {
+    "message": "以下 Axolotl Legacy 未內建的提供商將自動依【自訂提供商】匯入："
+  },
+  "app.legacy-migration.ai.macos-keychain-hint": {
+    "message": "提示：點擊開始遷移後，macOS 可能會彈窗請求允許讀取原版鑰匙圈中的 API Key。"
+  },
+  "app.legacy-migration.ai.preview-title": {
+    "message": "AI 提供商遷移方案"
+  },
+  "app.legacy-migration.choose-folder": {
+    "message": "選擇資料目錄"
+  },
+  "app.legacy-migration.choose-folder.title": {
+    "message": "選擇原版 Axolotl Launcher 資料目錄"
+  },
+  "app.legacy-migration.completed.converted-ai": {
+    "message": "{name} → 自訂提供商（{endpoint}）"
+  },
+  "app.legacy-migration.completed.summary": {
+    "message": "已完成 {succeeded} 項遷移，失敗 {failed} 項。"
+  },
+  "app.legacy-migration.completed.title": {
+    "message": "資料遷移完成"
+  },
+  "app.legacy-migration.completed.translation-rebound": {
+    "message": "翻譯已自動重新綁定"
+  },
+  "app.legacy-migration.conflict-policy.label": {
+    "message": "若目標中已有同名項目"
+  },
+  "app.legacy-migration.conflict-policy.merge": {
+    "message": "合併並保留現有項目"
+  },
+  "app.legacy-migration.conflict-policy.overwrite": {
+    "message": "以匯入項目覆寫"
+  },
+  "app.legacy-migration.danger-zone.checkbox": {
+    "message": "確認一併匯入啟動鉤子指令、自訂環境變數、JVM 參數及放寬的網路/協定校驗項目"
+  },
+  "app.legacy-migration.danger-zone.title": {
+    "message": "偵測到高風險啟動 / 網路設定項目"
+  },
+  "app.legacy-migration.description": {
+    "message": "從原版 Axolotl Launcher 一鍵遷入設定、外觀、主題包、AI 提供商、外觀皮膚、收藏、同步設定與遊戲執行個體。帳號登入狀態會自動略過，遷移後重新登入即可。"
+  },
+  "app.legacy-migration.detected-banner": {
+    "message": "偵測到原版 Axolotl Launcher 資料目錄：{path}。"
+  },
+  "app.legacy-migration.disk-insufficient": {
+    "message": "目標磁碟剩餘空間不足（目前可用 {available}，至少需要 {required}）。請取消勾選大體積項目（如遊戲執行個體或本機伺服器），或先變更啟動器資料目錄。"
+  },
+  "app.legacy-migration.disk-summary": {
+    "message": "預計複製：{needed}（含 10% 安全餘量：{required}）· 目標磁碟可用：{available}"
+  },
+  "app.legacy-migration.dismiss": {
+    "message": "暫不匯入"
+  },
+  "app.legacy-migration.domain.ai_providers": {
+    "message": "AI 提供商與模型設定"
+  },
+  "app.legacy-migration.domain.appearance": {
+    "message": "外觀、首頁配置與自訂背景圖"
+  },
+  "app.legacy-migration.domain.backup_settings": {
+    "message": "備份存放庫路徑設定"
+  },
+  "app.legacy-migration.domain.core_settings": {
+    "message": "核心設定（下載來源、代理、CurseForge、網路）"
+  },
+  "app.legacy-migration.domain.favorites": {
+    "message": "收藏資源與收藏分組"
+  },
+  "app.legacy-migration.domain.instances": {
+    "message": "遊戲執行個體、分組與外部 .minecraft 關聯"
+  },
+  "app.legacy-migration.domain.java_runtimes": {
+    "message": "Java 執行環境與預設版本對應"
+  },
+  "app.legacy-migration.domain.local_servers": {
+    "message": "本機伺服器"
+  },
+  "app.legacy-migration.domain.playtime_records": {
+    "message": "遊玩時長紀錄"
+  },
+  "app.legacy-migration.domain.skins": {
+    "message": "自訂皮膚庫與離線皮膚綁定"
+  },
+  "app.legacy-migration.domain.sync_config": {
+    "message": "跨執行個體同步設定"
+  },
+  "app.legacy-migration.domain.theme_packs": {
+    "message": "已安裝主題包"
+  },
+  "app.legacy-migration.domain.translation": {
+    "message": "翻譯設定"
+  },
+  "app.legacy-migration.domains.title": {
+    "message": "選擇需要遷移的資料項目"
+  },
+  "app.legacy-migration.inspecting": {
+    "message": "正在唯讀掃描原版 Axolotl Launcher 資料…"
+  },
+  "app.legacy-migration.migrating": {
+    "message": "正在遷移（{completed}/{total}）…"
+  },
+  "app.legacy-migration.open-wizard": {
+    "message": "檢視並匯入"
+  },
+  "app.legacy-migration.rescan": {
+    "message": "重新掃描"
+  },
+  "app.legacy-migration.start": {
+    "message": "開始遷移"
+  },
+  "app.legacy-migration.tip.close-upstream": {
+    "message": "提示：建議在開始遷移前先關閉原版 Axolotl Launcher，以確保完整讀取所有檔案與資料庫。"
+  },
+  "app.legacy-migration.title": {
+    "message": "從原 Axolotl Launcher (v1) 遷移資料"
+  },
+  "app.legacy-migration.tone.description": {
+    "message": "原啟動器未自訂強調色。是否改用 Axolotl Legacy 全新預設金色，還是保留原版色調？"
+  },
+  "app.legacy-migration.tone.keep-source": {
+    "message": "保留原版色調"
+  },
+  "app.legacy-migration.tone.title": {
+    "message": "偵測到原版使用的是預設色調"
+  },
+  "app.legacy-migration.tone.use-legacy": {
+    "message": "使用 Axolotl Legacy 預設金色（推薦）"
+  },
+  "app.legacy-migration.warning.process-running": {
+    "message": "偵測到原版 Axolotl Launcher 正在執行。請先將其完全關閉後再開始遷移，避免讀取到未落盤的資料。"
   },
   "app.library.context-menu.pin-instance": {
     "message": "置頂實例"
@@ -23635,5 +23779,11 @@
   },
   "unknown-pack-warning-modal.warning.title": {
     "message": "未知檔案警告"
+  },
+  "app.legacy-migration.detected-install-dir": {
+    "defaultMessage": "偵測到原版安裝目錄：{path}"
+  },
+  "app.legacy-migration.content-dir": {
+    "defaultMessage": "執行個體與檔案目錄：{path}"
   }
 }

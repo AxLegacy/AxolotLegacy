@@ -13,7 +13,7 @@ mod lifecycle;
 mod link;
 mod logs;
 mod manage;
-mod manifest;
+pub(crate) mod manifest;
 mod modpack;
 mod ports;
 

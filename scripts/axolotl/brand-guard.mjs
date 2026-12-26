@@ -37,11 +37,17 @@ const forbiddenPatterns = [
     ['upstream Axolotl update endpoint', /\b(?:update|dist)\.axlmc\.org|saas\.sin\.fan/gi],
     ['upstream Axolotl Cachix cache', /axlmc\.cachix\.org/gi],
     ['upstream Axolotl deep link', /axolotl:\/\//gi],
-    ['upstream Axolotl installer registry key', /Software\\\\ghs\\\\/gi],
+    [
+        'upstream Axolotl installer registry key',
+        /Software\\\\ghs\\\\/gi,
+        (file) => file === 'packages/app-lib/src/api/legacy_migration/detect.rs',
+    ],
     [
         'upstream Axolotl data directory',
         /red\.ghs\.axolotl/gi,
-        (file) => file === 'packages/app-lib/src/api/pack/import/mod.rs',
+        (file) =>
+            file === 'packages/app-lib/src/api/pack/import/mod.rs' ||
+            file === 'packages/app-lib/src/api/legacy_migration/detect.rs',
     ],
     ['upstream Axolotl Discord RPC app ID', /1533353147349864458/g],
 ]
@@ -88,7 +94,12 @@ const shellBuild = await readFile('apps/app/build.rs', 'utf8')
 const pluginCapabilities = JSON.parse(await readFile('apps/app/capabilities/plugins.json', 'utf8'))
 const requiredInvariants = [
     ['product name', tauriConfig.productName === 'Axolotl Legacy'],
-    ['window title', tauriConfig.app.windows.every((window) => window.title === 'Axolotl Legacy')],
+    [
+        'window title',
+        Array.isArray(tauriConfig.app?.windows) &&
+            tauriConfig.app.windows.length > 0 &&
+            tauriConfig.app.windows.every((window) => window.title === 'Axolotl Legacy'),
+    ],
     ['frontend product name', frontendConfig.includes("productName: 'Axolotl Legacy'")],
     ['bundle identifier', tauriConfig.identifier === 'io.github.axlegacy.launcher'],
     ['bundle publisher', tauriConfig.bundle?.publisher === 'AxLegacy'],

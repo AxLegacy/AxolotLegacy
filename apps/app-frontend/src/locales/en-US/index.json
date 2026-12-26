@@ -278,32 +278,11 @@
   "app.action-bar.view-logs": {
     "message": "View logs"
   },
-  "app.ai-settings.auth-connect": {
-    "message": "Continue with ChatGPT"
-  },
-  "app.ai-settings.auth-disconnect": {
-    "message": "Disconnect account"
-  },
-  "app.ai-settings.auth-cancel": {
-    "message": "Cancel sign-in"
-  },
-  "app.ai-settings.auth-usage": {
-    "message": "Manage usage"
-  },
-  "app.ai-settings.auth-sharing": {
-    "message": "Using your ChatGPT plan"
-  },
-  "app.ai-settings.auth-no-sharing": {
-    "message": "ChatGPT plan usage has not been authorized. Reconnect to review permissions."
-  },
-  "app.ai-settings.auth-failed": {
-    "message": "ChatGPT sign-in failed. Please try again."
+  "app.ai-settings.add-model": {
+    "message": "Add model"
   },
   "app.ai-settings.add-provider": {
     "message": "Add custom provider"
-  },
-  "app.ai-settings.add-model": {
-    "message": "Add model"
   },
   "app.ai-settings.all-providers": {
     "message": "All"
@@ -319,6 +298,27 @@
   },
   "app.ai-settings.api-key-required-hint": {
     "message": "No key is stored yet. Enter an API key from this provider to enable requests."
+  },
+  "app.ai-settings.auth-cancel": {
+    "message": "Cancel sign-in"
+  },
+  "app.ai-settings.auth-connect": {
+    "message": "Continue with ChatGPT"
+  },
+  "app.ai-settings.auth-disconnect": {
+    "message": "Disconnect account"
+  },
+  "app.ai-settings.auth-failed": {
+    "message": "ChatGPT sign-in failed. Please try again."
+  },
+  "app.ai-settings.auth-no-sharing": {
+    "message": "ChatGPT plan usage has not been authorized. Reconnect to review permissions."
+  },
+  "app.ai-settings.auth-sharing": {
+    "message": "Using your ChatGPT plan"
+  },
+  "app.ai-settings.auth-usage": {
+    "message": "Manage usage"
   },
   "app.ai-settings.bedrock.access-key-id": {
     "message": "AWS access key ID"
@@ -346,6 +346,9 @@
   },
   "app.ai-settings.configured-models": {
     "message": "{count, plural, one {# text model} other {# text models}}"
+  },
+  "app.ai-settings.confirm-remove-provider": {
+    "message": "Remove {name} and its saved API key and models?"
   },
   "app.ai-settings.credential-configured": {
     "message": "Stored securely in the operating system credential store."
@@ -485,14 +488,11 @@
   "app.ai-settings.refreshing-models": {
     "message": "Fetching…"
   },
-  "app.ai-settings.confirm-remove-provider": {
-    "message": "Remove {name} and its saved API key and models?"
+  "app.ai-settings.remove-model": {
+    "message": "Remove model"
   },
   "app.ai-settings.remove-provider": {
     "message": "Remove custom provider"
-  },
-  "app.ai-settings.remove-model": {
-    "message": "Remove model"
   },
   "app.ai-settings.save-credential": {
     "message": "Save credential"
@@ -2249,6 +2249,12 @@
   "app.drop.content-installed-title": {
     "message": "Content installed"
   },
+  "app.drop.duplicate-body": {
+    "message": "Keep only one file per name. Files marked as unknown have no recognizable metadata."
+  },
+  "app.drop.duplicate-title": {
+    "message": "Review mods with matching filenames"
+  },
   "app.drop.error.invalid-folder-text": {
     "message": "No valid game instance or supported content was found in this folder. Choose another folder."
   },
@@ -2317,6 +2323,9 @@
   },
   "app.drop.instance-imported-title": {
     "message": "Instance imported"
+  },
+  "app.drop.invalid-jar": {
+    "message": "{file} is damaged or cannot be read as a JAR."
   },
   "app.drop.minecraft-root-added": {
     "message": "Minecraft folder added"
@@ -2390,6 +2399,9 @@
   "app.drop.unexpected-type": {
     "message": "Unexpected type: {type}"
   },
+  "app.drop.unknown-file": {
+    "message": "Unknown · {file}"
+  },
   "app.drop.unknown-force-analysis-button": {
     "message": "Force analysis"
   },
@@ -2407,18 +2419,6 @@
   },
   "app.drop.unknown-force-analyzing": {
     "message": "Force analyzing archive..."
-  },
-  "app.drop.invalid-jar": {
-    "message": "{file} is damaged or cannot be read as a JAR."
-  },
-  "app.drop.duplicate-title": {
-    "message": "Review mods with matching filenames"
-  },
-  "app.drop.duplicate-body": {
-    "message": "Keep only one file per name. Files marked as unknown have no recognizable metadata."
-  },
-  "app.drop.unknown-file": {
-    "message": "Unknown · {file}"
   },
   "app.drop.unknown-mod.body": {
     "message": "The launcher cannot verify which Minecraft versions or mod loaders these files support."
@@ -9131,9 +9131,6 @@
   "app.lab.mod-translation.ai-load-error": {
     "message": "AI settings could not be loaded. Check your connection and try again."
   },
-  "app.lab.mod-translation.reselect-ai": {
-    "message": "Select an available AI provider and an enabled model to start translation."
-  },
   "app.lab.mod-translation.ai-not-configured": {
     "message": "AI is not configured. Open the AI settings to enable a provider and model."
   },
@@ -9289,6 +9286,9 @@
   },
   "app.lab.mod-translation.repair-enabled": {
     "message": "Repair difficult translations after verification"
+  },
+  "app.lab.mod-translation.reselect-ai": {
+    "message": "Select an available AI provider and an enabled model to start translation."
   },
   "app.lab.mod-translation.result.changed-files": {
     "message": "Changed files: {files}"
@@ -10535,9 +10535,6 @@
   "app.lab.seed-map.biome.crimson-forest": {
     "message": "Crimson Forest"
   },
-  "app.lab.seed-map.biome.ice-caves": {
-    "message": "Ice Caves"
-  },
   "app.lab.seed-map.biome.dappled-forest": {
     "message": "Dappled Forest"
   },
@@ -10594,6 +10591,9 @@
   },
   "app.lab.seed-map.biome.grove": {
     "message": "Grove"
+  },
+  "app.lab.seed-map.biome.ice-caves": {
+    "message": "Ice Caves"
   },
   "app.lab.seed-map.biome.ice-spikes": {
     "message": "Ice Spikes"
@@ -12154,6 +12154,150 @@
   },
   "app.lab.tool-count-plural": {
     "message": "{count} tools"
+  },
+  "app.legacy-migration.ai.action.custom": {
+    "message": "Convert to Custom provider"
+  },
+  "app.legacy-migration.ai.action.needs-endpoint": {
+    "message": "Convert to Custom (disabled until endpoint is filled)"
+  },
+  "app.legacy-migration.ai.action.skip-oauth": {
+    "message": "Skipped (OAuth — sign in again)"
+  },
+  "app.legacy-migration.ai.convert-note": {
+    "message": "Providers not built into Axolotl Legacy will be imported as Custom providers:"
+  },
+  "app.legacy-migration.ai.macos-keychain-hint": {
+    "message": "macOS may prompt you to allow reading API keys from the original Axolotl Launcher Keychain entry after you start migration."
+  },
+  "app.legacy-migration.ai.preview-title": {
+    "message": "AI provider migration plan"
+  },
+  "app.legacy-migration.choose-folder": {
+    "message": "Choose data folder"
+  },
+  "app.legacy-migration.choose-folder.title": {
+    "message": "Select upstream Axolotl Launcher data folder"
+  },
+  "app.legacy-migration.completed.converted-ai": {
+    "message": "{name} -> Custom provider ({endpoint})"
+  },
+  "app.legacy-migration.completed.summary": {
+    "message": "{succeeded} domains migrated, {failed} failed."
+  },
+  "app.legacy-migration.completed.title": {
+    "message": "Migration finished"
+  },
+  "app.legacy-migration.completed.translation-rebound": {
+    "message": "Translation rebound"
+  },
+  "app.legacy-migration.conflict-policy.label": {
+    "message": "If an item already exists"
+  },
+  "app.legacy-migration.conflict-policy.merge": {
+    "message": "Merge & keep existing"
+  },
+  "app.legacy-migration.conflict-policy.overwrite": {
+    "message": "Overwrite with imported"
+  },
+  "app.legacy-migration.danger-zone.checkbox": {
+    "message": "Also import launch hooks, custom environment variables, JVM args, and relaxed network/scheme flags"
+  },
+  "app.legacy-migration.danger-zone.title": {
+    "message": "Advanced / high-risk settings detected"
+  },
+  "app.legacy-migration.description": {
+    "message": "Bring over your settings, appearance, theme packs, AI providers, skins, favorites, sync config, and instances from an upstream Axolotl Launcher installation. Accounts are skipped so you can sign in cleanly."
+  },
+  "app.legacy-migration.detected-banner": {
+    "message": "Found upstream Axolotl Launcher data at {path}."
+  },
+  "app.legacy-migration.disk-insufficient": {
+    "message": "Not enough free space on the target drive ({available} available, need at least {required}). Uncheck large items such as instances or local servers, or change your launcher data directory first."
+  },
+  "app.legacy-migration.disk-summary": {
+    "message": "Estimated copy: {needed} (1.1x safety margin: {required}) · Available: {available}"
+  },
+  "app.legacy-migration.dismiss": {
+    "message": "Dismiss"
+  },
+  "app.legacy-migration.domain.ai_providers": {
+    "message": "AI providers & models"
+  },
+  "app.legacy-migration.domain.appearance": {
+    "message": "Appearance, home layout & custom background"
+  },
+  "app.legacy-migration.domain.backup_settings": {
+    "message": "Backup repository path"
+  },
+  "app.legacy-migration.domain.core_settings": {
+    "message": "Core settings (downloads, proxy, CurseForge, network)"
+  },
+  "app.legacy-migration.domain.favorites": {
+    "message": "Favorites & favorite groups"
+  },
+  "app.legacy-migration.domain.instances": {
+    "message": "Instances, groups & linked .minecraft folders"
+  },
+  "app.legacy-migration.domain.java_runtimes": {
+    "message": "Java runtimes & default versions"
+  },
+  "app.legacy-migration.domain.local_servers": {
+    "message": "Local servers"
+  },
+  "app.legacy-migration.domain.playtime_records": {
+    "message": "Playtime history"
+  },
+  "app.legacy-migration.domain.skins": {
+    "message": "Saved skins & offline skin bindings"
+  },
+  "app.legacy-migration.domain.sync_config": {
+    "message": "Cross-instance sync configuration"
+  },
+  "app.legacy-migration.domain.theme_packs": {
+    "message": "Installed theme packs"
+  },
+  "app.legacy-migration.domain.translation": {
+    "message": "Translation settings"
+  },
+  "app.legacy-migration.domains.title": {
+    "message": "Choose what to import"
+  },
+  "app.legacy-migration.inspecting": {
+    "message": "Inspecting upstream Axolotl Launcher data…"
+  },
+  "app.legacy-migration.migrating": {
+    "message": "Migrating ({completed}/{total})…"
+  },
+  "app.legacy-migration.open-wizard": {
+    "message": "Review & import"
+  },
+  "app.legacy-migration.rescan": {
+    "message": "Rescan"
+  },
+  "app.legacy-migration.start": {
+    "message": "Start migration"
+  },
+  "app.legacy-migration.tip.close-upstream": {
+    "message": "Tip: Close the original Axolotl Launcher before starting migration to avoid reading incomplete files."
+  },
+  "app.legacy-migration.title": {
+    "message": "Migrate from Axolotl Launcher (v1)"
+  },
+  "app.legacy-migration.tone.description": {
+    "message": "Your original launcher used the default accent tone. Would you like to switch to Axolotl Legacy Gold or keep the original tone?"
+  },
+  "app.legacy-migration.tone.keep-source": {
+    "message": "Keep original accent tone"
+  },
+  "app.legacy-migration.tone.title": {
+    "message": "Upstream uses its default accent color"
+  },
+  "app.legacy-migration.tone.use-legacy": {
+    "message": "Use Axolotl Legacy Gold (Recommended)"
+  },
+  "app.legacy-migration.warning.process-running": {
+    "message": "Upstream Axolotl Launcher appears to be running. Please close it before migrating so files and databases are read consistently."
   },
   "app.library.context-menu.pin-instance": {
     "message": "Pin in Library"
@@ -22474,5 +22618,11 @@
   },
   "unknown-pack-warning-modal.warning.title": {
     "message": "Unknown file warning"
+  },
+  "app.legacy-migration.detected-install-dir": {
+    "defaultMessage": "Detected installation: {path}"
+  },
+  "app.legacy-migration.content-dir": {
+    "defaultMessage": "Instances & files directory: {path}"
   }
 }
