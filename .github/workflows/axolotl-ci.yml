@@ -297,7 +297,7 @@ jobs:
           profile: ci
           save-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-nextest@0.9.150
       - name: Set frontend target for reusable build
@@ -470,7 +470,7 @@ jobs:
         with:
           profile: ci
       - name: Install coverage tools
-        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-llvm-cov@0.9.1,cargo-nextest@0.9.150
       # cargo-llvm-cov shells out to llvm-cov and llvm-profdata from this component.

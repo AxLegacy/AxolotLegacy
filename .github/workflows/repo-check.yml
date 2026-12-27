@@ -73,7 +73,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install tombi
-        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: tombi@1.1.2
       - name: Run tombi lint
@@ -97,7 +97,7 @@ jobs:
       - name: Show active Rust toolchain
         run: rustup show active-toolchain
       - name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@61bf47cba4e290bf1ba43faad383b29f44f7e5c6 # v1.30.0
+        uses: cargo-bins/cargo-binstall@7798e8ee46eeeed4ee36147331e6e758adb40222 # v1.31.0
       - name: Install cargo-shear
         run: cargo binstall --no-confirm --locked cargo-shear@1.13.0
       - name: Run cargo-shear
@@ -120,7 +120,7 @@ jobs:
       - name: Show active Rust toolchain
         run: rustup show active-toolchain
       - name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@61bf47cba4e290bf1ba43faad383b29f44f7e5c6 # v1.30.0
+        uses: cargo-bins/cargo-binstall@7798e8ee46eeeed4ee36147331e6e758adb40222 # v1.31.0
       - name: Setup Clippy
         run: rustup component add clippy
       # Build scripts and proc macros are still linked under clippy.
